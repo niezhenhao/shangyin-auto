@@ -18,24 +18,36 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**3.9.3**（release 正式签名，内置防盗版校验）
+- 版本：**4.0.0**（release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
-> 本软件**完全免费**，官方发布地址为 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
-> **任何人不得在闲鱼、淘宝、拼多多等电商或二手平台出售本软件或本安装包。**
-> 如果你是花钱买到的，请立即申请退款、向平台举报卖家，并在仓库提 issue 反馈。
+> 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
+> **盗版必究。**
 
 
 ## 下载安装
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v3.9.3/ShangYin-v3.9.3-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v3.9.3/ShangYin-v3.9.3-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v3.9.3 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v3.9.3 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.0.0/ShangYin-v4.0.0-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.0.0/ShangYin-v4.0.0-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.0.0 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.0.0 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.0.0 更新（全新图标 · 开屏动画 · 整体视觉重做）
+
+| 项 | 4.0.0 的变化 |
+| --- | --- |
+| 应用图标 | 全套 launcher 图标替换为手绘「上音」猫耳音符造型，橙黄渐变背景；原图上的第三方生成水印与贴纸文字全部清除，主题字完整不入圆角裁切；adaptive icon 前景 / 背景同步重做，各密度位图齐备 |
+| 开屏动画 | 启动后展示开屏页：猫咪、音符与秋叶依次淡入并上浮，约 1.2 秒后整体淡出，平滑交回主界面；首次启动的使用说明延后到动画结束再弹出，避免两层动画叠加 |
+| 整体视觉重做 | 主色改为暖橙（brand `#E07B39` / brand_dark `#C25E1E`），底色米黄（bg `#FDF2E3`），卡片、描边、字重层级统一：卡片标题 17sp 加粗、正文 13sp 次级色、标签 pill 加粗，主界面 / 使用说明 / 关于页同一套视觉 |
+| 全局圆角 | 卡片 24dp、按钮 18dp、弹窗 24dp、日志框 16dp、悬浮条 22dp、标签 999dp，全局直角容器一律改为圆角 |
+| 声明精简 | 移除「禁止任何平台售卖」「正版来源」「官方渠道」等全部相关文字与区块，应用内仅保留一句「盗版必究」 |
+| 使用说明弹窗 | 必须完整下滑到底部才能关闭：「我知道了」未滚到底前置灰不可点，滚至最底部自动激活；点击弹窗外部空白与返回键均不再关闭 |
+| 关于页折叠面板 | 「版本更新预览」改为折叠面板，点击标题展开 / 收起，取消内部嵌套滚动，展开后内容完整显示 |
+| 版本 | versionCode 43 / versionName 4.0.0，关于卡片版本兜底值同步为 4.0.0 |
 
 ## 3.9.3 更新（第30日畅听终止 · 一键顺序启动 · 关于页改版）
 

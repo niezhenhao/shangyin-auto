@@ -2,14 +2,20 @@ package com.shangyin.auto.ui
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
+import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
+import com.shangyin.auto.R
 import com.shangyin.auto.databinding.DialogGuideBinding
 import com.shangyin.auto.util.UpdateChecker
 
 /**
  * 使用说明弹窗：首次启动自动弹出一次，之后可从主界面「使用说明」再次打开。
- * 关闭后追加一次软件更新检测（短时缓存，网络失败静默跳过）。
+ * v4.0.0 起必须将正文完整滑到底部才可关闭（未到底时「我知道了」置灰不可点，
+ * 点击外部空白区域与返回键均不生效）；关闭后追加一次软件更新检测（短时缓存，网络失败静默跳过）。
  */
 object GuideDialog {
     private const val PREF = "shangyin_prefs"
@@ -18,11 +24,9 @@ object GuideDialog {
     @Volatile
     private var showing = false
 
-    /** 使用说明弹窗是否正在显示：启动自动更新检测据此避让，避免两层弹窗叠加。 */
     @JvmStatic
     fun isShowing(): Boolean = showing
 
-    /** 首次启动自动展示（只弹一次）。 */
     @JvmStatic
     fun showIfFirstLaunch(activity: Activity) {
         val sp = activity.getSharedPreferences(PREF, Context.MODE_PRIVATE)
@@ -31,16 +35,38 @@ object GuideDialog {
         show(activity)
     }
 
-    /** 立即展示使用说明。 */
     @JvmStatic
     fun show(activity: Activity) {
         if (activity.isFinishing) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && activity.isDestroyed) return
         val binding = DialogGuideBinding.inflate(activity.layoutInflater)
         val dialog = AlertDialog.Builder(activity).setView(binding.root).create()
-        dialog.setCanceledOnTouchOutside(true)
-        binding.btnGuideClose.setOnClickListener { dialog.dismiss() }
-        // 说明弹窗关闭后再做更新检测：不影响首次使用，失败也不打扰
+
+        // 滑到底部之前不允许通过外部点击 / 返回键关闭
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.setCancelable(false)
+
+        binding.btnGuideClose.isEnabled = false
+        binding.btnGuideClose.alpha = 0.45f
+        binding.btnGuideClose.setOnClickListener {
+            if (binding.btnGuideClose.isEnabled) dialog.dismiss()
+        }
+        binding.tvGuideHint.setText(R.string.guide_scroll_hint)
+        binding.svGuide.setOnScrollChangeListener { v: View, _: Int, _: Int, _: Int, _: Int ->
+            syncCloseState(binding, v)
+        }
+
+        dialog.setOnShowListener {
+            binding.svGuide.post { syncCloseState(binding, binding.svGuide) }
+            val window = dialog.window
+            if (window != null) {
+                window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                val width = (activity.resources.displayMetrics.widthPixels * 0.92f).toInt()
+                window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+                window.setDimAmount(0.45f)
+            }
+        }
+
         dialog.setOnDismissListener {
             showing = false
             try {
@@ -51,5 +77,19 @@ object GuideDialog {
         }
         showing = true
         dialog.show()
+    }
+
+    /** 依据滚动位置更新「我知道了」可用状态：内容不足一屏或已滑到底部时激活。 */
+    private fun syncCloseState(binding: DialogGuideBinding, scroll: View) {
+        val atBottom = !scroll.canScrollVertically(1)
+        if (atBottom) {
+            binding.btnGuideClose.isEnabled = true
+            binding.btnGuideClose.alpha = 1f
+            binding.tvGuideHint.setText(R.string.guide_scroll_ready)
+        } else {
+            binding.btnGuideClose.isEnabled = false
+            binding.btnGuideClose.alpha = 0.45f
+            binding.tvGuideHint.setText(R.string.guide_scroll_hint)
+        }
     }
 }

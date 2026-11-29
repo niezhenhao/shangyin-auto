@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#FF2F6BFF</color>
-    <color name="brand_dark">#FF1E4FD1</color>
-    <color name="ink">#FF111418</color>
-    <color name="ink_secondary">#FF6B7280</color>
-    <color name="surface">#FFFFFFFF</color>
-    <color name="surface_dark">#FF14161A</color>
-    <color name="bg">#FFF6F7F9</color>
-    <color name="bg_dark">#FF0C0E11</color>
-    <color name="ok">#FF19A974</color>
-    <color name="warn">#FFF59E0B</color>
-    <color name="bad">#FFE5484D</color>
-    <color name="ic_launcher_background">#FF0D3C74</color>
+    <color name="brand">#FFE07B39</color>
+    <color name="brand_dark">#FFC25E1E</color>
+    <color name="brand_soft">#FFFFF0DC</color>
+    <color name="brand_line">#4DD35400</color>
+    <color name="accent">#FFC0562B</color>
+    <color name="ink">#FF3D2B1F</color>
+    <color name="ink_secondary">#FF8C735E</color>
+    <color name="ink_tertiary">#FFB39A83</color>
+    <color name="surface">#FFFFFDF8</color>
+    <color name="surface_dark">#FF1E1914</color>
+    <color name="bg">#FFFDF2E3</color>
+    <color name="bg_dark">#FF14100C</color>
+    <color name="ok">#FF4C956C</color>
+    <color name="warn">#FFD99A2B</color>
+    <color name="bad">#FFC0392B</color>
+    <color name="stroke_soft">#26D35400</color>
+    <color name="splash_bg">#FFFCEFD9</color>
 </resources>

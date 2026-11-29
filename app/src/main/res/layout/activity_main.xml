@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="?android:attr/colorBackground">
+    android:background="@color/bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,7 +27,7 @@
                 android:layout_weight="1"
                 android:text="@string/app_name"
                 android:textColor="@color/ink"
-                android:textSize="30sp"
+                android:textSize="32sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -69,7 +69,7 @@
             android:textColor="@color/ink_secondary"
             android:textSize="13sp" />
 
-        <!-- 防盗版水印：任何人不得在电商/二手平台售卖 -->
+        <!-- 版本标识：仅保留一句「盗版必究」 -->
         <TextView
             android:id="@+id/tvOfficial"
             android:layout_width="wrap_content"
@@ -118,9 +118,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:strokeColor="#14000000"
+            app:strokeColor="@color/stroke_soft"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -150,7 +150,7 @@
                     android:layout_marginTop="16dp"
                     android:text="@string/btn_run"
                     android:textSize="16sp"
-                    app:cornerRadius="16dp" />
+                    app:cornerRadius="18dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSeqRun"
@@ -159,7 +159,7 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="10dp"
                     android:text="@string/btn_seq_run"
-                    app:cornerRadius="14dp" />
+                    app:cornerRadius="18dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -174,7 +174,7 @@
                         android:layout_height="48dp"
                         android:layout_weight="1"
                         android:text="@string/btn_simulate"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnFloat"
@@ -184,7 +184,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/btn_float"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnStop"
@@ -194,7 +194,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/btn_stop"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
                 </LinearLayout>
 
                 <TextView
@@ -214,9 +214,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:strokeColor="#14000000"
+            app:strokeColor="@color/stroke_soft"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -247,7 +247,7 @@
                     android:layout_marginTop="16dp"
                     android:text="@string/btn_qq_run"
                     android:textSize="16sp"
-                    app:cornerRadius="16dp" />
+                    app:cornerRadius="18dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -262,7 +262,7 @@
                         android:layout_height="48dp"
                         android:layout_weight="1"
                         android:text="@string/btn_simulate"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnQqFloat"
@@ -272,7 +272,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/btn_float"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnQqStop"
@@ -282,7 +282,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/btn_stop"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
                 </LinearLayout>
 
                 <TextView
@@ -302,9 +302,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:strokeColor="#14000000"
+            app:strokeColor="@color/stroke_soft"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -335,7 +335,7 @@
                     android:layout_marginTop="16dp"
                     android:text="@string/btn_kugou_run"
                     android:textSize="16sp"
-                    app:cornerRadius="16dp" />
+                    app:cornerRadius="18dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -350,7 +350,7 @@
                         android:layout_height="48dp"
                         android:layout_weight="1"
                         android:text="@string/btn_simulate"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnKgFloat"
@@ -360,7 +360,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/btn_float"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnKgStop"
@@ -370,7 +370,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/btn_stop"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
                 </LinearLayout>
 
                 <TextView
@@ -390,9 +390,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:strokeColor="#14000000"
+            app:strokeColor="@color/stroke_soft"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -423,7 +423,7 @@
                     android:layout_marginTop="16dp"
                     android:text="@string/btn_cloud_run"
                     android:textSize="16sp"
-                    app:cornerRadius="16dp" />
+                    app:cornerRadius="18dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -438,7 +438,7 @@
                         android:layout_height="48dp"
                         android:layout_weight="1"
                         android:text="@string/btn_simulate"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCloudFloat"
@@ -448,7 +448,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/btn_float"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCloudStop"
@@ -458,7 +458,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/btn_stop"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="18dp" />
                 </LinearLayout>
 
                 <TextView
@@ -478,9 +478,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:strokeColor="#14000000"
+            app:strokeColor="@color/stroke_soft"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -510,7 +510,7 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="12dp"
                     android:text="进入无线调试启动"
-                    app:cornerRadius="14dp" />
+                    app:cornerRadius="18dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -520,9 +520,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:strokeColor="#14000000"
+            app:strokeColor="@color/stroke_soft"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -683,9 +683,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:strokeColor="#14000000"
+            app:strokeColor="@color/stroke_soft"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -782,9 +782,10 @@
                 <ScrollView
                     android:id="@+id/svChangelog"
                     android:layout_width="match_parent"
-                    android:layout_height="240dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:scrollbars="vertical"
+                    android:background="@drawable/bg_soft_card"
+                    android:padding="12dp"
                     android:visibility="gone">
 
                     <TextView
@@ -804,9 +805,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:strokeColor="#14000000"
+            app:strokeColor="@color/stroke_soft"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -842,7 +843,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="220dp"
                     android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_log"
                     android:fontFamily="monospace"
+                    android:lineSpacingExtra="2dp"
+                    android:padding="12dp"
                     android:scrollbars="vertical"
                     android:textColor="@color/ink_secondary"
                     android:textSize="11sp" />

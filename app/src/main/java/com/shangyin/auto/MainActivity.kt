@@ -10,6 +10,8 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.text.method.ScrollingMovementMethod
 import android.view.View
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -110,7 +112,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        b.tvOfficial.setOnClickListener { openOfficialHome() }
+
+        showSplash()
 
         b.tvVersion.text = "v" + runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
@@ -119,16 +122,21 @@ class MainActivity : AppCompatActivity() {
         // 关于卡片：版本号与标题栏保持一致；版本更新预览默认折叠，点击标题展开 / 收起
         val aboutVersion = "v" + runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("3.9.3")
+        }.getOrDefault("4.0.0")
         b.tvAboutVersion.text = aboutVersion
         b.tvChangelog.text = ChangeLog.CONTENT
         b.tvChangelogTitle.text = ChangeLog.TITLE_COLLAPSED
         b.tvChangelogTitle.setOnClickListener {
             val expand = b.svChangelog.visibility != View.VISIBLE
-            b.svChangelog.visibility = if (expand) View.VISIBLE else View.GONE
             b.tvChangelogTitle.text =
                 if (expand) ChangeLog.TITLE_EXPANDED else ChangeLog.TITLE_COLLAPSED
-            if (expand) b.svChangelog.scrollTo(0, 0)
+            if (expand) {
+                b.svChangelog.visibility = View.VISIBLE
+                b.svChangelog.alpha = 0f
+                b.svChangelog.animate().alpha(1f).setDuration(180L).start()
+            } else {
+                b.svChangelog.visibility = View.GONE
+            }
         }
 
         b.tvLog.movementMethod = ScrollingMovementMethod()
@@ -176,8 +184,11 @@ class MainActivity : AppCompatActivity() {
         b.btnGuide.setOnClickListener { GuideDialog.show(this) }
         b.btnUpdate.setOnClickListener { checkUpdateManually() }
 
-        // 首次启动自动弹出使用说明；之后可从右上角「使用说明」再次打开
-        GuideDialog.showIfFirstLaunch(this)
+        // 首次启动自动弹出使用说明；延后到开屏动画淡出之后再弹，避免两层动画叠加
+        b.root.postDelayed({
+            if (isFinishing) return@postDelayed
+            GuideDialog.showIfFirstLaunch(this)
+        }, 1320L)
 
         // 每次启动自动检测一次更新（异步、失败静默、同进程只跑一次）；
         // 首次启动会弹使用说明，此时交给「说明关闭后检测」，避免两层弹窗叠加
@@ -185,7 +196,7 @@ class MainActivity : AppCompatActivity() {
             if (isFinishing) return@postDelayed
             if (GuideDialog.isShowing()) return@postDelayed
             UpdateChecker.checkOnLaunch(this)
-        }, 1200L)
+        }, 1500L)
 
         // 日志增量渲染：只追加新增行，避免每来一条日志就整屏重建文本
         lifecycleScope.launch {
@@ -530,7 +541,68 @@ class MainActivity : AppCompatActivity() {
         LogBus.warn("还需开启：${missing.joinToString("、")}")
     }
 
-    /** 非官方版本：禁用全部入口并弹窗引导获取正版 */
+    /**
+     * 开屏动画：猫咪、音符、秋叶逐层入场，约 1.2 秒后整体淡出，平滑交回主界面。
+     * 纯装饰性覆盖层，不拦截业务逻辑，动画结束后自动从视图树移除。
+     */
+    private fun showSplash() {
+        val container = b.root.parent as? ViewGroup ?: return
+        val splash = layoutInflater.inflate(R.layout.view_splash, container, false)
+        container.addView(
+            splash,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        val decelerate = DecelerateInterpolator()
+
+        splash.findViewById<View>(R.id.ivSplashCat).apply {
+            alpha = 0f
+            translationY = 28f
+            animate().alpha(1f).translationY(0f).setDuration(420L)
+                .setInterpolator(decelerate).start()
+        }
+        splash.findViewById<View>(R.id.tvSplashTitle).apply {
+            alpha = 0f
+            translationY = 20f
+            animate().alpha(1f).translationY(0f).setStartDelay(90L).setDuration(460L)
+                .setInterpolator(decelerate).start()
+        }
+        splash.findViewById<View>(R.id.tvSplashSub).apply {
+            alpha = 0f
+            translationY = 16f
+            animate().alpha(1f).translationY(0f).setStartDelay(200L).setDuration(420L)
+                .setInterpolator(decelerate).start()
+        }
+        splash.findViewById<View>(R.id.llSplashChips).apply {
+            alpha = 0f
+            translationY = 14f
+            animate().alpha(1f).translationY(0f).setStartDelay(280L).setDuration(400L)
+                .setInterpolator(decelerate).start()
+        }
+        splash.findViewById<View>(R.id.ivSplashLeafRight).apply {
+            alpha = 0f
+            rotation = -28f
+            translationY = -18f
+            animate().alpha(1f).rotation(0f).translationY(0f).setStartDelay(140L)
+                .setDuration(560L).setInterpolator(decelerate).start()
+        }
+        splash.findViewById<View>(R.id.ivSplashLeafLeft).apply {
+            alpha = 0f
+            rotation = 34f
+            translationY = 14f
+            animate().alpha(1f).rotation(0f).translationY(0f).setStartDelay(240L)
+                .setDuration(520L).setInterpolator(decelerate).start()
+        }
+
+        splash.postDelayed({
+            splash.animate().alpha(0f).setDuration(260L).withEndAction {
+                (splash.parent as? ViewGroup)?.removeView(splash)
+            }.start()
+        }, 1180L)
+    }
+
     private fun blockNonOfficial(reason: String) {
         runCatching {
             b.btnRun.isEnabled = false
@@ -555,16 +627,9 @@ class MainActivity : AppCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle(R.string.piracy_title)
-            .setMessage(
-                "$reason\n\n上音是作者免费发布的软件，官方唯一地址：\n${IntegrityGuard.OFFICIAL_HOME}\n\n" +
-                    "如果你是在闲鱼、淘宝等平台花钱买到的，请立即申请退款并向平台举报卖家。"
-            )
+            .setMessage("盗版必究")
             .setCancelable(false)
-            .setPositiveButton("获取官方版本") { _, _ ->
-                openOfficialHome()
-                finish()
-            }
-            .setNegativeButton("退出") { _, _ -> finish() }
+            .setPositiveButton("退出") { _, _ -> finish() }
             .show()
     }
 
