@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.1.5**（正式版，release 正式签名，内置防盗版校验）
+- 版本：**4.1.6**（正式版，release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,30 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.5/ShangYin-v4.1.5-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.5/ShangYin-v4.1.5-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.5 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.5 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.6/ShangYin-v4.1.6-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.6/ShangYin-v4.1.6-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.6 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.6 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.1.6 更新（正式版 · 修复 V2 被「确定退出吗？」打断 + V1 双广告链路）
+
+| 项 | 4.1.6 的变化 |
+| --- | --- |
+| 问题一（V2 误退出） | 广告 H5 会弹出「确定退出吗？」挽留确认框（左「再看看」、右红色「退出」，背后是「点击并停留8秒，领取权益 / 第11天免费听」广告页）。旧逻辑继续发返回把它顶出来并最终点到「退出」，整轮流程被打断 |
+| 修复方式 | 该确认框识别为**流程中继状态**：命中即点「再看看」留在广告页继续停留，绝不点「退出」；`NEVER_TAP` 新增「退出」硬拦截；日志记录命中次数与去向（「流程中继态，第 N 次」） |
+| 不再自造退出框 | 广告页仍带任务痕迹（`点击并停留N秒 / 点击后停留N秒 / 解锁 / 领取权益 / 继续观看`）时**禁止发返回**，避免把 H5 顶成退出确认框；连续无响应超过 3 倍停留要求才允许逐级返回兜底，返回次数上限由 7/8 收紧为 3/4 |
+| 退出条件收紧 | 仅在领取成功、达到领取上限、用户主动停止、连续失败 3 轮这四类明确终止条件下才结束流程；确认框反复出现超过 6 次即停止挽留点击，交由到账判定，避免死循环 |
+| 问题二（V1 双广告） | 第一个广告看完后弹层为「看广告 免费听 / 完成广告任务，畅听VIP歌曲 / 最高60分钟」，按钮是红色「继续观看」+ 灰色「狠心离开」+ 右上角 ×。旧逻辑直接点「狠心离开」，第二个广告没看，本轮领取失败 |
+| 双广告链路 | 命中该弹层先点「继续观看」进入第二个广告；第二段广告从点下按钮那一刻重新计时，并重新读取新页面标注的「点击后停留N秒」（停留计时基准由 start 改为 stageStart） |
+| 回领取页补点 | 第二个广告停留达标回到「领30分钟免费听」页面后，自动再点一次「领30分钟」继续（直接到账则重读时长；若进的是新一轮广告列表则退回免费听页交主循环），整条链路仍纳入净增 ≥15 分钟判定与限次重试 |
+| 文案变体 | 继续观看视频 / 继续观看广告 / 继续观看 / 继续看视频 / 继续看 / 再看一个视频 / 再看一个 / 再看1个视频 / 再看1个 / 再看一条；并限定「完成广告任务 / 最高60分钟 / 狠心离开 / 畅听VIP歌曲」语境，避免误点广告内部同名引导按钮 |
+| 保留策略 | 荣耀确认一律点拒绝、第三方停留动态读取与 10s 兜底、逐级返回、立即解锁收尾、停留时长达标判定、净增 ≥15 分钟判定与限次重试、危险区与 NEVER_TAP 拦截、V1/V2 双版本识别，全部不变 |
+| 版本 | versionCode 50 / versionName 4.1.6，关于卡片版本兜底值同步为 4.1.6，签名证书与历史正式版一致（SHA-256 217c51d9...f7a51180e，可覆盖升级） |
+| 包信息 | dist/ShangYin-v4.1.6-release.apk，47,429,750 字节，SHA-256 7AE1D2F6A021E36F1614164DD2503792955F3E02D2BAED370E7FA358027588CC |
+
+> 依据说明：两处界面特征分别取自真机截图——V2 退出框（472x1024，弹窗「确定退出吗？」，左「再看看」右「退出」）与 V1 弹层（1200x2652，「继续观看」红色主按钮居中下，「狠心离开」灰字在其下方）。真机跑测需重点确认：确认框出现后能留在广告页，以及「继续观看」能进入第二个广告并在达标后回到领取页。
 
 ## 4.1.5 更新（正式版 · 广告完成后点「立即解锁」收尾）
 
@@ -344,7 +362,7 @@ app/src/main/java/com/shangyin/auto/
 │   ├── KugouText.kt       # 3.5.0 酷狗文案归一化与页面判定
 │   ├── Platform.kt        # 3.1.0 三平台标识与互斥
 │   ├── ForegroundApp.kt   # 3.1.0 前台 App 判定
-│   ├── CloudFlowRunner.kt # 4.1.5 网易云业务流程状态机（V1/V2 分支 / 第三方停留达标再逐级返回 / 广告完成后点立即解锁收尾 / 阶段耗时日志 / 到账判定）
+│   ├── CloudFlowRunner.kt # 4.1.6 网易云业务流程状态机（V1/V2 分支 / 「确定退出吗？」确认框识别为中继态 / V1 双广告链路继续观看 / 第三方停留达标再逐级返回 / 立即解锁收尾 / 阶段耗时日志 / 到账判定）
 │   ├── CloudProfile.kt    # 4.1.3 网易云界面版本画像（V1 旧版 / V2 新版特征词与自动判定）
 │   ├── UiDriver.kt        # 4.1.2 双通道执行层（无障碍 / Shizuku）
 │   └── SampleCollector.kt # 4.1.2 内置样本采集（默认关闭 / 脱敏 / 仅本机）

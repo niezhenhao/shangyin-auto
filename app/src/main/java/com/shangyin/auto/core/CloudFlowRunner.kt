@@ -53,6 +53,12 @@ class CloudFlowRunner(
     /** 版本是否已确认（高置信） */
     private var versionLocked = false
 
+    /**
+     * v4.1.6：本轮是否走过「继续观看」→ 第二个广告的双广告链路。
+     * 走完后回到「领30分钟」页面需要再点一次领取入口继续（领取或进入下一轮）。
+     */
+    private var dualAdChainHit = false
+
     // ===================== 主流程 =====================
 
     suspend fun run() {
@@ -439,6 +445,7 @@ class CloudFlowRunner(
     }
 
     private suspend fun claimOnce(minStayMs: Long = DEFAULT_STAY_MS): RoundResult {
+        dualAdChainHit = false
         val nodes = driver.nodes()
         val ver = ensureVersion(nodes, "领取按钮")
         val btn = claimButton(nodes, ver)
@@ -490,6 +497,12 @@ class CloudFlowRunner(
         val tRead = System.currentTimeMillis()
         // 事件驱动：读到即返回，250ms 短间隔轮询（4.1.3 为 1000ms×8，最长 8s 固定等待）
         var after = readRemainStable(tries = 12, gapMs = REM_POLL_MS)
+        // v4.1.6：V1 双广告链路走完后，回到「领30分钟」页面再点一次领取入口继续（领取或进入下一轮）
+        if (dualAdChainHit) {
+            if (tapClaimAgain(ver)) {
+                after = readRemainStable(tries = 12, gapMs = REM_POLL_MS)
+            }
+        }
         if (!unlocked && (before == null || after == null || after - before < 15 * 60)) {
             // 到账不足且没抓到解锁文案：可能是 H5 弹窗，按已知相对坐标兜底一次
             if (tapUnlockByCoord()) {
@@ -631,6 +644,76 @@ class CloudFlowRunner(
         return true
     }
 
+    /**
+     * v4.1.6：识别广告 H5 的「确定退出吗？」挽留确认框（V2 现场截图即命中该弹窗）。
+     * 该弹窗是流程中继态：点「再看看」可留在广告页继续计任务，点「退出」会直接结束广告与整轮领取。
+     */
+    private fun exitConfirmVisible(nodes: List<UiNode>): Boolean {
+        if (nodes.isEmpty()) return false
+        val visible = nodes.filter { it.text.isNotBlank() }
+        if (visible.any { n -> EXIT_DIALOG_WORDS.any { n.text.replace(" ", "").contains(it) } }) return true
+        // 文案取不到时的结构兜底：同时出现「再看看」与「退出」两个按钮，同样判定为挽留确认框
+        val hold = visible.any { n -> EXIT_STAY_WORDS.any { n.text.replace(" ", "").contains(it) } }
+        val quit = visible.any { n -> n.text.replace(" ", "").trim() in EXIT_QUIT_WORDS }
+        return hold && quit
+    }
+
+    /** v4.1.6：挽留确认框里的「留在本页」按钮（再看看 / 取消退出 / 留下），绝不返回「退出」 */
+    private fun exitStayButton(nodes: List<UiNode>): UiNode? = nodes.firstOrNull { n ->
+        val t = n.text.replace(" ", "")
+        t.isNotBlank() && EXIT_STAY_WORDS.any { t.contains(it) } && !isDanger(t) &&
+            EXIT_QUIT_WORDS.none { t.trim() == it }
+    }
+
+    /**
+     * v4.1.6：V1 第一个广告看完后的「继续观看」入口按钮（第二个广告的入口）。
+     * 弹层特征：「完成广告任务，畅听VIP歌曲 / 最高60分钟 / 继续观看 / 狠心离开」；
+     * 只在该语境下取按钮，避免误点广告内部同名的引导按钮。
+     */
+    private fun continueAdButton(nodes: List<UiNode>): UiNode? {
+        if (nodes.isEmpty()) return null
+        val ctx = nodes.any { n -> CONTINUE_POPUP_CTX.any { n.text.contains(it) } }
+        if (!ctx) return null
+        return nodes.firstOrNull { n ->
+            val t = n.text.replace(" ", "")
+            t.isNotBlank() && CONTINUE_AD_WORDS.any { t.contains(it) } && !isDanger(t)
+        }
+    }
+
+    /**
+     * v4.1.6：广告页是否仍带「任务未结束」的痕迹（停留秒数 / 点击并停留 / 解锁 / 领取权益 / 继续观看）。
+     * 命中时禁止向广告页发返回：反复 back 会把 H5 顶成「确定退出吗？」，最终把流程退出。
+     */
+    private fun adTaskAlive(nodes: List<UiNode>): Boolean {
+        if (nodes.isEmpty()) return false
+        if (staySecsFrom(nodes) != null) return true
+        return nodes.any { n ->
+            val t = n.text.replace(" ", "")
+            t.isNotBlank() && AD_TASK_WORDS.any { t.contains(it) }
+        }
+    }
+
+    /** v4.1.6：双广告链路走完后回到「领30分钟」页面时，再点一次领取入口（领取或进入下一轮） */
+    private suspend fun tapClaimAgain(ver: CloudVersion): Boolean {
+        val nodes = driver.nodes()
+        if (!freePageVisible(nodes)) return false
+        val btn = claimButton(nodes, ver) ?: return false
+        val name = btn.text.trim()
+        ok("双广告链路已走完 → 回到免费听页再点「$name」继续（领取或进入下一轮）")
+        sampleWithShot("claim_again", "点「$name」 ${btn.cx},${btn.cy}", "双广告后补点一次", nodes)
+        tapNode(btn, "点「$name」")
+        delay(3000)
+        if (waitAdList(3000)) {
+            // 又进了广告列表页，说明是新一轮而非直接到账：退回免费听页，交回外层循环
+            warn("补点「$name」进入的是新一轮广告列表页，先退回免费听页，交由主循环继续")
+            backToFreePage()
+            settleToFreePage()
+            return false
+        }
+        settleToFreePage()
+        return true
+    }
+
 
     private suspend fun waitAdList(timeoutMs: Long): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMs
@@ -744,6 +827,12 @@ class CloudFlowRunner(
         var closeTried = 0
         var pollTick = 0
         var unlockTaps = 0
+        /** v4.1.6：当前广告段的计时起点（点「继续观看」进入第二个广告后重置，第二广告需重新计满停留） */
+        var stageStart = start
+        /** v4.1.6：本轮已点「继续观看」进入下一个广告的次数（最多 CONTINUE_AD_MAX 次，避免无限套娃） */
+        var continueTaps = 0
+        /** v4.1.6：命中「确定退出吗？」挽留确认框次数（仅日志与诊断用） */
+        var exitDialogHits = 0
 
         while (System.currentTimeMillis() < limit && currentCoroutineContext().isActive) {
             awaitResume()
@@ -861,15 +950,61 @@ class CloudFlowRunner(
                             log("第三方退出时停留已达标（${thirdAccumMs / 1000}s），继续按广告页停留判定")
                         }
                     }
+                    // v4.1.6 问题①：广告 H5 的「确定退出吗？」挽留确认框属于流程中继态，不是结束信号。
+                    // 命中时只点「再看看」留在广告页继续停留，绝不点「退出」，也不再发返回去反复触发它。
+                    if (exitConfirmVisible(nodes)) {
+                        exitDialogHits++
+                        if (exitDialogHits > EXIT_DIALOG_MAX) {
+                            warn("「确定退出吗？」确认框反复出现 ${exitDialogHits - 1} 次，停止挽留点击，结束本段广告处理，交由到账判定")
+                            return System.currentTimeMillis() - start
+                        }
+                        val holdBtn = exitStayButton(nodes)
+                        if (holdBtn != null) {
+                            ok("命中「确定退出吗？」确认框（流程中继态，第 $exitDialogHits 次）→ 点「${holdBtn.text.trim()}」留在广告页继续停留，不退出流程")
+                            sampleWithShot("exit_dialog", "点「${holdBtn.text.trim()}」 ${holdBtn.cx},${holdBtn.cy}", "确认框不退出", nodes)
+                            tapNode(holdBtn, "点「${holdBtn.text.trim()}」留在广告页")
+                        } else {
+                            warn("「确定退出吗？」确认框未取到「再看看」按钮，保持不动等待其消失（绝不点「退出」）")
+                            sampleWithShot("exit_dialog_wait", "等待确认框消失", "前台=${fg.label}", nodes)
+                        }
+                        delay(POLL_IDLE_MS)
+                        continue
+                    }
+
+                    // v4.1.6 问题②：V1 第一个广告看完后的弹层「完成广告任务，畅听VIP歌曲 / 继续观看」，
+                    // 必须先点「继续观看」进入第二个广告；只有继续观看次数用尽后才允许点「狠心离开」。
+                    val contBtn = continueAdButton(nodes)
+                    if (contBtn != null) {
+                        if (continueTaps < CONTINUE_AD_MAX) {
+                            continueTaps++
+                            dualAdChainHit = true
+                            ok("双广告链路：命中「${contBtn.text.trim()}」弹层（第 $continueTaps 次）→ 点它进入下一个广告，不点「狠心离开」")
+                            sampleWithShot("continue_ad", "点「${contBtn.text.trim()}」 ${contBtn.cx},${contBtn.cy}", "已点继续观看 $continueTaps 次", nodes)
+                            // 「继续观看」是流程推进按钮，绕过 NEVER_TAP 通用拦截（危险区仍硬拦截）
+                            if (!isDanger(contBtn.text)) {
+                                tapAt(contBtn.cx, contBtn.cy, "点「${contBtn.text.trim()}」进入下一个广告")
+                            }
+                            // 第二段广告重新计时：等新广告页加载完再读取其标注秒数，并从此刻起算停留
+                            delay(800)
+                            val sec2 = staySecsFrom(driver.nodes()) ?: 0
+                            requiredMs = maxOf(DEFAULT_STAY_MS, sec2 * 1000L)
+                            stageStart = System.currentTimeMillis()
+                            log("第二段广告开始计时：需停留 ${requiredMs / 1000}s（页面标注 ${sec2}s）")
+                            delay(PHASE_BACK_MS)
+                            continue
+                        }
+                        ok("双广告链路已走完 $continueTaps 个广告，弹层仍在 → 按「狠心离开」回到领取页")
+                    }
+
                     val leave = nodes.firstOrNull { it.text.contains("狠心离开") }
                     if (leave != null) {
-                        warn("挽留弹窗 → 点「狠心离开」（绝不点「继续观看 / 完成广告任务」）")
+                        warn("挽留弹窗 → 点「狠心离开」结束广告页（本轮已点「继续观看」$continueTaps 次）")
                         sampleWithShot("retain_dialog", "点狠心离开 ${leave.cx},${leave.cy}", "", nodes)
                         tapNode(leave, "点「狠心离开」")
                         if (waitFreePage(PHASE_BACK_MS)) return System.currentTimeMillis() - start
                         continue
                     }
-                    val elapsed = System.currentTimeMillis() - start
+                    val elapsed = System.currentTimeMillis() - stageStart
                     // V2 新版广告落地页：停留达标后点右上角「X」关闭（绝不点「进入落地页查看详情」）
                     if (ver == CloudVersion.V2 && elapsed >= requiredMs && closeTried < 3) {
                         val close = nodes.firstOrNull {
@@ -901,19 +1036,26 @@ class CloudFlowRunner(
                             return System.currentTimeMillis() - start
                         }
                     }
-                    if (freePageVisible(nodes) && elapsed >= requiredMs) return elapsed
+                    if (freePageVisible(nodes) && elapsed >= requiredMs) return System.currentTimeMillis() - start
                     if (elapsed < requiredMs) {
                         // 停留未达标：留在广告页继续计时，不发返回（提前退出是领取失败的主因）
                         delay(POLL_IDLE_MS)
                         continue
                     }
-                    if (adPageByActivity(act) && backCount < 7) {
+                    // v4.1.6：广告页仍带任务痕迹（停留秒数 / 点击并停留 / 解锁 / 领取权益 / 继续观看）时，
+                    // 说明广告还在计任务，禁止发返回——正是反复 back 把广告页顶成「确定退出吗？」并最终退出流程的根因。
+                    if (adTaskAlive(nodes) && elapsed < requiredMs * 3) {
+                        log("广告页仍有任务痕迹（停留/解锁/继续观看），保持等待，不发返回退出广告（已等待 ${elapsed / 1000}s）")
+                        delay(POLL_IDLE_MS)
+                        continue
+                    }
+                    if (adPageByActivity(act) && backCount < 3) {
                         backCount++
                         driver.back()
                         if (waitFreePage(PHASE_BACK_MS)) return System.currentTimeMillis() - start
                         continue
                     }
-                    if (backCount < 8 && !freePageVisible(nodes)) {
+                    if (backCount < 4 && !freePageVisible(nodes)) {
                         backCount++
                         driver.back()
                         if (waitFreePage(PHASE_BACK_MS)) return System.currentTimeMillis() - start
@@ -1211,6 +1353,37 @@ class CloudFlowRunner(
         const val UNLOCK_FALLBACK_X = 0.676f
         const val UNLOCK_FALLBACK_Y = 0.609f
 
+        /**
+         * v4.1.6：「继续观看」→ 第二个广告的链路。
+         * V1 第一个广告看完后弹层为「完成广告任务，畅听VIP歌曲 / 最高60分钟 / 继续观看 / 狠心离开」，
+         * 必须先点「继续观看」看完第二个广告，再回「领30分钟」页面领取；CONTINUE_AD_MAX 控制套娃次数。
+         */
+        const val CONTINUE_AD_MAX = 1
+
+        /** 「继续观看」弹层语境词（仅在同时出现时才算弹层，避免误点广告内的同名引导按钮） */
+        val CONTINUE_POPUP_CTX = listOf("完成广告任务", "最高60分钟", "狠心离开", "畅听VIP歌曲")
+
+        /** 「继续观看」主按钮文案变体（长词优先匹配） */
+        val CONTINUE_AD_WORDS = listOf(
+            "继续观看视频", "继续观看广告", "继续观看", "继续看视频", "继续看",
+            "再看一个视频", "再看一个", "再看1个视频", "再看1个", "再看一条"
+        )
+
+        /** v4.1.6：「确定退出吗？」挽留确认框文案（流程中继态，绝不点「退出」） */
+        val EXIT_DIALOG_WORDS = listOf("确定退出吗", "确认退出", "确定要退出", "是否退出", "退出当前页面")
+
+        /** 挽留确认框里的「留在本页」文案 */
+        val EXIT_STAY_WORDS = listOf("再看看", "留在本页", "取消退出", "再想想", "留下")
+
+        /** 挽留确认框里的「退出」类文案（永不点击） */
+        val EXIT_QUIT_WORDS = listOf("退出", "确定退出", "退出页面")
+
+        /** 「确定退出吗？」确认框最多挽留次数，超过则停止点击、交由到账判定，避免死循环 */
+        const val EXIT_DIALOG_MAX = 6
+
+        /** v4.1.6：广告页「任务仍在进行」的痕迹词，命中时禁止向广告页发返回 */
+        val AD_TASK_WORDS = listOf("点击并停留", "点击后停留", "停留", "解锁", "领取权益", "继续观看", "观看视频")
+
         /** 危险区硬拦截：任何含这些词的节点永不点击 */
         val DANGER = listOf(
             "去开通", "开通黑胶", "领云贝", "赢全天畅听",
@@ -1222,7 +1395,9 @@ class CloudFlowRunner(
         /** 禁止导航型按钮：点了会跳到外部落地页/详情页，一律不点 */
         val NEVER_TAP = listOf(
             "进入落地页", "查看详情", "了解详情", "立即下载", "立即安装", "打开应用",
-            "继续观看", "完成广告任务", "下载应用", "跳转"
+            "继续观看", "完成广告任务", "下载应用", "跳转",
+            // v4.1.6：V2 广告 H5 的「确定退出吗？」弹窗里的「退出」一律硬拦截
+            "退出"
         )
 
         /**
