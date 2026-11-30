@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.1.0**（release 正式签名，内置防盗版校验）
+- 版本：**4.1.1**（release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,22 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.0/ShangYin-v4.1.0-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.0/ShangYin-v4.1.0-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.0 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.0 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.1/ShangYin-v4.1.1-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.1/ShangYin-v4.1.1-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.1 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.1 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.1.1 更新（修复点不到「免费听」入口 · 先核对剩余时长再领 30 分钟）
+
+| 项 | 4.1.1 的变化 |
+| --- | --- |
+| 开屏关闭后就绪判定 | v4.1.0 关闭开屏后直接进入主流程，落点其实是首页推荐页，识别不到任务入口便原地空转。本版在「点击关闭」与「业务点击」之间加入就绪判定：识别到主界面特征词、顶部「免费听」入口或免费听页内容才算就绪，最长等 6 秒兜底放行，不会空转也不会卡死 |
+| 补齐「免费听」入口点击 | 就绪后先点顶部「免费听」tab（FREE_TAB，按第 1 张截图 / 录屏实测约 0.65,0.09）进入免费听页；只认短文案「免费听」，排除「免费听时长剩余」「免费听歌还剩 26:25」「拼图得24小时免费听」等长句，避免把卡片标题当 tab 点；只点一次，广告回来不再重复点 |
+| 第二轮先核对剩余时长 | 广告看完回到免费听页后，先解析「免费听时长剩余」（00天01时43分 / 1时43分 / 26:25 等写法均支持），与进广告前记录的剩余时长比对，确认 30 分钟已到账，再点第二个「领30分钟」；时长未刷新时最多等 8 秒，超时记录实际文案并兜底继续，不卡死 |
+| 「领30分钟」热区校准 | 新增 CLAIM_30 热区（按第 3、4 张截图约 0.80,0.25）与 AD_TASK_CLAIM 区分列：必须文案含「领」且含「30」，首页「领90分钟」、广告任务页「+30分钟」均不会被误点 |
+| 版本 | versionCode 45 / versionName 4.1.1，关于卡片版本兜底值同步为 4.1.1 |
 
 ## 4.1.0 更新（网易云开屏广告处理 · 按截图步骤逐屏推进 · 停留 8 秒）
 

@@ -49,6 +49,22 @@ class CloudRunner(
     private var splashSkipClicks = 0
     /** 本轮开屏阶段是否已点过关闭（用于确认关闭后进入主界面） */
     private var splashClicked = false
+    /** 开屏最后一次点击关闭的时间点，「关闭 → 页面就绪」等待的计时起点 */
+    private var splashCloseTs = 0L
+
+    // ---- v4.1.1：免费听入口 / 剩余时长核对 / 第二个「领30分钟」 ----
+    /** 是否已点过顶部「免费听」入口（只点一次，回到免费听页后不再重复点） */
+    private var freeTabDone = false
+    /** 「免费听」入口已点击次数 */
+    private var freeTabTries = 0
+    /** 上一轮记录的免费听剩余时长（秒），-1 表示尚未记录 */
+    private var lastRemainSec = -1
+    /** 广告看完已回到免费听页，待核对剩余时长后点「领30分钟」 */
+    private var claimPending = false
+    /** 回到免费听页的时间点，用于「等时长刷新」的超时兜底 */
+    private var claimTs = 0L
+    /** v4.1.1：连续识别到上音自身界面的轮数，用于重新拉起网易云 */
+    private var selfPageRounds = 0
     private var successCount = 0
     private var failStreak = 0
     private var failTotal = 0
@@ -96,6 +112,15 @@ class CloudRunner(
         if (!dryRun && Clicker.channel() == Clicker.Channel.A11Y) {
             LogBus.warn("当前走无障碍通道，无法读取前台包名，跳转后停留时间将按默认 ${CloudConfig.dwellSeconds}s 计时")
         }
+
+        // v4.1.1：每次启动重置「免费听」入口与剩余时长核对状态
+        splashCloseTs = 0L
+        freeTabDone = false
+        freeTabTries = 0
+        lastRemainSec = -1
+        claimPending = false
+        claimTs = 0L
+        selfPageRounds = 0
 
         // v4.1.0（第 1 张截图）：先冷启动网易云并处理开屏广告，关闭后才进入主流程
         if (CloudConfig.splashEnabled) {
@@ -159,6 +184,27 @@ class CloudRunner(
 
         logPreview(items)
 
+        // v4.1.1 修复（真机日志定位）：当前画面是上音自己 = 网易云还没到前台或已被切走。
+        // 此时绝不做任何点击（否则会把模块说明文案当成网易云页面处理），
+        // 连续超过 selfPageMaxRounds 轮则重新拉起网易云音乐。
+        val selfPage = fg != CloudConfig.PKG && !CloudText.cloudPageEvidence(items) &&
+            CloudText.selfAppHit(items)
+        if (selfPage) {
+            selfPageRounds++
+            if (selfPageRounds > CloudConfig.selfPageMaxRounds) {
+                selfPageRounds = 0
+                LogBus.warn("连续 ${CloudConfig.selfPageMaxRounds} 轮停在上音界面，重新拉起网易云音乐")
+                if (!dryRun) {
+                    launchCloud()
+                    if (!splashDone) splashStartTs = now
+                }
+            } else if (selfPageRounds == 1) {
+                LogBus.info("当前画面为上音自身界面，等待网易云音乐回到前台（本轮不点击）")
+            }
+            return 900
+        }
+        selfPageRounds = 0
+
         // 付费墙（黑胶会员开通）：全流程最高优先级拦截。
         // 该弹窗按钮常与正常入口同区域，误点会直接跳支付页并让任务卡死，
         // 因此识别到弹窗后除「取消」外禁止任何点击，点完「取消」即安全终止本轮。
@@ -181,8 +227,8 @@ class CloudRunner(
         if (!splashDone) return splashStep(items, now, inCloud, w, h)
 
         return when (state) {
-            State.IN_THIRD -> inThird(now, inCloud)
-            State.RETURNING -> returning(now, inCloud)
+            State.IN_THIRD -> inThird(now, inCloud, items, w, h)
+            State.RETURNING -> returning(now, inCloud, items, w, h)
             State.JUMP_WAIT -> jumpWait(now, inCloud, inSys, fg, items)
             State.SUCCESS_WAIT -> successWait(now, inCloud, inSys, items, w, h)
             State.IDLE -> idle(frame, items, now, w, h, inCloud, inSys)
@@ -229,14 +275,29 @@ class CloudRunner(
             tapAt(skip.cx, skip.cy, CloudConfig.STEP_SPLASH)
             splashSkipClicks++
             splashClicked = true
+            splashCloseTs = now
             LogBus.ok("开屏广告：识别到「${skip.text}」，点击右上角关闭（第 $splashSkipClicks/${CloudConfig.splashSkipTries} 次）")
             return CloudConfig.splashConfirmWaitMs
         }
 
         if (splashClicked) {
-            splashDone = true
-            LogBus.ok("开屏广告已关闭，进入网易云主界面，开始按截图步骤执行")
-            return 800
+            // v4.1.1：关闭后必须先确认页面真的就绪（主界面特征 / 顶部「免费听」入口 / 免费听页特征），
+            // 不能一点完就放行，否则会停在首页空转，始终点不到「免费听」入口
+            val ready = CloudText.splashReadyHit(items, w, h)
+            if (ready != null) {
+                splashDone = true
+                LogBus.ok("开屏广告已关闭，页面已就绪（特征「$ready」），开始按截图步骤执行")
+                return 800
+            }
+            if (now - splashCloseTs >= CloudConfig.splashReadyWaitMs) {
+                splashDone = true
+                LogBus.warn("开屏广告已关闭，但 ${CloudConfig.splashReadyWaitMs / 1000}s 内未识别到主界面特征，仍进入主流程继续推进")
+                return 800
+            }
+            LogBus.info(
+                "开屏广告已点击关闭，等待页面就绪…（${(now - splashCloseTs) / 1000}s / ${CloudConfig.splashReadyWaitMs / 1000}s）"
+            )
+            return 700
         }
 
         val glyph = CloudText.splashGlyphHit(items, w, h)
@@ -245,6 +306,7 @@ class CloudRunner(
             tapAt(gx, glyph.cy, CloudConfig.STEP_SPLASH)
             splashSkipClicks++
             splashClicked = true
+            splashCloseTs = now
             LogBus.ok(
                 "开屏广告：按图形「×」关闭 @(${(gx / w * 100).toInt()}%,${(glyph.cy / h * 100).toInt()}%)" +
                     "（开屏特征「$pageHit」）"
@@ -261,6 +323,7 @@ class CloudRunner(
             tapAt(rx, ry, CloudConfig.STEP_SPLASH)
             splashSkipClicks++
             splashClicked = true
+            splashCloseTs = now
             LogBus.ok("开屏广告：未识别到「跳过」文字，按校准坐标 (${(rx / w * 100).toInt()}%,${(ry / h * 100).toInt()}%) 点击右上角")
             return CloudConfig.splashConfirmWaitMs
         }
@@ -280,10 +343,33 @@ class CloudRunner(
         return 600
     }
 
+    /**
+     * v4.1.1：无障碍通道读不到前台包名时 fg 恒为 null（inCloud 恒 true），
+     * 会把「第三方落地页还没退出」误判成已回到网易云。
+     * 这里用画面特征做二次确认：命中任一网易云页面特征才算真的回来了。
+     */
+    private fun cloudPageVisible(items: List<OcrItem>, w: Int, h: Int): Boolean {
+        if (CloudText.hitMarker(items, CloudConfig.mainPageMarkers) != null) return true
+        if (CloudText.freeTabPageHit(items) != null) return true
+        if (CloudText.taskPageHit(items) != null) return true
+        if (CloudText.successHit(items) != null) return true
+        if (CloudText.claim30Hit(items, w, h) != null) return true
+        if (CloudText.splashPageHit(items) != null) return true
+        return false
+    }
+
+    /** 第三方广告/落地页仍在画面上的特征：广告文案强度 ≥2 或命中「点击跳转APP停留」类 CTA */
+    private fun thirdPageVisible(items: List<OcrItem>): Boolean {
+        if (CloudText.adStrength(items) >= 2) return true
+        return items.any { CloudText.jumpCtaHit(it.text) }
+    }
+
     /** 第三方停留计时：到点按包名直接拉起网易云音乐主 Activity（v3.9.3 起不再按返回键） */
-    private suspend fun inThird(now: Long, inCloud: Boolean): Long {
+    private suspend fun inThird(now: Long, inCloud: Boolean, items: List<OcrItem>, w: Int, h: Int): Long {
         val elapsed = (now - thirdEnterTs) / 1000f
-        if (inCloud && elapsed > 2f) {
+        // v4.1.1：画面仍是第三方落地页时不算回到网易云
+        val cloudReady = inCloud && (!thirdPageVisible(items) || cloudPageVisible(items, w, h))
+        if (cloudReady && elapsed > 2f) {
             LogBus.info("已回到网易云音乐，等待奖励弹窗再现")
             state = State.SUCCESS_WAIT
             succWaitTs = now
@@ -301,7 +387,27 @@ class CloudRunner(
     }
 
     /** 等网易云回到前台；未回来时再次按包名拉起，连续失败才记一次失败 */
-    private suspend fun returning(now: Long, inCloud: Boolean): Long {
+    private suspend fun returning(now: Long, inCloud: Boolean, items: List<OcrItem>, w: Int, h: Int): Long {
+        // v4.1.1：无障碍通道读不到包名，画面仍是第三方落地页时先点 X 关闭/返回，再重新拉起网易云
+        val stillThird = thirdPageVisible(items) && !cloudPageVisible(items, w, h)
+        if (stillThird) {
+            if (now - returnTs >= 1200) {
+                returnTries++
+                if (returnTries > CloudConfig.bringBackRetry) {
+                    LogBus.warn("第三方落地页多次关闭失败，记一次失败并回到任务页")
+                    state = State.IDLE
+                    returnTries = 0
+                    pendingSuccessCheck = false
+                    fail()
+                    return 3000
+                }
+                if (!tryCloseAd(items)) back("退出第三方落地页")
+                launchCloud()
+                returnTs = now
+                LogBus.info("返回时画面仍是第三方落地页，已关闭并重新拉起网易云（第 $returnTries/${CloudConfig.bringBackRetry} 次）")
+            }
+            return 900
+        }
         if (inCloud) {
             LogBus.ok("已回到网易云音乐，等待「观看领奖励」弹窗")
             state = State.SUCCESS_WAIT
@@ -369,6 +475,26 @@ class CloudRunner(
             state = State.IDLE
             pendingSuccessCheck = false
             return 500
+        }
+        // v4.1.1：新流程广告看完回到的是免费听页，没有「观看领奖励」弹窗；
+        // 识别到「领30分钟」即视为本轮结束，转去核对剩余时长后再领取（优先级高于旧的奖励弹窗判据）
+        val claimBtn = CloudText.claim30Hit(items, w, h)
+        if (claimPending || claimBtn != null) {
+            if (pendingSuccessCheck) {
+                pendingSuccessCheck = false
+                successCount++
+                failStreak = 0
+                lastSuccessTs = now
+                RunnerState.message = "已成功 $successCount 轮"
+                LogBus.ok("成功第 $successCount 轮：已回到免费听页，下一步核对剩余时长并领 30 分钟")
+            }
+            if (!claimPending) LogBus.info("已回到免费听页，准备核对剩余时长后领取 30 分钟")
+            claimPending = true
+            claimTs = now
+            state = State.IDLE
+            missCount = 0
+            taskSwipes = 0
+            return 900
         }
         val reward = CloudText.rewardPanelHit(items, w, h)
         if (reward != null) {
@@ -462,6 +588,89 @@ class CloudRunner(
             return 2000
         }
 
+        // D-1) v4.1.1：开屏关闭后落点是首页推荐页，必须先点顶部「免费听」入口进入免费听页。
+        //      页面未就绪（既没有「免费听」入口、也没识别到免费听页内容）时只等待不做业务点击，避免空转。
+        if (inCloud && !inSys && !freeTabDone && CloudText.adStrength(items) == 0) {
+            val tab = CloudText.freeTabHit(items, w, h)
+            val lastTabAt = lastClickAt[CloudConfig.STEP_FREE_TAB] ?: 0L
+            val canTap = tab != null && freeTabTries < CloudConfig.freeTabTries &&
+                now - lastTabAt >= CloudConfig.clickCooldownMs * 2
+            if (canTap && tab != null) {
+                tapAt(tab.cx, tab.cy, CloudConfig.STEP_FREE_TAB)
+                lastClickAt[CloudConfig.STEP_FREE_TAB] = now
+                freeTabTries++
+                missCount = 0
+                LogBus.ok(
+                    "页面已就绪：点击顶部「${tab.text}」进入免费听页" +
+                        "（第 $freeTabTries/${CloudConfig.freeTabTries} 次）"
+                )
+                return CloudConfig.clickCooldownMs
+            }
+            if (freeTabTries >= CloudConfig.freeTabTries) {
+                freeTabDone = true
+                LogBus.warn("「免费听」入口已连点 $freeTabTries 次仍未确认进入免费听页，按当前页面继续推进")
+            } else if (freeTabTries > 0 && CloudText.stageTargetHit(items, w, h) != null) {
+                freeTabDone = true
+                LogBus.ok("已进入免费听页（识别到阶段目标），继续按截图步骤推进")
+            } else {
+                missCount++
+                if (missCount >= CloudConfig.maxMissBeforeBack) {
+                    LogBus.warn("连续 $missCount 轮未识别到「免费听」入口，按当前页面继续推进（可能是热启动已在免费听页）")
+                    freeTabDone = true
+                    missCount = 0
+                } else {
+                    LogBus.info("页面就绪中：等待顶部「免费听」入口出现（第 $missCount/${CloudConfig.maxMissBeforeBack} 轮）")
+                    return CloudConfig.clickCooldownMs
+                }
+            }
+        }
+
+        // D-2) v4.1.1：广告看完回到免费听页后，先核对「剩余时长」是否增加，确认到账再点第二个「领30分钟」续轮
+        if (inCloud && !inSys && claimPending) {
+            val remain = CloudText.parseRemainSeconds(items, w, h)
+            val claim = CloudText.claim30Hit(items, w, h)
+            val waited = now - claimTs
+            if (claim == null) {
+                if (waited >= CloudConfig.claimWaitMs) {
+                    LogBus.warn("回到免费听页 ${waited / 1000}s 仍未识别到「领30分钟」，放弃本次领取，回到任务循环")
+                    claimPending = false
+                    missCount = 0
+                } else {
+                    return 600
+                }
+            } else {
+                val grew = remain >= 0 && lastRemainSec >= 0 && remain > lastRemainSec
+                when {
+                    grew -> {
+                        lastRemainSec = remain
+                        LogBus.ok(
+                            "剩余时长已增加到「${CloudText.fmtRemain(remain)}」，上一轮 30 分钟已到账 → 点「${claim.text}」领取下一轮"
+                        )
+                    }
+                    waited < CloudConfig.claimWaitMs -> {
+                        LogBus.info(
+                            "剩余时长「${CloudText.fmtRemain(remain)}」（上一轮「${CloudText.fmtRemain(lastRemainSec)}」），" +
+                                "等时长刷新后再领（${waited / 1000}s / ${CloudConfig.claimWaitMs / 1000}s）"
+                        )
+                        return 900
+                    }
+                    else -> {
+                        if (remain >= 0) lastRemainSec = remain
+                        LogBus.warn(
+                            "剩余时长「${CloudText.fmtRemain(remain)}」未见增加，超时兜底点「${claim.text}」继续下一轮"
+                        )
+                    }
+                }
+                tapAt(claim.cx, claim.cy, CloudConfig.STEP_CLAIM_30)
+                lastClickAt[CloudConfig.STEP_CLAIM_30] = now
+                claimPending = false
+                missCount = 0
+                taskSwipes = 0
+                adPageRounds = 0
+                return CloudConfig.clickCooldownMs * 2
+            }
+        }
+
         // D0) v4.1.0（第 2 / 3 张截图）：严格按截图顺序命中阶段目标，命中即点，不跳步
         //     第 2 张：免费听页「看视频，点亮拼图」→ 第 3 张：广告任务页「看广告 免费听」
         if (inCloud) {
@@ -470,6 +679,14 @@ class CloudRunner(
                 val (stepName, target) = stage
                 val lastAt = lastClickAt[stepName] ?: 0L
                 if (now - lastAt >= CloudConfig.clickCooldownMs * 2) {
+                    if (stepName == CloudConfig.STEP_PUZZLE) {
+                        // v4.1.1：进广告前记录当前「剩余时长」，广告结束后据此核对 30 分钟是否到账
+                        val remain = CloudText.parseRemainSeconds(items, w, h)
+                        if (remain >= 0) {
+                            lastRemainSec = remain
+                            LogBus.info("记录进广告前剩余时长「${CloudText.fmtRemain(remain)}」，广告结束后据此核对是否到账")
+                        }
+                    }
                     LogBus.ok("按截图步骤命中「${target.text}」（阶段：$stepName），点击进入下一步")
                     tapAt(target.cx, target.cy, stepName)
                     lastClickAt[stepName] = now

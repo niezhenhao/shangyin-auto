@@ -14,6 +14,13 @@ object CloudText {
     private val dwellRegex = Regex("(?:浏览|观看|停留|体验)\\s*(\\d{1,3})\\s*秒")
     private val countdownRegex = Regex("\\d{1,3}\\s*秒")
 
+    // v4.1.1：「免费听时长剩余」多种写法（解析必须用原文，norm 会把尾部数字当噪声剥掉）
+    private val remainDayRegex = Regex("(\\d{1,2})\\s*天\\s*(\\d{1,2})\\s*时\\s*(\\d{1,3})\\s*分")
+    private val remainHourRegex = Regex("(\\d{1,2})\\s*时\\s*(\\d{1,3})\\s*分")
+    private val remainMinSecRegex = Regex("(\\d{1,3})\\s*分\\s*(\\d{1,2})\\s*秒")
+    private val remainClockRegex = Regex("(\\d{1,3}):(\\d{2})")
+    private val remainOnlyMinRegex = Regex("(?:剩余|还剩)\\s*(\\d{1,3})\\s*分")
+
     fun norm(raw: String?): String {
         if (raw.isNullOrEmpty()) return ""
         var s = raw.trim().replace(" ", "").replace("\u3000", "")
@@ -234,6 +241,113 @@ object CloudText {
     }
 
     // ------------------------------------------------------------------
+    // v4.1.1：免费听入口、剩余时长核对、第二个「领30分钟」
+    // ------------------------------------------------------------------
+
+    /**
+     * 首页顶部「免费听」tab（第 1 张截图 / 录屏实测中心约 0.65,0.09）。
+     * 只认短文案（≤5 字）且含「免费听」，并排除「免费听时长剩余」「免费听歌还剩 26:25」
+     * 「拼图得24小时免费听」等长句，避免把卡片标题当成 tab 点击。
+     */
+    fun freeTabHit(items: List<OcrItem>, w: Int, h: Int): OcrItem? {
+        if (w <= 0 || h <= 0) return null
+        return items.asSequence()
+            .filter { CloudConfig.FREE_TAB.contains(it.cx, it.cy, w, h) }
+            .filter { !isPayDanger(it.text) }
+            .filter { item ->
+                val raw = item.text.replace(" ", "").replace("\u3000", "")
+                val n = norm(item.text)
+                n.isNotEmpty() && n.length <= 5 && "免费听" in n &&
+                    CloudConfig.freeTabExcludeKeys.none { it in raw }
+            }
+            .maxByOrNull { it.score }
+    }
+
+    /**
+     * 免费听页「领30分钟」领取按钮（第 4 张截图：0.80,0.25）。
+     * 必须同时满足：落在 CLAIM_30 热区、文案含「领」且含「30」、不含付费危险词。
+     * 首页「领90分钟」因数字不同被排除，广告任务页「+30分钟」因落在 AD_TASK_CLAIM 列外被排除。
+     */
+    fun claim30Hit(items: List<OcrItem>, w: Int, h: Int): OcrItem? {
+        if (w <= 0 || h <= 0) return null
+        return items.asSequence()
+            .filter { CloudConfig.CLAIM_30.contains(it.cx, it.cy, w, h) }
+            .filter { !isPayDanger(it.text) }
+            .filter { item ->
+                val n = norm(item.text)
+                if (n.isEmpty() || n.length > 10) return@filter false
+                if ("领30分钟" in n) return@filter true
+                "领" in n && "30" in n && "分钟" in n
+            }
+            .maxByOrNull { it.score }
+    }
+
+    /** 免费听页特征命中（剩余时长 / 领30分钟 / 点亮拼图） */
+    fun freeTabPageHit(items: List<OcrItem>): String? = hitMarker(items, CloudConfig.freeTabPageKeys)
+
+    /**
+     * 开屏关闭后的「就绪」判定：主界面特征词、顶部「免费听」tab、或免费听页特征任一命中，
+     * 才算真正脱离开屏页，避免关闭瞬间就进入业务点击而空转。
+     */
+    fun splashReadyHit(items: List<OcrItem>, w: Int, h: Int): String? {
+        hitMarker(items, CloudConfig.mainPageMarkers)?.let { return it }
+        freeTabHit(items, w, h)?.let { return it.text }
+        freeTabPageHit(items)?.let { return it }
+        return null
+    }
+
+    /**
+     * 「免费听时长剩余」解析：返回剩余总秒数，解析不到返回 -1。
+     * 支持「00天01时43分」「1时43分」「43分20秒」「免费听歌还剩26:25」「剩余30分」。
+     */
+    fun parseRemainSeconds(items: List<OcrItem>, w: Int, h: Int): Int {
+        var best = -1
+        for (it in items) {
+            if (w > 0 && h > 0 && !CloudConfig.REMAIN_TIME.contains(it.cx, it.cy, w, h)) continue
+            val s = it.text.replace(" ", "").replace("\u3000", "").replace("\n", "")
+            if (s.isEmpty()) continue
+            var sec = -1
+            remainDayRegex.find(s)?.let { m ->
+                val d = m.groupValues[1].toIntOrNull() ?: 0
+                val hr = m.groupValues[2].toIntOrNull() ?: 0
+                val mi = m.groupValues[3].toIntOrNull() ?: 0
+                sec = d * 86400 + hr * 3600 + mi * 60
+            }
+            if (sec < 0) remainHourRegex.find(s)?.let { m ->
+                val hr = m.groupValues[1].toIntOrNull() ?: 0
+                val mi = m.groupValues[2].toIntOrNull() ?: 0
+                sec = hr * 3600 + mi * 60
+            }
+            if (sec < 0) remainMinSecRegex.find(s)?.let { m ->
+                val mi = m.groupValues[1].toIntOrNull() ?: 0
+                val sc = m.groupValues[2].toIntOrNull() ?: 0
+                sec = mi * 60 + sc
+            }
+            if (sec < 0) remainClockRegex.find(s)?.let { m ->
+                val mi = m.groupValues[1].toIntOrNull() ?: 0
+                val sc = m.groupValues[2].toIntOrNull() ?: 0
+                sec = mi * 60 + sc
+            }
+            if (sec < 0) remainOnlyMinRegex.find(s)?.let { m ->
+                val mi = m.groupValues[1].toIntOrNull() ?: 0
+                sec = mi * 60
+            }
+            if (sec > best) best = sec
+        }
+        return best
+    }
+
+    /** 剩余秒数 → 「X天X时X分」可读文案（日志用） */
+    fun fmtRemain(sec: Int): String {
+        if (sec < 0) return "未识别"
+        val d = sec / 86400
+        val hr = (sec % 86400) / 3600
+        val mi = (sec % 3600) / 60
+        val sc = sec % 60
+        return if (d > 0) "${d}天${hr}时${mi}分" else if (hr > 0) "${hr}时${mi}分" else "${mi}分${sc}秒"
+    }
+
+    // ------------------------------------------------------------------
     // 付费墙终止态：只点「取消」，绝不点任何黑胶开通/付费按钮
     // ------------------------------------------------------------------
 
@@ -244,9 +358,49 @@ object CloudText {
         return CloudConfig.payDangerKeys.any { it in n }
     }
 
+    /**
+     * v4.1.1：上音自身界面识别。
+     * 启动瞬间 / 网易云被切走后，采集画面仍是上音主界面，
+     * 其中的模块说明文案（含「开通黑胶」「开通会员」）会被 quotaHit 误判成付费弹窗。
+     * 命中 ≥2 条特征词才判定，避免网易云页面里偶发出现单个同名词造成误杀。
+     */
+        /**
+     * v4.1.1 修复：判断画面里是否有网易云自身的页面证据。
+     * 上音的悬浮窗会叠在网易云之上，OCR 同时读到两边文字，
+     * 因此只有「上音文案命中」而「无任何网易云页面证据」时才认定停在上音界面。
+     */
+    fun cloudPageEvidence(items: List<OcrItem>): Boolean {
+        val keys = CloudConfig.mainPageMarkers + CloudConfig.freeListenMarkers +
+            CloudConfig.adWatchMarkers + CloudConfig.freeTabPageKeys + CloudConfig.taskPageMarkers
+        for (it in items) {
+            val n = norm(it.text)
+            if (n.isEmpty()) continue
+            if (keys.any { it in n }) return true
+            if (CLOUD_EXTRA_KEYS.any { it in n }) return true
+        }
+        return false
+    }
+
+    private val CLOUD_EXTRA_KEYS = listOf("心动", "云贝", "播客", "推荐", "我的", "搜索", "关注", "畅听", "歌单", "播放")
+
+    fun selfAppHit(items: List<OcrItem>): Boolean {
+        var hits = 0
+        for (it in items) {
+            val n = norm(it.text)
+            if (n.isEmpty()) continue
+            if (CloudConfig.selfAppKeys.any { k -> k in n }) {
+                hits++
+                if (hits >= 2) return true
+            }
+        }
+        return false
+    }
+
     /** 黑胶会员付费弹窗命中：文案命中 quotaMarkers 且位于弹窗区域内 */
     fun quotaHit(items: List<OcrItem>, w: Int, h: Int): OcrItem? {
         if (w <= 0 || h <= 0) return null
+        // v4.1.1：上音自身界面的说明文案不算付费弹窗
+        if (selfAppHit(items)) return null
         for (it in items) {
             val n = norm(it.text)
             if (n.isEmpty()) continue
