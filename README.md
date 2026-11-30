@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.1.2**（测试版，release 正式签名，内置防盗版校验）
+- 版本：**4.1.3**（正式版，release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,30 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.2/ShangYin-v4.1.2-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.2/ShangYin-v4.1.2-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.2 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.2 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.3/ShangYin-v4.1.3-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.3/ShangYin-v4.1.3-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.3 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.3 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.1.3 更新（正式版 · 网易云新旧双版本自适应识别）
+
+| 项 | 4.1.3 的变化 |
+| --- | --- |
+| 双版本共存 | 现有网易云识别逻辑保留为**版本 1（旧版）**，新增**版本 2（新版）**识别逻辑，两套逻辑共存于同一状态机，运行时自动判定走对应分支，无需用户选择 |
+| 版本判定依据 | 只看实际界面文案，不读取应用版本号：旧版特征「拼图得24小时免费听 / 拼图 / 领30分钟」；新版特征「领福利 / 领时长 / 再看1个视频 / 天免费听 / 最高得30天」；两版特征同时出现按命中较多的一方判定，新增判定结果写入日志（含命中关键词与所处阶段） |
+| 判定失败回退 | 两版强特征都没命中、或仅剩新版弱特征时，回退**版本 1** 继续执行并写 warning 日志，不中断任务；低置信判定后续命中强特征时自动纠正并记录 |
+| 新版界面结构 | 顶部导航改为「领福利 / 心动 / 推荐 / 音乐 / 播客 / 听」，入口为「领福利」→「领时长」；免费听页仍是「免费听时长剩余」，任务改为「再看1个视频，得7天免费听」「最高得30天」，广告卡标注「6天 / 7天 / 8天免费听」 |
+| 入口顺序按版本切换 | V1：首页「免费听」→ 领30分钟 → 领福利（兜底）；V2：领福利 tab → 领时长 → 旧版免费听（兜底）；未判定时先按两版通用顺序尝试，命中入口后立即落定版本 |
+| 新版广告页 | 弹层文案「点击后停留8秒，领取权益」，落地页有「点击并停留8秒解锁」「进入落地页查看详情」；停留达标后点右上角「X」关闭并返回，停留时长仍按页面文案动态读取 |
+| 永不可点名单 | 新增 `NEVER_TAP`：「进入落地页 / 查看详情 / 了解详情」「立即下载 / 立即安装 / 打开应用」「继续观看 / 完成广告任务 / 下载应用 / 跳转」，落地页类按钮一律不点 |
+| 跳转确认一律拒绝 | 荣耀「想要打开」等跳转确认框一律**直接点「拒绝」**，不做「总是允许」或进入第三方；淘宝 / 京东连发返回不导航（最多 5 次）；华为 `PPSActivity` 广告位等待自动关闭 |
+| 危险区扩容 | 在原有「去开通 / 开通黑胶 / 领云贝可免费兑换黑胶VIP / 赢全天畅听 / 开通会员 / 立即开通 / 立即续费 / 支付 / 开通VIP」基础上追加「换会员 / 兑换黑胶 / 续费 / 充值 / 提现到支付宝 / 领现金」 |
+| 版本显示 | 主界面网易云卡片状态行显示命中版本（运行中显示「界面版本：版本1（旧版）/ 版本2（新版）」，待命显示上次命中版本），日志每轮带版本前缀；标题栏与卡片不再标「测试版」 |
+| 版本 | versionCode 47 / versionName 4.1.3，关于卡片版本兜底值同步为 4.1.3，签名证书与历史正式版一致（可覆盖升级） |
+
+> 说明：本版为**正式版**。双版本判定基于实际界面文案，本轮未做真机跑测；如遇界面再次改版导致判定失败，日志会记录「回退版本1」，可直接凭日志补特征词。
 
 ## 4.1.2 更新（测试版 · 网易云完整流程重做 · 双通道执行层 · 内置样本采集）
 
@@ -280,7 +298,8 @@ app/src/main/java/com/shangyin/auto/
 │   ├── KugouText.kt       # 3.5.0 酷狗文案归一化与页面判定
 │   ├── Platform.kt        # 3.1.0 三平台标识与互斥
 │   ├── ForegroundApp.kt   # 3.1.0 前台 App 判定
-│   ├── CloudFlowRunner.kt # 4.1.2 网易云完整业务流程状态机（广告页三类包名 / 停留 / 到账判定）
+│   ├── CloudFlowRunner.kt # 4.1.3 网易云完整业务流程状态机（V1/V2 双版本分支 / 广告页三类包名 / 停留 / 到账判定）
+│   ├── CloudProfile.kt    # 4.1.3 网易云界面版本画像（V1 旧版 / V2 新版特征词与自动判定）
 │   ├── UiDriver.kt        # 4.1.2 双通道执行层（无障碍 / Shizuku）
 │   └── SampleCollector.kt # 4.1.2 内置样本采集（默认关闭 / 脱敏 / 仅本机）
 ├── ui/GuideDialog.kt      # 2.0.0 使用说明弹窗

@@ -8,17 +8,23 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
 /**
- * v4.1.2 测试版：网易云音乐真实业务路径自动化。
+ * v4.1.3 正式版：网易云音乐真实业务路径自动化，支持新旧两套界面（V1 / V2）自动判定。
  *
  * 业务流程（与真机实测一致）：
  * 1. 启动网易云 → 跳过开屏广告；
- * 2. 首页进入「免费听」→ 免费听页（Activity: IconChangeDefaultAlias）；
- * 3. 优先处理「拼图得24小时免费听」（已全部点亮 / 明天再来 → 跳过）；
- * 4. 点「领30分钟」→ 广告列表页（CloudMusicRNActivity）→ 点 +30 分钟广告卡；
- * 5. 广告页处理：荣耀确认框点「拒绝」、淘宝/京东连发返回不导航、华为 PPSActivity 等自动关闭、
- *    挽留弹窗点「狠心离开」、停留时长优先读「点击后停留N秒」缺省 12s；
- * 6. 回免费听页用「免费听时长剩余」前后对比判定到账，未到账重试 1 次；
- * 7. 两轮完成后回到「领30分钟」继续，无限循环直到每日次数上限或用户停止。
+ * 2. 进入免费听页（Activity: IconChangeDefaultAlias）：V1 走首页「免费听」入口，
+ *    V2 走顶部「领福利」tab；两版入口互相兜底；
+ * 3. 按版本分支：
+ *    - V1（旧版）：优先处理「拼图得24小时免费听」→ 点「领30分钟」→ 广告卡「+30/+60 分钟」；
+ *    - V2（新版）：无拼图任务 → 点「领时长」→ 广告卡「6/7/8 天免费听」；
+ * 4. 广告页处理：荣耀确认框点「拒绝」、淘宝/京东连发返回不导航、华为 PPSActivity 等自动关闭、
+ *    挽留弹窗点「狠心离开」、停留时长优先读「点击后停留N秒 / 点击并停留N秒」缺省 12s；
+ *    「进入落地页查看详情」等导航型按钮一律不点，停留达标后点右上角关闭；
+ * 5. 回免费听页用「免费听时长剩余」前后对比判定到账，未到账重试 1 次；
+ * 6. 两轮完成后回到领时长入口继续，无限循环直到每日次数上限或用户停止。
+ *
+ * 版本判定完全依据界面文案特征（见 [CloudProfile]），不读取应用版本号；
+ * 判定失败回退版本 1 并记录日志，主界面与日志均显示本轮命中的版本。
  *
  * 执行层通过 [UiDriver] 抽象，无障碍 / Shizuku 两条通道共用本状态机，
  * 日志统一带「[通道名]」前缀，界面可切换后立即生效。
@@ -38,6 +44,15 @@ class CloudFlowRunner(
     private var puzzleHandled = false
     private val shotStages = HashSet<String>()
 
+    // ===================== 版本识别（v4.1.3） =====================
+
+    /** 本轮命中的网易云界面版本；null 表示尚未判定 */
+    @Volatile
+    private var version: CloudVersion? = null
+
+    /** 版本是否已确认（高置信） */
+    private var versionLocked = false
+
     // ===================== 主流程 =====================
 
     suspend fun run() {
@@ -47,7 +62,8 @@ class CloudFlowRunner(
             halt("${driver.name}通道不可用：请开启无障碍服务，或启动并授权 Shizuku 后重试")
             return
         }
-        ok("网易云真实流程开始（启动→跳过开屏→免费听→拼图优先→领30分钟→循环）")
+        ok("网易云真实流程开始（启动→跳过开屏→版本判定→免费听→领取→循环）")
+        log("版本自适应：旧版=V1（拼图+领30分钟），新版=V2（领福利tab+领时长+天为单位奖励），按界面特征自动判定")
         try {
             if (!ensureCloud()) {
                 halt("网易云启动失败：前台一直没有切到 $PKG")
@@ -91,6 +107,7 @@ class CloudFlowRunner(
                 delay(500)
                 continue
             }
+            ensureVersion(nodes, "主循环")
 
             if (limitHint(nodes)) {
                 halt("页面提示领取次数已达上限，今日免费听次数已用完")
@@ -103,7 +120,7 @@ class CloudFlowRunner(
                 continue
             }
 
-            // 2) 领30分钟
+            // 2) 领取（V1 点「领30分钟」，V2 点「领时长」，由 claimButton 按版本选择）
             if (claims >= maxClaims) {
                 halt("已连续尝试 $maxClaims 次领取仍未成功，停止（可能已达每日上限或页面改版）")
                 return
@@ -116,7 +133,7 @@ class CloudFlowRunner(
                     RunnerState.rounds++
                     ok("第 ${RunnerState.rounds} 轮完成：${r.msg}")
                     if (RunnerState.rounds == 2) {
-                        log("已完成两轮，按业务要求回到「领30分钟」入口继续无限循环")
+                        log("已完成两轮，按业务要求回到「${claimLabel(version ?: CloudVersion.V1)}」入口继续无限循环")
                     }
                 }
                 r.limit -> {
@@ -217,26 +234,33 @@ class CloudFlowRunner(
                 continue
             }
             if (freePageVisible(ns)) {
+                ensureVersion(ns, "免费听页")
                 ok("已进入免费听页")
                 return true
             }
-            val entry = ns.firstOrNull {
-                it.text.contains("免费听") && !it.text.contains("时长") && !it.text.contains("剩余") && !isDanger(it.text)
-            }
+            ensureVersion(ns, "入口页")
+            val entry = entryCandidates(ns).firstOrNull()
             if (entry != null) {
-                ok("首页命中「${entry.text}」入口")
-                sampleWithShot("free_entry", "点免费听入口 ${entry.cx},${entry.cy}", "", ns)
+                ok("命中「${entry.text}」入口（当前判定：${(version ?: CloudVersion.V1).label}）")
+                sampleWithShot(
+                    "free_entry",
+                    "点入口 ${entry.cx},${entry.cy}",
+                    "命中版本 ${(version ?: CloudVersion.V1).shortLabel}",
+                    ns
+                )
                 tapNode(entry, "进入免费听")
                 if (waitFreePage(8000)) {
+                    ensureVersion(driver.nodes(), "免费听页")
                     ok("已进入免费听页")
                     return true
                 }
             }
             if (!launched) {
-                warn("首页未找到「免费听」入口，直接启动免费听页 Activity")
+                warn("未找到可用领时长入口（已尝试 V1「免费听」与 V2「领福利」），直接启动免费听页 Activity")
                 driver.launchComponent(PKG, FREE_ACT)
                 launched = true
                 if (waitFreePage(9000)) {
+                    ensureVersion(driver.nodes(), "免费听页")
                     ok("已通过 Activity 直达免费听页")
                     return true
                 }
@@ -246,6 +270,61 @@ class CloudFlowRunner(
         }
         return freePageVisible(driver.nodes())
     }
+
+    /**
+     * 入口候选：据当前判定版本决定优先顺序，两版入口互相兜底。
+     * - V2（新版）：顶部导航「领福利」tab 优先，其次「领时长」，最后旧版「免费听」文案入口；
+     * - V1（旧版）：首页「免费听」入口优先，其次领时长按钮；
+     * - 未判定：先按两版通用顺序尝试，命中任一入口后再由 [ensureVersion] 落定版本。
+     */
+    private fun entryCandidates(nodes: List<UiNode>): List<UiNode> {
+        val v2Tab = nodes.filter { it.text.replace(" ", "").contains("领福利") && !isDanger(it.text) }
+        val v1Entry = nodes.filter {
+            it.text.contains("免费听") && !it.text.contains("时长") && !it.text.contains("剩余") && !isDanger(it.text)
+        }
+        val claimEntry = nodes.filter {
+            val t = it.text.replace(" ", "")
+            (t.contains("领时长") || t.contains("领30分钟") || t.contains("领30分")) && !isDanger(it.text)
+        }
+        val ordered = when (version) {
+            CloudVersion.V2 -> v2Tab + claimEntry + v1Entry
+            CloudVersion.V1 -> v1Entry + claimEntry + v2Tab
+            null -> v1Entry + v2Tab + claimEntry
+        }
+        return ordered.distinctBy { "${it.text}@${it.cx},${it.cy}" }
+    }
+
+    /**
+     * 判定当前网易云界面版本（V1 旧版 / V2 新版）。
+     *
+     * - 已高置信判定 → 直接返回，不再重复判定；
+     * - 之前是低置信回退结果 → 若本次命中强特征且与旧结论不同，则纠正并记录；
+     * - 首次判定失败（两版特征都未命中）→ 回退版本 1 并写 warning 日志。
+     */
+    private fun ensureVersion(nodes: List<UiNode>, stage: String): CloudVersion {
+        val cur = version
+        if (cur != null && versionLocked) return cur
+        val r = CloudProfile.detect(nodes)
+        if (cur == null) {
+            version = r.version
+            versionLocked = r.confident
+            RunnerState.cloudVersion = r.version.label
+            if (r.confident) {
+                ok("网易云版本判定：${r.version.label}｜${r.reason}（阶段：$stage）")
+            } else {
+                warn("网易云版本判定失败（${r.reason}，阶段：$stage）→ 回退 ${r.version.label} 继续")
+            }
+            return r.version
+        }
+        if (r.confident && r.version != cur) {
+            warn("网易云版本纠正：${cur.label} → ${r.version.label}｜${r.reason}（阶段：$stage）")
+            version = r.version
+            versionLocked = true
+            RunnerState.cloudVersion = r.version.label
+        }
+        return version ?: cur
+    }
+
 
     private suspend fun waitFreePage(timeoutMs: Long): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMs
@@ -282,9 +361,14 @@ class CloudFlowRunner(
 
     private suspend fun handlePuzzle() {
         val nodes = driver.nodes()
+        val ver = ensureVersion(nodes, "拼图任务")
         val entry = nodes.firstOrNull { it.text.contains("拼图") && !isDanger(it.text) }
         if (entry == null) {
-            log("免费听页无「拼图得24小时免费听」入口，跳过拼图")
+            if (ver == CloudVersion.V2) {
+                log("${ver.label}：无「拼图得24小时免费听」任务（新版已下线），直接进入领时长流程")
+            } else {
+                log("${ver.label}：免费听页无「拼图得24小时免费听」入口，跳过拼图")
+            }
             puzzleHandled = true
             return
         }
@@ -339,30 +423,34 @@ class CloudFlowRunner(
     }
 
     private suspend fun claimRound(): RoundResult {
-        var r = claim30()
+        var r = claimOnce()
         if (!r.ok && !r.limit) {
             warn("未到账，按规则重试 1 次")
             delay(1500)
             settleToFreePage()
-            r = claim30(minStayMs = RETRY_STAY_MS)
+            r = claimOnce(minStayMs = RETRY_STAY_MS)
         }
         return r
     }
 
-    private suspend fun claim30(minStayMs: Long = DEFAULT_STAY_MS): RoundResult {
+    private suspend fun claimOnce(minStayMs: Long = DEFAULT_STAY_MS): RoundResult {
         val nodes = driver.nodes()
-        val btn = nodes.firstOrNull {
-            val t = it.text.replace(" ", "")
-            (t.contains("领30分钟") || t.contains("领30分") || (t.contains("30分钟") && !t.contains("剩余") && !t.contains("+30"))) &&
-                !isDanger(it.text)
-        }
+        val ver = ensureVersion(nodes, "领取按钮")
+        val btn = claimButton(nodes, ver)
         if (btn == null) {
-            warn("免费听页未找到「领30分钟」按钮")
-            return RoundResult(false, "未找到「领30分钟」按钮")
+            warn("${ver.label}：免费听页未找到「${claimLabel(ver)}」按钮")
+            return RoundResult(false, "未找到「${claimLabel(ver)}」按钮")
         }
         val before = readRemain(nodes) ?: readRemainStable(tries = 3, gapMs = 500L)
-        sampleWithShot("claim_click", "点「领30分钟」 ${btn.cx},${btn.cy}", "领取前剩余=${fmtRemain(before)}", nodes)
-        tapNode(btn, "点「领30分钟」")
+        val btnName = btn.text.trim()
+        sampleWithShot(
+            "claim_click",
+            "点「$btnName」 ${btn.cx},${btn.cy}",
+            "版本=${ver.shortLabel}，领取前剩余=${fmtRemain(before)}",
+            nodes
+        )
+        ok("${ver.label}：点「$btnName」")
+        tapNode(btn, "点「$btnName」")
 
         if (dryRun) return RoundResult(true, "模拟：不执行真实点击")
 
@@ -382,7 +470,7 @@ class CloudFlowRunner(
         val stay = handleAdPage(minStayMs)
         if (!settleToFreePage()) warn("未能确认回到免费听页，仍尝试读取剩余时长")
         val after = readRemainStable(tries = 8, gapMs = 1000L)
-        val msg = "广告停留 ${stay / 1000}s，剩余 ${fmtRemain(before)} → ${fmtRemain(after)}"
+        val msg = "[${ver.shortLabel}] 广告停留 ${stay / 1000}s，剩余 ${fmtRemain(before)} → ${fmtRemain(after)}"
         if (before != null && after != null && after - before >= 15 * 60) {
             ok("领取成功：$msg（净增 ${(after - before) / 60} 分钟）")
             sampleWithShot("claim_done", "领取成功", msg, driver.nodes())
@@ -401,6 +489,35 @@ class CloudFlowRunner(
         return RoundResult(false, msg)
     }
 
+    /** 各版本领取按钮文案（仅用于日志/提示） */
+    private fun claimLabel(ver: CloudVersion): String = when (ver) {
+        CloudVersion.V2 -> "领时长"
+        CloudVersion.V1 -> "领30分钟"
+    }
+
+    /**
+     * 按版本挑选领取按钮。
+     * - V2（新版）：主按钮为「领时长」，兼容残留的旧文案；
+     * - V1（旧版）：主按钮为「领30分钟 / 领30分」，兼容新文案；
+     * 两版都排除「剩余 / +30 分钟」等非按钮文本，并受危险区硬拦截约束。
+     */
+    private fun claimButton(nodes: List<UiNode>, ver: CloudVersion): UiNode? {
+        fun v2(): UiNode? = nodes.firstOrNull {
+            val t = it.text.replace(" ", "")
+            (t.contains("领时长") || (t.contains("时长") && t.contains("领"))) && !isDanger(it.text)
+        }
+        fun v1(): UiNode? = nodes.firstOrNull {
+            val t = it.text.replace(" ", "")
+            (t.contains("领30分钟") || t.contains("领30分") ||
+                (t.contains("30分钟") && !t.contains("剩余") && !t.contains("+30"))) && !isDanger(it.text)
+        }
+        return when (ver) {
+            CloudVersion.V2 -> v2() ?: v1()
+            CloudVersion.V1 -> v1() ?: v2()
+        }
+    }
+
+
     private suspend fun waitAdList(timeoutMs: Long): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline && currentCoroutineContext().isActive) {
@@ -412,9 +529,15 @@ class CloudFlowRunner(
             }
             val ns = driver.nodes()
             if (ns.any { it.text.contains("+30分钟") } || ns.any { it.text.contains("+60分钟") } ||
-                ns.any { it.text.contains("点击后停留") }
+                ns.any { it.text.contains("点击后停留") } || ns.any { it.text.contains("点击并停留") } ||
+                ns.any { DAY_CARD_REGEX.containsMatchIn(it.text.replace(" ", "")) }
             ) {
-                sampleWithShot("ad_list", "广告列表页 ${fg.label}", "通过文案判定", ns)
+                sampleWithShot(
+                    "ad_list",
+                    "广告列表页 ${fg.label}",
+                    "通过文案判定（版本 ${(version ?: CloudVersion.V1).shortLabel}）",
+                    ns
+                )
                 return true
             }
             delay(400)
@@ -424,11 +547,21 @@ class CloudFlowRunner(
 
     private suspend fun clickAdCard(): Boolean {
         val ns = driver.nodes()
-        val cards = ns.filter { it.text.contains("+30分钟") || it.text.contains("+60分钟") }
+        val ver = version ?: CloudVersion.V1
+        // V1 广告卡标注「+30分钟 / +60分钟」，V2 广告卡标注「6天 / 7天 / 8天免费听」
+        val cards = ns.filter {
+            val t = it.text.replace(" ", "")
+            t.contains("+30分钟") || t.contains("+60分钟") || DAY_CARD_REGEX.containsMatchIn(t)
+        }
         val target = cards.maxByOrNull { it.cy }
         if (target != null) {
-            sampleWithShot("ad_card", "广告卡文案 ${target.text} @${target.cx},${target.cy}", "", ns)
-            tapAt(target.cx, target.cy, "点广告卡「${target.text}」")
+            sampleWithShot(
+                "ad_card",
+                "广告卡文案 ${target.text} @${target.cx},${target.cy}",
+                "版本=${ver.shortLabel}，候选 ${cards.size} 张",
+                ns
+            )
+            tapAt(target.cx, target.cy, "点广告卡「${target.text}」（${ver.shortLabel}）")
             if (waitAdPage(6000)) return true
             tapAt(target.cx, target.cy - screenH / 16, "广告卡上移重试")
             if (waitAdPage(6000)) return true
@@ -458,6 +591,7 @@ class CloudFlowRunner(
 
     private suspend fun handleAdPage(minStayMs: Long = DEFAULT_STAY_MS): Long {
         val start = System.currentTimeMillis()
+        val ver = version ?: CloudVersion.V1
         // 未到账重试时要求更长停留（真实广告常需 30s 播完才计奖）
         val limit = start + maxOf(AD_MAX_MS, minStayMs + 30_000L)
         var requiredMs = minStayMs
@@ -465,6 +599,7 @@ class CloudFlowRunner(
         var backCount = 0
         var honorRejected = 0
         var sampled = false
+        var closeTried = 0
 
         while (System.currentTimeMillis() < limit && currentCoroutineContext().isActive) {
             awaitResume()
@@ -537,6 +672,21 @@ class CloudFlowRunner(
                         continue
                     }
                     val elapsed = System.currentTimeMillis() - start
+                    // V2 新版广告落地页：停留达标后点右上角「X」关闭（绝不点「进入落地页查看详情」）
+                    if (ver == CloudVersion.V2 && elapsed >= requiredMs && closeTried < 3) {
+                        val close = nodes.firstOrNull {
+                            val t = it.text.trim()
+                            (t == "X" || t == "x" || t == "×" || t.contains("关闭")) && it.cy < screenH * 0.22f
+                        }
+                        if (close != null) {
+                            closeTried++
+                            ok("${ver.label}：广告停留已达标（${elapsed / 1000}s）→ 点关闭「${close.text.trim()}」")
+                            sampleWithShot("ad_close", "点关闭 ${close.cx},${close.cy}", "停留 ${elapsed / 1000}s", nodes)
+                            tapNode(close, "关闭广告页")
+                            delay(900)
+                            continue
+                        }
+                    }
                     if (freePageVisible(nodes) && elapsed >= requiredMs) return elapsed
                     if (adPageByActivity(act) && elapsed >= requiredMs && backCount < 7) {
                         backCount++
@@ -583,6 +733,10 @@ class CloudFlowRunner(
             warn("命中危险区「${node.text}」，已拦截不点击")
             return
         }
+        if (isNeverTap(node.text)) {
+            warn("命中「禁止导航」按钮「${node.text}」，已拦截不点击（避免跳出业务页面）")
+            return
+        }
         tapAt(node.cx, node.cy, "$tag「${node.text}」")
     }
 
@@ -604,15 +758,30 @@ class CloudFlowRunner(
 
     private fun isDanger(text: String): Boolean = DANGER.any { text.contains(it) }
 
+    /** 明确禁止点击的导航型按钮（点了会跳出业务页或进入落地页，且不可回退） */
+    private fun isNeverTap(text: String): Boolean = NEVER_TAP.any { text.contains(it) }
+
     private fun find(nodes: List<UiNode>, vararg keys: String): UiNode? =
         nodes.firstOrNull { n -> keys.any { n.text.contains(it) } && !isDanger(n.text) }
 
     private fun freePageVisible(nodes: List<UiNode>): Boolean {
         if (nodes.isEmpty()) return false
         if (nodes.any { it.text.contains("免费听时长剩余") }) return true
-        val claim = nodes.any { it.text.replace(" ", "").contains("领30分钟") }
+        // V1（旧版）：拼图入口 + 「领30分钟」按钮
+        val claimV1 = nodes.any { it.text.replace(" ", "").contains("领30分钟") }
         val puzzle = nodes.any { it.text.contains("拼图") }
-        return claim && puzzle
+        if (claimV1 && puzzle) return true
+        // V2（新版）：无拼图，页面为「领时长」按钮 / 天为单位奖励文案
+        val claimV2 = nodes.any {
+            val t = it.text.replace(" ", "")
+            (t.contains("领时长") || (t.contains("时长") && t.contains("领"))) && !isDanger(it.text)
+        }
+        if (claimV2) return true
+        val rewardV2 = nodes.any {
+            val t = it.text.replace(" ", "")
+            t.contains("再看1个视频") || DAY_CARD_REGEX.containsMatchIn(t) || t.contains("最高得30天")
+        }
+        return rewardV2 && nodes.any { it.text.contains("免费听") }
     }
 
     private fun homeVisible(nodes: List<UiNode>): Boolean {
@@ -654,6 +823,14 @@ class CloudFlowRunner(
         }
         val anchor = nodes.firstOrNull { it.text.contains("免费听时长") }
         if (anchor != null) {
+            // V2（新版）把「05天06时47分」渲染成单个文本节点，优先取锚点正下方最近的短时间文本，
+            // 避免后续整页拼接把「再看1个视频，得7天免费听」误当作剩余时长。
+            nodes.filter {
+                it.cy > anchor.cy + 10 && it.cy <= anchor.cy + 140 && it.text.length <= 12 &&
+                    (it.text.contains("天") || it.text.contains("时") || it.text.contains("分"))
+            }.minByOrNull { it.cy }?.let { n ->
+                parseDuration(n.text.replace(" ", ""))?.let { return it }
+            }
             val below = nodes.filter { it.text.isNotBlank() && it.cy > anchor.cy + 20 && it.cy <= anchor.cy + 260 }
             val nums = below.filter { NUM_ONLY.matches(it.text.trim()) }.sortedBy { it.cx }
             val units = below.filter { it.text.trim() in UNIT_TEXTS }.sortedBy { it.cx }
@@ -769,8 +946,22 @@ class CloudFlowRunner(
         /** 危险区硬拦截：任何含这些词的节点永不点击 */
         val DANGER = listOf(
             "去开通", "开通黑胶", "领云贝", "赢全天畅听",
-            "开通会员", "立即开通", "立即续费", "支付", "开通VIP"
+            "开通会员", "立即开通", "立即续费", "支付", "开通VIP",
+            // V2 新版页面新增的付费/兑换类入口
+            "换会员", "兑换黑胶", "续费", "充值", "提现到支付宝", "领现金"
         )
+
+        /** 禁止导航型按钮：点了会跳到外部落地页/详情页，一律不点 */
+        val NEVER_TAP = listOf(
+            "进入落地页", "查看详情", "了解详情", "立即下载", "立即安装", "打开应用",
+            "继续观看", "完成广告任务", "下载应用", "跳转"
+        )
+
+        /**
+         * V2 新版奖励卡文案（「6天免费听 / 7天免费听 / 8天免费听」），
+         * 对应 V1 旧版的「+30分钟 / +60分钟」卡片标识。
+         */
+        val DAY_CARD_REGEX = Regex("\\d+天免费听")
 
         /** 拼图已完成判据 */
         val PUZZLE_DONE = listOf("已全部点亮", "明天再来", "已完成", "今日已拼完", "已点亮")
@@ -778,7 +969,8 @@ class CloudFlowRunner(
         /** 每日次数上限判据 */
         val LIMIT_WORDS = listOf("次数已用完", "次数已达上限", "领取次数已达上限", "今日已领完", "领取次数已满", "今日次数已用完", "明日再来领取")
 
-        val STAY_REGEX = Regex("点击后停留\\s*(\\d+)\\s*秒")
+        /** 停留秒数：V1「点击后停留8秒」、V2「点击并停留8秒」均命中 */
+        val STAY_REGEX = Regex("点击\\s*[后并]\\s*停留\\s*(\\d+)\\s*秒")
 
         /** 纯数字节点（用于「02 天 12 时 50 分」分行布局配对） */
         val NUM_ONLY = Regex("^\\d{1,3}$")

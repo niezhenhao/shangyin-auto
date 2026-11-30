@@ -30,6 +30,12 @@ object RunnerState {
      */
     @Volatile var haltNotice: String = ""
 
+    /**
+     * 网易云界面版本命中结果（v4.1.3）：V1=旧版（拼图+领30分钟），V2=新版（领福利+领时长）。
+     * 由 CloudFlowRunner 在运行中写入，主界面与悬浮条据此显示当前命中的版本。
+     */
+    @Volatile var cloudVersion: String = ""
+
     fun reset(m: Mode, p: Platform = Platform.QISHUI) {
         mode = m
         platform = p
@@ -38,6 +44,7 @@ object RunnerState {
         lastHit = "-"
         paused = false
         haltNotice = ""
+        if (p == Platform.CLOUD) cloudVersion = ""
         message = if (m == Mode.SIMULATING) "模拟中" else "运行中"
     }
 

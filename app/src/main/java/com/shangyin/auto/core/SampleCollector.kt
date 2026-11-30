@@ -13,7 +13,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * v4.1.2 测试版内置样本采集（默认关闭，界面可开关）。
+ * v4.1.2 内置样本采集（默认关闭，界面可开关）。
  *
  * 采集内容：广告页截图、点击坐标与命中文字、前台包名/Activity、页面关键文案、阶段标签。
  * 落盘位置：App 外部私有目录 /sdcard/Android/data/<pkg>/files/samples/session_<时间戳>/

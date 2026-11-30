@@ -26,8 +26,8 @@
     <string name="btn_kugou_run">酷狗音乐看广告启动</string>
     <string name="float_title_kugou">酷狗音乐 · 跑广告</string>
 
-    <string name="cloud_title">网易云音乐自动看广告（测试版）</string>
-    <string name="cloud_hint">真实业务路径：启动网易云 → 跳过开屏 → 首页「免费听」→ 优先拼图得24小时免费听（已点亮则跳过）→ 领30分钟看广告 → 停留达标回页面比对剩余时长 → 两轮后回到领30分钟继续无限循环。广告页 0.3s 轮询前台：荣耀「想要打开」点拒绝、淘宝/京东连发返回不导航、华为 PPSActivity 等待自动关闭；停留优先读「点击后停留N秒」缺省12秒；挽留弹窗点「狠心离开」；「去开通」「开通黑胶」「领云贝」「赢全天畅听」为危险区永不点击。</string>
+    <string name="cloud_title">网易云音乐自动看广告</string>
+    <string name="cloud_hint">新旧两版网易云自适应：运行时按界面文案自动判定版本并显示命中结果（旧版=版本1：首页「免费听」→ 拼图得24小时免费听 → 领30分钟；新版=版本2：顶部「领福利」→「领时长」→ 看视频得7天免费听），判定不出回退版本1并记录。广告页 0.3s 轮询前台：跳转确认（荣耀「想要打开」）一律点拒绝、淘宝/京东连发返回不导航、华为 PPSActivity 等待自动关闭；停留优先读「点击后停留N秒」缺省12秒；挽留弹窗点「狠心离开」；落地页「进入落地页查看详情 / 立即下载」等永不点击；「去开通」「开通黑胶」「领云贝」「赢全天畅听」「换会员」「提现到支付宝」为危险区永不点击。</string>
     <string name="btn_cloud_run">网易云音乐看广告启动</string>
     <string name="float_title_cloud">网易云音乐 · 跑广告</string>
 
@@ -65,5 +65,5 @@
     <string name="cloud_sample_on">开</string>
     <string name="cloud_sample_off">关</string>
     <string name="btn_cloud_export">导出样本</string>
-    <string name="cloud_beta_tag">测试版</string>
+    <string name="cloud_beta_tag">正式版</string>
 </resources>

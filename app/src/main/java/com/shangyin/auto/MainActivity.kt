@@ -45,6 +45,8 @@ class MainActivity : AppCompatActivity() {
     private var lastBtnQqRunText = ""
     private var lastBtnKgRunText = ""
     private var lastBtnCloudRunText = ""
+    /** 网易云卡片状态行缓存（v4.1.3，含命中界面版本） */
+    private var lastCloudStateText = ""
     /** 手动更新检测进行中：防止重复点击 */
     private var checkingUpdate = false
 
@@ -119,14 +121,14 @@ class MainActivity : AppCompatActivity() {
 
         val verName = runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.1.2")
-        // v4.1.2 为测试版：标题栏明确标注，避免与正式版混淆
-        b.tvVersion.text = "v" + verName + " 测试版"
+        }.getOrDefault("4.1.3")
+        // v4.1.3 为正式版：标题栏只显示版本号，不再标注「测试版」
+        b.tvVersion.text = "v" + verName
 
         // 关于卡片：版本号与标题栏保持一致；版本更新预览默认折叠，点击标题展开 / 收起
         val aboutVersion = "v" + runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.1.1")
+        }.getOrDefault("4.1.3")
         b.tvAboutVersion.text = aboutVersion
         b.tvChangelog.text = ChangeLog.CONTENT
         b.tvChangelogTitle.text = ChangeLog.TITLE_COLLAPSED
@@ -383,6 +385,19 @@ class MainActivity : AppCompatActivity() {
         if (cloudLabel != lastBtnCloudRunText) {
             lastBtnCloudRunText = cloudLabel
             b.btnCloudRun.text = cloudLabel
+        }
+
+        // 网易云卡片状态行（v4.1.3）：运行中额外显示本次自动命中的界面版本（V1 旧版 / V2 新版）
+        val cloudState = when {
+            running && cur == Platform.CLOUD ->
+                "状态：$detail｜界面版本：" + RunnerState.cloudVersion.ifBlank { "判定中…" }
+            RunnerState.cloudVersion.isNotBlank() ->
+                "状态：待命｜上次命中版本：" + RunnerState.cloudVersion
+            else -> "状态：待命"
+        }
+        if (cloudState != lastCloudStateText) {
+            lastCloudStateText = cloudState
+            b.tvCloudState.text = cloudState
         }
     }
 

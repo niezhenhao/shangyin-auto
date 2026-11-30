@@ -11,7 +11,7 @@ import org.xmlpull.v1.XmlPullParser
 import android.util.Xml
 
 /**
- * v4.1.2 测试版：双通道执行层。
+ * v4.1.2：双通道执行层。
  *
  * 同一套业务状态机（CloudFlowRunner）只依赖本接口，底层有两套实现：
  * - [A11yDriver] 无障碍通道：AccessibilityService 读节点树 + 手势点击；
