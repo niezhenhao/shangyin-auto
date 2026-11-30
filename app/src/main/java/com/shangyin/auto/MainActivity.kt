@@ -122,7 +122,7 @@ class MainActivity : AppCompatActivity() {
         // 关于卡片：版本号与标题栏保持一致；版本更新预览默认折叠，点击标题展开 / 收起
         val aboutVersion = "v" + runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.0.0")
+        }.getOrDefault("4.1.0")
         b.tvAboutVersion.text = aboutVersion
         b.tvChangelog.text = ChangeLog.CONTENT
         b.tvChangelogTitle.text = ChangeLog.TITLE_COLLAPSED

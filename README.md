@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.0.0**（release 正式签名，内置防盗版校验）
+- 版本：**4.1.0**（release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,23 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.0.0/ShangYin-v4.0.0-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.0.0/ShangYin-v4.0.0-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.0.0 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.0.0 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.0/ShangYin-v4.1.0-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.0/ShangYin-v4.1.0-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.0 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.0 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.1.0 更新（网易云开屏广告处理 · 按截图步骤逐屏推进 · 停留 8 秒）
+
+| 项 | 4.1.0 的变化 |
+| --- | --- |
+| 冷启动开屏广告 | 点击网易云入口启动后先处理开屏广告：识别开屏页右上角倒计时「跳过 N」（部分版本为图形「×」）并点击关闭，关闭后才进入主界面继续后续流程，避免开屏页被当成主界面导致卡死 |
+| 开屏关闭三级兜底 | ① OCR 命中「跳过 / 跳过 N / 关闭广告」且落在开屏按钮 ROI 内点文字框中心；② 顶部右侧识别到「×」字形则点字形右侧锚点；③ 文字与图形都未识别时按第 1 张截图校准坐标点右上角；连点 3 次仍不消失即放弃并进入主流程，不会死等 |
+| 开屏阶段时限 | 新增 splashMaxWaitMs=15s 最长等待与 splashMinWaitMs=2.5s 最短确认：热启动无开屏（或已出现主界面特征词）时立即进入主流程，不浪费停留时间 |
+| 按截图顺序逐屏推进 | 依次为「关闭开屏广告 → 免费听页『看视频，点亮拼图』→ 广告任务页『看广告 免费听』→ 观看领奖励」；每屏目标词与 ROI 独立测绘（SPLASH_SKIP / FREE_LISTEN_CARD / AD_WATCH_BTN / AD_WATCH_CLOSE），以前台包名 + 页面特征判定推进，不跳步 |
+| 广告停留 8 秒 | 跳转第三方后停留时长由 10+3 秒改为约 8 秒：页面文案「点开后停留8秒 / 点击跳转APP停留N秒」优先，未识别则用默认 8 秒，结果收敛到 6~10 秒（8±2 浮动）；到点后仍按包名直接拉起网易云前台，返回后点「观看领奖励」继续下一轮 |
+| 版本 | versionCode 44 / versionName 4.1.0，关于卡片版本兜底值同步为 4.1.0 |
 
 ## 4.0.0 更新（全新图标 · 开屏动画 · 整体视觉重做）
 

@@ -89,6 +89,27 @@ object CloudConfig {
     /** 页面顶部右侧「跳过 / 关闭」通用区 */
     val TOP_RIGHT = Roi(0.66f, 1.00f, 0.020f, 0.120f)
 
+    // ---- v4.1.0：网易云开屏广告 + 三屏流程（1200×2652 真机截图校准） ----
+
+    /**
+     * 第 1 张截图：冷启动开屏活动的「跳过 N」倒计时按钮带。
+     * 文字框中心实测 x≈0.76~0.92、y≈0.06~0.08，左右与上下各留白后取条带；
+     * 仅用于开屏阶段（启动后 splashMaxWaitMs 内），不与主界面元素混淆。
+     */
+    val SPLASH_SKIP = Roi(0.58f, 0.99f, 0.025f, 0.155f)
+
+    /** 第 1 张截图：开屏广告右上角图形「×」（与「跳过 N」同一带，仅取右侧） */
+    val SPLASH_CLOSE = Roi(0.78f, 1.00f, 0.025f, 0.135f)
+
+    /** 第 2 张截图：免费听页「看视频，点亮拼图」任务卡片（文字框中心约 0.50,0.51） */
+    val FREE_LISTEN_CARD = Roi(0.10f, 0.90f, 0.380f, 0.600f)
+
+    /** 第 3 张截图：「看广告 免费听」主按钮（文字框中心约 0.50,0.72） */
+    val AD_WATCH_BTN = Roi(0.12f, 0.88f, 0.640f, 0.820f)
+
+    /** 第 3 张截图：广告任务页右上角关闭「×」（文字框中心约 0.90,0.10） */
+    val AD_WATCH_CLOSE = Roi(0.82f, 1.00f, 0.050f, 0.155f)
+
     /** 右上角「关闭 / ×」热区：普通目标落点进入即放弃本次点击 */
     val CLOSE_HOTSPOT = Roi(0.88f, 1.00f, 0.030f, 0.200f)
 
@@ -210,6 +231,29 @@ object CloudConfig {
     /** 任务页特征文案 */
     val taskPageMarkers: List<String> = listOf("观看领奖励", "去观看", "看视频", "免费畅听", "每日任务", "任务中心", "领奖励")
 
+    // ---- v4.1.0：三张截图对应的阶段特征词 ----
+
+    /**
+     * 第 1 张截图（冷启动开屏广告）：倒计时「跳过 4」、「滑动或点击」引导语。
+     * 只在开屏阶段（启动后 splashMaxWaitMs 内）使用，避免主界面误判。
+     */
+    val splashMarkers: List<String> = listOf("跳过", "滑动或点击", "点击跳过", "开屏广告")
+
+    /** 第 2 张截图（免费听页）：「看视频，点亮拼图」「领90分钟」等 */
+    val freeListenMarkers: List<String> = listOf("点亮拼图", "看视频", "免费听")
+
+    /** 第 3 张截图（广告任务页）：主按钮「看广告 免费听」+ 时长提示「点开后停留8秒」 */
+    val adWatchMarkers: List<String> = listOf("看广告免费听", "看广告", "点开后停留")
+
+    /** 主界面特征（用于快速确认开屏广告已关闭，避免空等） */
+    val mainPageMarkers: List<String> = listOf("推荐", "发现", "播客", "我的", "搜索", "免费听")
+
+    /** 步骤名（日志与状态位用），顺序即截图顺序 */
+    const val STEP_SPLASH = "关闭开屏广告"
+    const val STEP_PUZZLE = "看视频点亮拼图"
+    const val STEP_WATCH_AD = "看广告免费听"
+    const val STEP_REWARD = "观看领奖励"
+
     val allowTargets: List<String> = listOf("允许", "始终允许", "本次允许", "同意")
 
     /** 直播间误入判定（网易云「关注 / 更多直播」） */
@@ -225,13 +269,31 @@ object CloudConfig {
     var backWaitMs: Long = 2000L
 
     /**
-     * 默认第三方停留秒数。网易云广告文案为「点击跳转APP停留8秒」，
-     * 实际取「页面文案要求秒数」与本值的较大者，再叠加 dwellExtra 缓冲。
+     * 默认第三方停留秒数（v4.1.0 起为 8 秒）。
+     * 网易云广告文案为「点开后停留8秒」「点击跳转APP停留8秒」，
+     * 取值优先级：页面文案秒数 > 本默认值，结果再收敛到 [dwellSecMin, dwellSecMax]，
+     * 即默认 8 秒、允许 ±2 秒浮动（6~10 秒）。
      */
-    val dwellSeconds: Int = 10
-    val dwellExtra: Int = 3
-    val dwellMin: Int = 5
-    val dwellMax: Int = 90
+    val dwellSeconds: Int = 8
+    val dwellSecMin: Int = 6
+    val dwellSecMax: Int = 10
+    val dwellExtra: Int = 0
+
+    /** 按页面文案与本默认值算出实际停留秒数（v4.1.0：8±2） */
+    fun planDwell(parsed: Int): Int =
+        (if (parsed > 0) parsed else dwellSeconds).coerceIn(dwellSecMin, dwellSecMax)
+
+    // ---- v4.1.0：冷启动开屏广告处理（第 1 张截图） ----
+    /** 启动后是否先处理开屏广告（关闭后才进入主流程） */
+    var splashEnabled: Boolean = true
+    /** 点完「跳过 / ×」后等待页面切换的确认时间（毫秒） */
+    var splashConfirmWaitMs: Long = 1500L
+    /** 开屏阶段最短等待：热启动无开屏时，等这么久确认无「跳过」再进入主流程 */
+    var splashMinWaitMs: Long = 2500L
+    /** 开屏阶段最长等待：超时仍未识别到开屏页则直接进入主流程 */
+    var splashMaxWaitMs: Long = 15000L
+    /** 「跳过 / ×」最多点击次数，超出即放弃并进入主流程 */
+    var splashSkipTries: Int = 3
 
     var jumpWaitMs: Long = 6000L
     var returnWaitMs: Long = 2500L

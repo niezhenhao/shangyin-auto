@@ -170,6 +170,70 @@ object CloudText {
     }
 
     // ------------------------------------------------------------------
+    // v4.1.0：开屏广告 + 三张截图阶段识别
+    // ------------------------------------------------------------------
+
+    /** 开屏广告页特征命中（第 1 张截图：「跳过 4」「滑动或点击」） */
+    fun splashPageHit(items: List<OcrItem>): String? = hitMarker(items, CloudConfig.splashMarkers)
+
+    /**
+     * 开屏广告右上角「跳过 N」按钮（第 1 张截图）。
+     * 文案归一化后倒计时数字被当作尾部噪声剥掉，剩「跳过」；
+     * 必须落在 SPLASH_SKIP 条带内，且不含任何付费危险词。
+     */
+    fun splashSkipHit(items: List<OcrItem>, w: Int, h: Int): OcrItem? {
+        if (w <= 0 || h <= 0) return null
+        return items.asSequence()
+            .filter { CloudConfig.SPLASH_SKIP.contains(it.cx, it.cy, w, h) }
+            .filter { !isPayDanger(it.text) }
+            .filter { item ->
+                val n = norm(item.text)
+                n.isNotEmpty() && n.length <= 8 &&
+                    ("跳过" in n || "关闭广告" in n || "点击跳过" in n)
+            }
+            .maxByOrNull { it.cx }
+    }
+
+    /** 开屏广告右上角图形「×」：原始文本带 × 且落在 SPLASH_CLOSE 条带内 */
+    fun splashGlyphHit(items: List<OcrItem>, w: Int, h: Int): OcrItem? {
+        if (w <= 0 || h <= 0) return null
+        return items
+            .filter { it.hasBox && hasGlyphChar(it.text) }
+            .filter { CloudConfig.SPLASH_CLOSE.contains(it.cx, it.cy, w, h) }
+            .maxByOrNull { it.right }
+    }
+
+    /**
+     * 第 2 / 3 张截图的阶段目标，严格按截图顺序返回，避免跳步：
+     * ① 免费听页「看视频，点亮拼图」（FREE_LISTEN_CARD 内）
+     * ② 广告任务页「看广告 免费听」主按钮（AD_WATCH_BTN 内）
+     * 用子串包含判定，兼容 OCR 把「看视频，点亮拼图」识别成带标点的长句。
+     */
+    fun stageTargetHit(items: List<OcrItem>, w: Int, h: Int): Pair<String, OcrItem>? {
+        if (w <= 0 || h <= 0) return null
+        val puzzle = items.asSequence()
+            .filter { CloudConfig.FREE_LISTEN_CARD.contains(it.cx, it.cy, w, h) }
+            .filter { !isPayDanger(it.text) }
+            .filter { item ->
+                val n = norm(item.text)
+                n.isNotEmpty() && ("点亮拼图" in n || "看视频" in n)
+            }
+            .maxByOrNull { it.score }
+        if (puzzle != null) return CloudConfig.STEP_PUZZLE to puzzle
+
+        val watch = items.asSequence()
+            .filter { CloudConfig.AD_WATCH_BTN.contains(it.cx, it.cy, w, h) }
+            .filter { !isPayDanger(it.text) }
+            .filter { item ->
+                val n = norm(item.text)
+                n.isNotEmpty() && ("看广告" in n || "看视频" in n) && ("免费" in n || "听" in n)
+            }
+            .maxByOrNull { it.score }
+        if (watch != null) return CloudConfig.STEP_WATCH_AD to watch
+        return null
+    }
+
+    // ------------------------------------------------------------------
     // 付费墙终止态：只点「取消」，绝不点任何黑胶开通/付费按钮
     // ------------------------------------------------------------------
 

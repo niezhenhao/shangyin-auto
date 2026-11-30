@@ -40,6 +40,15 @@ class CloudRunner(
     private enum class State { IDLE, JUMP_WAIT, IN_THIRD, RETURNING, SUCCESS_WAIT }
 
     private var state = State.IDLE
+
+    // ---- v4.1.0：冷启动开屏广告阶段（第 1 张截图） ----
+    /** 开屏阶段是否已完成（开启 splashEnabled 时启动后置 false） */
+    private var splashDone = !CloudConfig.splashEnabled
+    private var splashStartTs = 0L
+    /** 「跳过 / ×」已点击次数 */
+    private var splashSkipClicks = 0
+    /** 本轮开屏阶段是否已点过关闭（用于确认关闭后进入主界面） */
+    private var splashClicked = false
     private var successCount = 0
     private var failStreak = 0
     private var failTotal = 0
@@ -86,6 +95,16 @@ class CloudRunner(
         LogBus.info("点击通道：${Clicker.channelName()}｜前台包名识别：${if (ForegroundApp.available()) "可用" else "受限"}")
         if (!dryRun && Clicker.channel() == Clicker.Channel.A11Y) {
             LogBus.warn("当前走无障碍通道，无法读取前台包名，跳转后停留时间将按默认 ${CloudConfig.dwellSeconds}s 计时")
+        }
+
+        // v4.1.0（第 1 张截图）：先冷启动网易云并处理开屏广告，关闭后才进入主流程
+        if (CloudConfig.splashEnabled) {
+            splashDone = false
+            splashClicked = false
+            splashSkipClicks = 0
+            splashStartTs = System.currentTimeMillis()
+            LogBus.info("开屏阶段：拉起网易云音乐，先识别开屏广告「跳过 N」并点右上角关闭")
+            if (!dryRun) launchCloud()
         }
 
         while (currentCoroutineContext().isActive) {
@@ -158,6 +177,9 @@ class CloudRunner(
             }
         }
 
+        // v4.1.0（第 1 张截图）：开屏广告阶段优先，关闭前不做任何业务点击
+        if (!splashDone) return splashStep(items, now, inCloud, w, h)
+
         return when (state) {
             State.IN_THIRD -> inThird(now, inCloud)
             State.RETURNING -> returning(now, inCloud)
@@ -165,6 +187,97 @@ class CloudRunner(
             State.SUCCESS_WAIT -> successWait(now, inCloud, inSys, items, w, h)
             State.IDLE -> idle(frame, items, now, w, h, inCloud, inSys)
         }
+    }
+
+    // ------------------------------------------------------------------
+    // v4.1.0：冷启动开屏广告处理（第 1 张截图）
+    // ------------------------------------------------------------------
+    /**
+     * 网易云冷启动会整屏弹出开屏活动页，右上角为倒计时「跳过 N」（部分版本为图形「×」）。
+     * 必须先点掉再进入主界面，否则后续 OCR 会把广告页当主界面，始终找不到任务入口。
+     *
+     * 判定顺序（逐级兜底，不跳步）：
+     * 1) OCR 文字「跳过 / 跳过 N / 关闭广告」且落在 SPLASH_SKIP 条带内 → 点文字框中心；
+     * 2) 顶部右侧图形「×」（SPLASH_CLOSE 条带）且页面仍有开屏特征 → 点 × 字形；
+     * 3) 有开屏特征但文字、图形都未识别 → 按校准坐标点 SPLASH_SKIP 中心。
+     * 点击后等 splashConfirmWaitMs 再判断；「跳过」消失或出现主界面特征即视为已关闭。
+     */
+    private suspend fun splashStep(
+        items: List<OcrItem>,
+        now: Long,
+        inCloud: Boolean,
+        w: Int,
+        h: Int
+    ): Long {
+        val waited = now - splashStartTs
+        if (!inCloud) {
+            if (waited >= CloudConfig.splashMaxWaitMs) {
+                splashDone = true
+                LogBus.warn("开屏阶段已等 ${waited / 1000}s 网易云仍未到前台，直接进入主流程")
+            }
+            return 800
+        }
+
+        val pageHit = CloudText.splashPageHit(items)
+        val skip = CloudText.splashSkipHit(items, w, h)
+        if (skip != null) {
+            if (splashSkipClicks >= CloudConfig.splashSkipTries) {
+                splashDone = true
+                LogBus.warn("开屏广告「${skip.text}」连点 $splashSkipClicks 次仍存在，放弃并进入主流程")
+                return 800
+            }
+            tapAt(skip.cx, skip.cy, CloudConfig.STEP_SPLASH)
+            splashSkipClicks++
+            splashClicked = true
+            LogBus.ok("开屏广告：识别到「${skip.text}」，点击右上角关闭（第 $splashSkipClicks/${CloudConfig.splashSkipTries} 次）")
+            return CloudConfig.splashConfirmWaitMs
+        }
+
+        if (splashClicked) {
+            splashDone = true
+            LogBus.ok("开屏广告已关闭，进入网易云主界面，开始按截图步骤执行")
+            return 800
+        }
+
+        val glyph = CloudText.splashGlyphHit(items, w, h)
+        if (glyph != null && pageHit != null && splashSkipClicks < CloudConfig.splashSkipTries) {
+            val gx = glyph.rightAnchor(0.85f)
+            tapAt(gx, glyph.cy, CloudConfig.STEP_SPLASH)
+            splashSkipClicks++
+            splashClicked = true
+            LogBus.ok(
+                "开屏广告：按图形「×」关闭 @(${(gx / w * 100).toInt()}%,${(glyph.cy / h * 100).toInt()}%)" +
+                    "（开屏特征「$pageHit」）"
+            )
+            return CloudConfig.splashConfirmWaitMs
+        }
+
+        // 有开屏特征但文字与图形都没识别到：按第 1 张截图校准坐标兜底点一次
+        if (pageHit != null && waited >= CloudConfig.splashMinWaitMs &&
+            splashSkipClicks == 0 && w > 0 && h > 0
+        ) {
+            val rx = CloudConfig.SPLASH_SKIP.cx * w
+            val ry = CloudConfig.SPLASH_SKIP.cy * h
+            tapAt(rx, ry, CloudConfig.STEP_SPLASH)
+            splashSkipClicks++
+            splashClicked = true
+            LogBus.ok("开屏广告：未识别到「跳过」文字，按校准坐标 (${(rx / w * 100).toInt()}%,${(ry / h * 100).toInt()}%) 点击右上角")
+            return CloudConfig.splashConfirmWaitMs
+        }
+
+        // 无开屏广告：出现主界面特征即直接进入主流程（热启动场景不必空等）
+        if (pageHit == null && CloudText.hitMarker(items, CloudConfig.mainPageMarkers) != null) {
+            splashDone = true
+            LogBus.ok("已进入网易云主界面（无开屏广告），开始按截图步骤执行")
+            return 800
+        }
+
+        if (waited >= CloudConfig.splashMaxWaitMs || waited >= CloudConfig.splashMinWaitMs) {
+            splashDone = true
+            LogBus.ok("开屏阶段未见开屏广告，直接进入主流程")
+            return 800
+        }
+        return 600
     }
 
     /** 第三方停留计时：到点按包名直接拉起网易云音乐主 Activity（v3.9.3 起不再按返回键） */
@@ -298,10 +411,7 @@ class CloudRunner(
         // A0) 刚点过直跳型入口：若前台已离开网易云，说明入口是直跳型（中间没有过渡页），
         //     直接进入第三方停留计时，否则会卡在 IDLE 乱点
         if (taskJumpPending && !inCloud && !inSys && now - taskJumpTs <= CloudConfig.jumpWaitMs) {
-            val need = CloudText.parseDwellSeconds(items)
-            if (need > 0) {
-                dwellPlanSec = (need + CloudConfig.dwellExtra).coerceIn(CloudConfig.dwellMin, CloudConfig.dwellMax)
-            }
+            dwellPlanSec = CloudConfig.planDwell(CloudText.parseDwellSeconds(items))
             LogBus.ok("点击入口已直跳第三方，开始 ${"%.0f".format(dwellPlanSec)}s 停留计时")
             taskJumpPending = false
             state = State.IN_THIRD
@@ -338,11 +448,11 @@ class CloudRunner(
         val cta = findJumpCta(items, w, h)
         if (cta != null && inCloud) {
             val parsed = CloudText.parseDwellSeconds(items)
-            val need = maxOf(parsed, CloudConfig.dwellSeconds)
-            dwellPlanSec = (need + CloudConfig.dwellExtra).coerceIn(CloudConfig.dwellMin, CloudConfig.dwellMax)
+            dwellPlanSec = CloudConfig.planDwell(parsed)
             LogBus.ok(
                 "广告落地页跳转「${cta.text}」→ 计划第三方停留 ${dwellPlanSec}s" +
-                    "（页面要求 ${if (parsed > 0) "${parsed}s" else "未识别"}，默认 ${CloudConfig.dwellSeconds}s 取大 + 缓冲 ${CloudConfig.dwellExtra}s）"
+                    "（页面文案 ${if (parsed > 0) "${parsed}s 优先" else "未识别，用默认 ${CloudConfig.dwellSeconds}s"}，" +
+                    "允许 ${CloudConfig.dwellSecMin}~${CloudConfig.dwellSecMax}s）"
             )
             tapAt(cta.cx, cta.cy, "跳转广告")
             jumpTs = now
@@ -350,6 +460,27 @@ class CloudRunner(
             missCount = 0
             adPageRounds = 0
             return 2000
+        }
+
+        // D0) v4.1.0（第 2 / 3 张截图）：严格按截图顺序命中阶段目标，命中即点，不跳步
+        //     第 2 张：免费听页「看视频，点亮拼图」→ 第 3 张：广告任务页「看广告 免费听」
+        if (inCloud) {
+            val stage = CloudText.stageTargetHit(items, w, h)
+            if (stage != null) {
+                val (stepName, target) = stage
+                val lastAt = lastClickAt[stepName] ?: 0L
+                if (now - lastAt >= CloudConfig.clickCooldownMs * 2) {
+                    LogBus.ok("按截图步骤命中「${target.text}」（阶段：$stepName），点击进入下一步")
+                    tapAt(target.cx, target.cy, stepName)
+                    lastClickAt[stepName] = now
+                    missCount = 0
+                    taskSwipes = 0
+                    adPageRounds = 0
+                    taskJumpPending = true
+                    taskJumpTs = now
+                    return CloudConfig.clickCooldownMs
+                }
+            }
         }
 
         // D) 规则表匹配点击（「观看领奖励」/「去观看」/ 领奖 / 跳过 / 关闭）
