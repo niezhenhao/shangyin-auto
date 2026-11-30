@@ -19,7 +19,7 @@ import com.shangyin.auto.R
 import com.shangyin.auto.core.AutoRunner
 import com.shangyin.auto.core.OcrEngine
 import com.shangyin.auto.core.Platform
-import com.shangyin.auto.core.CloudRunner
+import com.shangyin.auto.core.CloudFlowRunner
 import com.shangyin.auto.core.KugouRunner
 import com.shangyin.auto.core.QqRunner
 import com.shangyin.auto.core.RunnerState
@@ -109,6 +109,7 @@ class AutoService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action
         if (action == null) return START_NOT_STICKY
+        LogBus.info("onStartCommand action=$action startId=$startId")
 
         // 防盗版：非官方安装包不允许拉起任何自动化能力
         val verdict = IntegrityGuard.check(this)
@@ -256,7 +257,7 @@ class AutoService : Service() {
         when (target) {
             Platform.QQ -> QqRunner(this, cap, ocr, dry).run()
             Platform.KUGOU -> KugouRunner(this, cap, ocr, dry).run()
-            Platform.CLOUD -> CloudRunner(this, cap, ocr, dry).run()
+            Platform.CLOUD -> CloudFlowRunner(this, cap, ocr, dry).run()
             else -> AutoRunner(cap, ocr, dry).run()
         }
     }
@@ -302,9 +303,15 @@ class AutoService : Service() {
         )
         p.show()
         panel = p
+        if (platform == Platform.CLOUD) {
+            p.setTouchThrough(true)
+            LogBus.info("网易云流程全自动：悬浮条已设为点击穿透，不会拦截自动化点击（停止请回 App 主界面）")
+        }
     }
 
     private fun stopAll() {
+        val who = Throwable().stackTrace.drop(1).take(8).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName }
+        LogBus.warn("停止请求来源：$who")
         job?.cancel()
         job = null
         scope?.cancel()

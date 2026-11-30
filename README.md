@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.1.1**（release 正式签名，内置防盗版校验）
+- 版本：**4.1.2**（测试版，release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,29 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.1/ShangYin-v4.1.1-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.1/ShangYin-v4.1.1-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.1 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.1 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.2/ShangYin-v4.1.2-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.2/ShangYin-v4.1.2-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.2 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.2 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.1.2 更新（测试版 · 网易云完整流程重做 · 双通道执行层 · 内置样本采集）
+
+| 项 | 4.1.2 的变化 |
+| --- | --- |
+| 完整业务路径 | 网易云流程改为真实业务路径闭环：启动 → 跳过开屏 → 首页「免费听」→ 拼图得 24 小时免费听（已点亮则跳过）→ 领 30 分钟看广告 → 停留达标回页面核对剩余时长 → 两轮后回到「领30分钟」继续无限循环 |
+| 广告页三类前台包名 | 0.3–0.5s 轮询前台包名 / Activity：`com.hihonor.systemmanager` 出现「想要打开」时点「拒绝」阻断第三方跳转；`com.taobao.taobao` / `com.jingdong.app.mall` 连发返回键（最多 5 次）不进入导航；`com.huawei.hwid` 的 `PPSActivity` 广告位等待自动关闭 |
+| 停留时长动态读取 | 优先读页面文案「点击后停留N秒」，未识别时缺省 12s（`DEFAULT_STAY_MS=12000`），重试停留 30s（`RETRY_STAY_MS=30000`），广告页最长 120s（`AD_MAX_MS=120000`），拼图 20s（`PUZZLE_MS=20000`） |
+| 挽留弹窗 | 只点「狠心离开」，「继续观看 / 完成广告任务」永不点击 |
+| 到账判定与补偿 | 以免费听页「免费听时长剩余」前后对比为准，净增 ≥15 分钟判成功；未到账重试 1 次，仍失败保留任务卡不再空转 |
+| 危险区硬拦截 | 「去开通」「开通黑胶」「领云贝可免费兑换黑胶VIP」「赢全天畅听」「开通会员」「立即开通」「立即续费」「支付」「开通VIP」全部列入危险区，永不点击 |
+| 双通道执行层 | 新增 `UiDriver` 抽象（`ready / nodes / tap / back / launch / launchComponent / focus`），无障碍与 Shizuku 两条通道共用同一状态机；偏好键 `exec_channel`（AUTO / a11y / shizuku），自动模式按「无障碍 → Shizuku」顺序降级，界面可手动切换并显示当前通道 |
+| 内置样本采集 | 新增 `SampleCollector`，**默认关闭**、界面可开关；采集广告页截图、点击坐标与命中文字、前台包名/Activity、关键文案与阶段标签，落盘 App 外部私有目录 `samples/session_<时间戳>/`（`events.jsonl` + `shots/` + `manifest.md`）；手机号 / 邮箱 / 身份证 / 长数字串自动打码，含「余额、支付、账号、密码、订单号、银行卡、身份证」的文案直接丢弃；仅本机留存，不做任何自动上传，支持一键导出 zip |
+| 界面标注 | 标题栏版本号后明确标注「测试版」，卡片标题同步带（测试版），避免与正式版混淆 |
+| 版本 | versionCode 46 / versionName 4.1.2，关于卡片版本兜底值同步为 4.1.2 |
+
+> 说明：本版为**测试版**，双通道未做完整真机回归（用户已取消真机测试），建议先点「模拟跑一遍」确认识别与 ROI 命中后再正式运行。
 
 ## 4.1.1 更新（修复点不到「免费听」入口 · 先核对剩余时长再领 30 分钟）
 
@@ -262,7 +279,10 @@ app/src/main/java/com/shangyin/auto/
 │   ├── KugouConfig.kt     # 3.5.0 酷狗规则表与 ROI 预设
 │   ├── KugouText.kt       # 3.5.0 酷狗文案归一化与页面判定
 │   ├── Platform.kt        # 3.1.0 三平台标识与互斥
-│   └── ForegroundApp.kt   # 3.1.0 前台 App 判定
+│   ├── ForegroundApp.kt   # 3.1.0 前台 App 判定
+│   ├── CloudFlowRunner.kt # 4.1.2 网易云完整业务流程状态机（广告页三类包名 / 停留 / 到账判定）
+│   ├── UiDriver.kt        # 4.1.2 双通道执行层（无障碍 / Shizuku）
+│   └── SampleCollector.kt # 4.1.2 内置样本采集（默认关闭 / 脱敏 / 仅本机）
 ├── ui/GuideDialog.kt      # 2.0.0 使用说明弹窗
 ├── util/
 │   ├── IntegrityGuard.kt  # 2.1.0 防盗版：签名 / 包名 / 注入痕迹校验

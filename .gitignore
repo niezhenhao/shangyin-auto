@@ -12,3 +12,7 @@ captures/
 .cxx/
 temp/
 *.log
+
+# v4.1.2：训练样本与 APK 不入主工程库（样本另存独立仓库，APK 走发行版附件）
+samples/
+dist/*.apk

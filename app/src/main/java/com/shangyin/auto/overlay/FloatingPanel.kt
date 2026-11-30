@@ -49,6 +49,24 @@ class FloatingPanel(
     fun isShowing(): Boolean = binding != null
 
     @SuppressLint("ClickableViewAccessibility")
+    /**
+     * 运行期「点击穿透」：悬浮条只做状态显示，不接收触摸。
+     *
+     * 自动化点击用的是屏幕绝对坐标，若坐标与悬浮条重叠（用户拖动过、窄屏、
+     * 或目标页面按钮恰好落在悬浮条下方），会误触「暂停 / 停止」，
+     * 表现为流程被莫名终止。网易云流程全自动、不需要人工按钮，故默认穿透。
+     */
+    fun setTouchThrough(on: Boolean) {
+        val v = binding?.root ?: return
+        val lp = params ?: return
+        lp.flags = if (on) {
+            lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        } else {
+            lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        }
+        runCatching { wm.updateViewLayout(v, lp) }
+    }
+
     fun show() {
         if (binding != null) return
         val b = ViewFloatingBinding.inflate(LayoutInflater.from(context))

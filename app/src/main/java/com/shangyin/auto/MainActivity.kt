@@ -19,9 +19,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.shangyin.auto.a11y.TapService
 import com.shangyin.auto.core.ChangeLog
+import com.shangyin.auto.core.ChannelPref
 import com.shangyin.auto.core.Clicker
 import com.shangyin.auto.core.Platform
 import com.shangyin.auto.core.RunnerState
+import com.shangyin.auto.core.SampleCollector
 import com.shangyin.auto.databinding.ActivityMainBinding
 import com.shangyin.auto.service.AutoService
 import com.shangyin.auto.ui.GuideDialog
@@ -115,9 +117,11 @@ class MainActivity : AppCompatActivity() {
 
         showSplash()
 
-        b.tvVersion.text = "v" + runCatching {
+        val verName = runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("1.0")
+        }.getOrDefault("4.1.2")
+        // v4.1.2 为测试版：标题栏明确标注，避免与正式版混淆
+        b.tvVersion.text = "v" + verName + " 测试版"
 
         // 关于卡片：版本号与标题栏保持一致；版本更新预览默认折叠，点击标题展开 / 收起
         val aboutVersion = "v" + runCatching {
@@ -167,6 +171,12 @@ class MainActivity : AppCompatActivity() {
         b.btnCloudSimulate.setOnClickListener { begin(KIND_SIM, Platform.CLOUD) }
         b.btnCloudFloat.setOnClickListener { begin(KIND_IDLE, Platform.CLOUD) }
         b.btnCloudStop.setOnClickListener { stopAll() }
+
+        // v4.1.2 测试版：执行通道切换（无障碍 / Shizuku / 自动）、样本采集开关、样本包导出
+        b.btnCloudChannel.setOnClickListener { switchCloudChannel() }
+        b.btnCloudSample.setOnClickListener { toggleSampleCollect() }
+        b.btnCloudExport.setOnClickListener { exportSamples() }
+        refreshCloudExtras()
 
         b.btnWireless.setOnClickListener {
             startActivity(Intent(this, WirelessDebugActivity::class.java))
@@ -284,6 +294,53 @@ class MainActivity : AppCompatActivity() {
         b.tvPermScreen.text = if (AutoService.alive) "已授权" else "每次授权"
 
         refreshRunState()
+    }
+
+    // ===================== v4.1.2 测试版：通道切换 / 样本采集 =====================
+
+    private fun refreshCloudExtras() {
+        val ch = ChannelPref.get(this)
+        b.btnCloudChannel.text = getString(R.string.cloud_channel_prefix) + ChannelPref.labelOf(ch)
+        b.btnCloudSample.text = getString(R.string.cloud_sample_prefix) +
+            getString(if (SampleCollector.enabled(this)) R.string.cloud_sample_on else R.string.cloud_sample_off)
+    }
+
+    private fun switchCloudChannel() {
+        val next = ChannelPref.next(ChannelPref.get(this))
+        ChannelPref.set(this, next)
+        refreshCloudExtras()
+        val ready = ChannelPref.create(this).ready()
+        LogBus.info(
+            "执行通道已切换为「${ChannelPref.labelOf(next)}」" +
+                if (ready) "（就绪，下次启动立即生效）" else "（当前不可用，请开启对应权限）"
+        )
+        Toast.makeText(this, "执行通道：${ChannelPref.labelOf(next)}", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun toggleSampleCollect() {
+        val on = !SampleCollector.enabled(this)
+        SampleCollector.setEnabled(this, on)
+        refreshCloudExtras()
+        if (on) {
+            LogBus.warn(
+                "样本采集已开启：仅记录广告页截图、点击坐标、前台包名/Activity 与关键文案，" +
+                    "自动脱敏（不含账号/手机号/支付信息），只保存在本机 App 私有目录，不会自动上传"
+            )
+            Toast.makeText(this, "样本采集已开启（仅本机留存）", Toast.LENGTH_LONG).show()
+        } else {
+            LogBus.info("样本采集已关闭")
+        }
+    }
+
+    private fun exportSamples() {
+        val zip = runCatching { SampleCollector.exportZip(this) }.getOrNull()
+        if (zip == null) {
+            LogBus.warn("暂无可导出的样本：请先开启样本采集并跑一轮流程")
+            Toast.makeText(this, "暂无可导出的样本", Toast.LENGTH_SHORT).show()
+            return
+        }
+        LogBus.ok("样本包已导出：${zip.absolutePath}（含 manifest，仅本机留存，请自行手动上传）")
+        Toast.makeText(this, "已导出：${zip.absolutePath}", Toast.LENGTH_LONG).show()
     }
 
     private fun refreshRunState() {
