@@ -97,14 +97,16 @@ class CloudFlowRunner(
             }
             val nodes = driver.nodes()
             if (nodes.isEmpty()) {
-                delay(700)
+                // 空节点多为页面切换瞬时，500ms 后重抓即可（原 700ms 固定等待）
+                delay(500)
                 continue
             }
 
             if (!freePageVisible(nodes)) {
                 warn("当前不在免费听页（${driver.focus().label}），尝试返回")
                 if (!backToFreePage()) enterFreePage()
-                delay(500)
+                // 短轮询等页面就绪，替代固定 500ms 等待
+                waitFreePage(PHASE_BACK_MS)
                 continue
             }
             ensureVersion(nodes, "主循环")
@@ -149,7 +151,8 @@ class CloudFlowRunner(
                     }
                 }
             }
-            delay(1200)
+            // 轮次间隔从 1200ms 缩短到 600ms：下一轮起手会重新抓节点判定，无需长等待
+            delay(600)
         }
     }
 
@@ -330,7 +333,7 @@ class CloudFlowRunner(
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline && currentCoroutineContext().isActive) {
             if (freePageVisible(driver.nodes())) return true
-            delay(400)
+            delay(POLL_IDLE_MS)
         }
         return false
     }
@@ -342,10 +345,11 @@ class CloudFlowRunner(
             val leave = ns.firstOrNull { it.text.contains("狠心离开") }
             if (leave != null) {
                 tapNode(leave, "点「狠心离开」")
-                delay(900)
+                // 用短轮询替代固定长等待（v4.1.4 提速，页面就位即刻继续）
+                if (waitFreePage(PHASE_BACK_MS)) return true
             } else if (!dryRun) {
                 driver.back()
-                delay(700)
+                if (waitFreePage(PHASE_BACK_MS)) return true
             } else {
                 delay(300)
             }
@@ -353,7 +357,7 @@ class CloudFlowRunner(
         if (freePageVisible(driver.nodes())) return true
         log("返回后仍未到免费听页，直接启动免费听 Activity")
         driver.launchComponent(PKG, FREE_ACT)
-        delay(2500)
+        if (waitFreePage(2500)) return true
         return freePageVisible(driver.nodes())
     }
 
@@ -415,10 +419,10 @@ class CloudFlowRunner(
     private suspend fun settleToFreePage(): Boolean {
         repeat(3) {
             if (backToFreePage() && freePageVisible(driver.nodes())) return true
-            delay(800)
+            delay(600)
         }
         driver.launchComponent(PKG, FREE_ACT)
-        delay(2500)
+        if (waitFreePage(2500)) return true
         return freePageVisible(driver.nodes())
     }
 
@@ -426,7 +430,8 @@ class CloudFlowRunner(
         var r = claimOnce()
         if (!r.ok && !r.limit) {
             warn("未到账，按规则重试 1 次")
-            delay(1500)
+            // 固定 1500ms 改为 600ms 起手，页面就绪由 settleToFreePage 的短轮询补足
+            delay(600)
             settleToFreePage()
             r = claimOnce(minStayMs = RETRY_STAY_MS)
         }
@@ -454,22 +459,35 @@ class CloudFlowRunner(
 
         if (dryRun) return RoundResult(true, "模拟：不执行真实点击")
 
-        if (!waitAdList(12000)) {
+        val tRound = System.currentTimeMillis()
+        val tList = System.currentTimeMillis()
+        if (!waitAdList(PHASE_AD_LIST_MS)) {
             val ns = driver.nodes()
             if (limitHint(ns)) return RoundResult(false, "页面提示领取次数已达上限", limit = true)
-            warn("点击后 12s 内未进入广告列表页")
+            warn("点击后 ${PHASE_AD_LIST_MS / 1000}s 内未进入广告列表页")
             backToFreePage()
             return RoundResult(false, "未进入广告列表页")
         }
+        stageCost("① 广告列表页识别", System.currentTimeMillis() - tList)
         ok("已进入广告列表页")
+        val tCard = System.currentTimeMillis()
         if (!clickAdCard()) {
             warn("广告列表页未点到广告卡")
             backToFreePage()
             return RoundResult(false, "未点到广告卡")
         }
+        stageCost("② 点广告卡", System.currentTimeMillis() - tCard)
+        val tAd = System.currentTimeMillis()
         val stay = handleAdPage(minStayMs)
+        stageCost("③ 广告页停留与返回", System.currentTimeMillis() - tAd)
+        val tBack = System.currentTimeMillis()
         if (!settleToFreePage()) warn("未能确认回到免费听页，仍尝试读取剩余时长")
-        val after = readRemainStable(tries = 8, gapMs = 1000L)
+        stageCost("④ 回免费听页", System.currentTimeMillis() - tBack)
+        val tRead = System.currentTimeMillis()
+        // 事件驱动：读到即返回，250ms 短间隔轮询（4.1.3 为 1000ms×8，最长 8s 固定等待）
+        val after = readRemainStable(tries = 12, gapMs = REM_POLL_MS)
+        stageCost("⑤ 读取剩余时长", System.currentTimeMillis() - tRead)
+        stageCost("本轮总计", System.currentTimeMillis() - tRound)
         val msg = "[${ver.shortLabel}] 广告停留 ${stay / 1000}s，剩余 ${fmtRemain(before)} → ${fmtRemain(after)}"
         if (before != null && after != null && after - before >= 15 * 60) {
             ok("领取成功：$msg（净增 ${(after - before) / 60} 分钟）")
@@ -520,27 +538,33 @@ class CloudFlowRunner(
 
     private suspend fun waitAdList(timeoutMs: Long): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMs
+        var tick = 0
         while (System.currentTimeMillis() < deadline && currentCoroutineContext().isActive) {
+            tick++
             val fg = driver.focus()
             val act = fg.activity ?: ""
+            // Activity 判定成本最低：命中直接返回，不必抓节点（v4.1.4 提速）
             if (fg.pkg == PKG && (act.contains("CloudMusicRNActivity") || act.contains(".rn."))) {
                 sampleWithShot("ad_list", "广告列表页 ${fg.label}", "通过 Activity 判定", driver.nodes())
                 return true
             }
-            val ns = driver.nodes()
-            if (ns.any { it.text.contains("+30分钟") } || ns.any { it.text.contains("+60分钟") } ||
-                ns.any { it.text.contains("点击后停留") } || ns.any { it.text.contains("点击并停留") } ||
-                ns.any { DAY_CARD_REGEX.containsMatchIn(it.text.replace(" ", "")) }
-            ) {
-                sampleWithShot(
-                    "ad_list",
-                    "广告列表页 ${fg.label}",
-                    "通过文案判定（版本 ${(version ?: CloudVersion.V1).shortLabel}）",
-                    ns
-                )
-                return true
+            // 节点抓取每 2 次轮询 1 次（约 500ms 一次），避免每轮都做无障碍全量抓取
+            if (tick % 2 == 1) {
+                val ns = driver.nodes()
+                if (ns.any { it.text.contains("+30分钟") } || ns.any { it.text.contains("+60分钟") } ||
+                    ns.any { it.text.contains("点击后停留") } || ns.any { it.text.contains("点击并停留") } ||
+                    ns.any { DAY_CARD_REGEX.containsMatchIn(it.text.replace(" ", "")) }
+                ) {
+                    sampleWithShot(
+                        "ad_list",
+                        "广告列表页 ${fg.label}",
+                        "通过文案判定（版本 ${(version ?: CloudVersion.V1).shortLabel}）",
+                        ns
+                    )
+                    return true
+                }
             }
-            delay(400)
+            delay(POLL_IDLE_MS)
         }
         return false
     }
@@ -582,34 +606,69 @@ class CloudFlowRunner(
             val act = fg.activity ?: ""
             if (pkg != null && pkg != PKG) return true
             if (pkg == PKG && adPageByActivity(act)) return true
-            delay(350)
+            delay(POLL_IDLE_MS)
         }
         return false
     }
 
     // ===================== 广告页处理 =====================
 
+    /**
+     * 广告页状态机（v4.1.4）。
+     *
+     * 停留要求 = maxOf(页面标注秒数, DEFAULT_STAY_MS)。页面文案「点击后停留N秒 / 点击并停留N秒 /
+     * 浏览N秒」优先（[staySecsFrom]），读不到时按 [THIRD_MIN_STAY_MS]（不低于 10s）兜底。
+     *
+     * 关键修复（相对 4.1.3）：跳第三方后不再「一检测到第三方包名就发返回」，而是
+     * 1. 进入第三方即开始计时，停留期间持续轮询前台包名与残留进度，不发返回、不点导航按钮；
+     * 2. 累计停留满足要求后才逐级返回（一次一退、每步 300ms 确认是否已离开第三方，最多 6 步）；
+     * 3. 第三方中途自动退出 / 被系统回收时，把已停留时长累加进累计值（thirdAccumMs），回到广告页继续
+     *    补足剩余时间，本轮不判失败；
+     * 4. 荣耀「想要打开」确认框一律点「拒绝」，该路径不进入第三方，按内嵌广告页停留判定。
+     */
     private suspend fun handleAdPage(minStayMs: Long = DEFAULT_STAY_MS): Long {
         val start = System.currentTimeMillis()
         val ver = version ?: CloudVersion.V1
         // 未到账重试时要求更长停留（真实广告常需 30s 播完才计奖）
         val limit = start + maxOf(AD_MAX_MS, minStayMs + 30_000L)
         var requiredMs = minStayMs
+
+        /** 第三方页要求停留：页面标注秒数优先，读不到时按 [THIRD_MIN_STAY_MS]（≥10s）兜底 */
+        var thirdNeedMs = maxOf(minStayMs, THIRD_MIN_STAY_MS)
+
+        /** 进入第三方的时刻（0 = 当前不在第三方页） */
+        var thirdEnterAt = 0L
+
+        /** 已累计的第三方停留时长（第三方中途退出时也会累计，用于补足剩余时间） */
+        var thirdAccumMs = 0L
         var thirdSeen = false
         var backCount = 0
         var honorRejected = 0
         var sampled = false
         var closeTried = 0
+        var pollTick = 0
 
         while (System.currentTimeMillis() < limit && currentCoroutineContext().isActive) {
             awaitResume()
+            pollTick++
             val fg = driver.focus()
             val pkg = fg.pkg.orEmpty()
             val act = fg.activity.orEmpty()
-            val nodes = driver.nodes()
+            // 桌面 / 桌面启动器不是广告落地页，直接排除在「第三方停留」之外
+            val isLauncher = act.contains("launcher", true) || pkg.contains("launcher", true)
+            val thirdActive = !isLauncher && pkg.isNotEmpty() && pkg != PKG &&
+                pkg != HONOR_PKG && pkg != HWID_PKG
+            // v4.1.4 提速：节点抓取降频——第三方页与静止态每 3 次轮询抓 1 次节点，
+            // 免费听页 / 荣耀确认框逐轮抓取，保证识别质量不被降级
+            val grabNodes = pkg == PKG || pkg.isEmpty() || pkg == HONOR_PKG || pollTick % 3 == 1
+            val nodes = if (grabNodes) driver.nodes() else emptyList()
 
-            staySecsFrom(nodes)?.let { sec ->
-                if (sec * 1000L > requiredMs) requiredMs = sec * 1000L
+            if (nodes.isNotEmpty()) {
+                staySecsFrom(nodes)?.let { sec ->
+                    val secMs = sec * 1000L
+                    if (secMs > requiredMs) requiredMs = secMs
+                    if (secMs > thirdNeedMs) thirdNeedMs = secMs
+                }
             }
 
             if (!sampled && nodes.isNotEmpty()) {
@@ -617,7 +676,7 @@ class CloudFlowRunner(
                 sampleWithShot(
                     "ad_page",
                     "广告页 ${fg.label}",
-                    "要求停留 ${requiredMs / 1000}s，跳第三方=$thirdSeen",
+                    "要求停留 ${requiredMs / 1000}s（第三方 ${thirdNeedMs / 1000}s），跳第三方=$thirdSeen",
                     nodes
                 )
             }
@@ -630,25 +689,55 @@ class CloudFlowRunner(
                         ok("荣耀「想要打开」确认框 → 点「拒绝」（不跳第三方）")
                         sampleWithShot("honor_confirm", "点拒绝 ${deny.cx},${deny.cy}", "", nodes)
                         tapNode(deny, "点「拒绝」")
-                        delay(500)
+                        delay(400)
                         continue
                     }
-                    delay(350)
+                    delay(POLL_IDLE_MS)
                     continue
                 }
 
-                pkg == TAOBAO_PKG || pkg == JD_PKG -> {
-                    if (!thirdSeen) {
-                        thirdSeen = true
-                        warn("已跳第三方 $pkg：不导航，连发返回（0.3s 间隔，最多 5 次）")
-                        sampleWithShot("third_party", "第三方落地页 $pkg", act, nodes)
+                // 第三方落地页（淘宝 / 京东及其他外部广告主页面）：
+                // v4.1.4 起不再「一检测到第三方包名就发返回」，必须先在第三方页面停留满足
+                // 页面标注的秒数（读不到时按 THIRD_MIN_STAY_MS ≥10s），停留期间持续轮询前台包名，
+                // 满足后再逐级返回；若中途第三方自动退出/被系统回收，则回到广告页继续补足剩余时间。
+                thirdActive -> {
+                    val now = System.currentTimeMillis()
+                    if (thirdEnterAt == 0L) {
+                        thirdEnterAt = now
+                        val left = (thirdNeedMs - thirdAccumMs).coerceAtLeast(0L) / 1000
+                        if (!thirdSeen) {
+                            thirdSeen = true
+                            warn("已跳第三方 $pkg：需停留 ${thirdNeedMs / 1000}s（页面标注优先，缺省不低于 ${THIRD_MIN_STAY_MS / 1000}s），停留达标后再逐级返回，不再立即返回")
+                        } else if (left > 0) {
+                            log("再次进入第三方 $pkg：继续补足剩余 ${left}s 停留")
+                        }
+                        sampleWithShot(
+                            "third_party",
+                            "第三方落地页 $pkg",
+                            "需停留 ${thirdNeedMs / 1000}s，已累计 ${thirdAccumMs / 1000}s",
+                            nodes
+                        )
                     }
-                    if (backCount < 5) {
+                    val totalThird = thirdAccumMs + (now - thirdEnterAt)
+                    if (totalThird < thirdNeedMs) {
+                        // 停留期间只轮询前台包名，不点任何按钮、不发返回，避免提前退出导致领取失败
+                        delay(POLL_THIRD_MS)
+                        continue
+                    }
+                    thirdAccumMs = totalThird
+                    thirdEnterAt = 0L
+                    ok("第三方停留已达标（${totalThird / 1000}s / 需 ${thirdNeedMs / 1000}s）→ 逐级返回")
+                    var steps = 0
+                    while (steps < 6 && currentCoroutineContext().isActive) {
+                        val nowPkg = driver.focus().pkg.orEmpty()
+                        if (nowPkg == PKG || nowPkg.isEmpty()) break
+                        steps++
                         backCount++
-                        driver.back()
+                        if (!dryRun) driver.back()
                         delay(300)
                     }
-                    delay(200)
+                    log("逐级返回完成（$steps 步），当前前台=${driver.focus().label}")
+                    delay(POLL_IDLE_MS)
                     continue
                 }
 
@@ -662,13 +751,25 @@ class CloudFlowRunner(
                     continue
                 }
 
-                pkg == PKG -> {
+                pkg == PKG || (pkg.isEmpty() && nodes.isNotEmpty()) -> {
+                    // 第三方中途自动退出 / 被系统回收：累计已停留时长，回到广告页后继续补足剩余时间，
+                    // 不直接判定本轮失败（原逻辑在此处会因「停留不足」直接判失败）
+                    if (thirdEnterAt != 0L) {
+                        thirdAccumMs += System.currentTimeMillis() - thirdEnterAt
+                        thirdEnterAt = 0L
+                        val left = (thirdNeedMs - thirdAccumMs).coerceAtLeast(0L) / 1000
+                        if (left > 0) {
+                            warn("第三方已自动退出（累计停留 ${thirdAccumMs / 1000}s / 需 ${thirdNeedMs / 1000}s），回到广告页继续补足剩余 ${left}s，本轮不判失败")
+                        } else {
+                            log("第三方退出时停留已达标（${thirdAccumMs / 1000}s），继续按广告页停留判定")
+                        }
+                    }
                     val leave = nodes.firstOrNull { it.text.contains("狠心离开") }
                     if (leave != null) {
                         warn("挽留弹窗 → 点「狠心离开」（绝不点「继续观看 / 完成广告任务」）")
                         sampleWithShot("retain_dialog", "点狠心离开 ${leave.cx},${leave.cy}", "", nodes)
                         tapNode(leave, "点「狠心离开」")
-                        delay(900)
+                        if (waitFreePage(PHASE_BACK_MS)) return System.currentTimeMillis() - start
                         continue
                     }
                     val elapsed = System.currentTimeMillis() - start
@@ -683,36 +784,43 @@ class CloudFlowRunner(
                             ok("${ver.label}：广告停留已达标（${elapsed / 1000}s）→ 点关闭「${close.text.trim()}」")
                             sampleWithShot("ad_close", "点关闭 ${close.cx},${close.cy}", "停留 ${elapsed / 1000}s", nodes)
                             tapNode(close, "关闭广告页")
-                            delay(900)
+                            if (waitFreePage(PHASE_BACK_MS)) return System.currentTimeMillis() - start
                             continue
                         }
                     }
                     if (freePageVisible(nodes) && elapsed >= requiredMs) return elapsed
-                    if (adPageByActivity(act) && elapsed >= requiredMs && backCount < 7) {
-                        backCount++
-                        driver.back()
-                        delay(600)
+                    if (elapsed < requiredMs) {
+                        // 停留未达标：留在广告页继续计时，不发返回（提前退出是领取失败的主因）
+                        delay(POLL_IDLE_MS)
                         continue
                     }
-                    if (elapsed >= requiredMs + 3000 && backCount < 8 && !freePageVisible(nodes)) {
+                    if (adPageByActivity(act) && backCount < 7) {
                         backCount++
                         driver.back()
-                        delay(700)
+                        if (waitFreePage(PHASE_BACK_MS)) return System.currentTimeMillis() - start
                         continue
                     }
-                    delay(350)
+                    if (backCount < 8 && !freePageVisible(nodes)) {
+                        backCount++
+                        driver.back()
+                        if (waitFreePage(PHASE_BACK_MS)) return System.currentTimeMillis() - start
+                        continue
+                    }
+                    delay(POLL_IDLE_MS)
                     continue
                 }
 
                 else -> {
-                    val elapsed = System.currentTimeMillis() - start
-                    if (elapsed >= requiredMs + 4000 && backCount < 6) {
+                    // 桌面 / 桌面启动器 / 系统页面等非广告界面：快速返回，避免空等 requiredMs（v4.1.4 提速）
+                    if (backCount < 8) {
                         backCount++
                         driver.back()
-                        delay(500)
+                        delay(400)
                         continue
                     }
-                    delay(400)
+                    val elapsed = System.currentTimeMillis() - start
+                    if (elapsed >= requiredMs) return elapsed
+                    delay(POLL_IDLE_MS)
                     continue
                 }
             }
@@ -856,8 +964,8 @@ class CloudFlowRunner(
         return parseDuration(cand.sortedWith(compareBy({ it.cy }, { it.cx })).joinToString(" ") { it.text })
     }
 
-    /** 连续多次尝试读取剩余时长，直到读到或超时 */
-    private suspend fun readRemainStable(tries: Int = 6, gapMs: Long = 800L): Int? {
+    /** 连续多次尝试读取剩余时长：事件驱动，读到即返回，短间隔轮询（v4.1.4 提速，替代 1000ms 长等待） */
+    private suspend fun readRemainStable(tries: Int = 8, gapMs: Long = REM_POLL_MS): Int? {
         repeat(tries) {
             readRemain(driver.nodes())?.let { return it }
             delay(gapMs)
@@ -922,6 +1030,19 @@ class CloudFlowRunner(
         RunnerState.mode = RunnerState.Mode.IDLE
     }
 
+    // ===================== 阶段耗时统计（v4.1.4 性能对比） =====================
+
+    /** 各阶段累计耗时样本（毫秒），按阶段名分组，用于输出平均耗时与 4.1.3 对比 */
+    private val stageCostSamples = LinkedHashMap<String, MutableList<Long>>()
+
+    /** 记录某阶段耗时并输出当前平均值，作为版本间识别速度对比的实测依据 */
+    private fun stageCost(stageName: String, costMs: Long) {
+        val list = stageCostSamples.getOrPut(stageName) { mutableListOf() }
+        list.add(costMs)
+        val avg = list.sum() / list.size
+        log("阶段耗时｜$stageName ${costMs}ms（均值 ${avg}ms / ${list.size} 次）")
+    }
+
     private fun tag(): String = "[${driver.name}通道] "
     private fun log(msg: String) = LogBus.info(tag() + msg)
     private fun ok(msg: String) = LogBus.ok(tag() + msg)
@@ -937,6 +1058,28 @@ class CloudFlowRunner(
         const val HWID_PKG = "com.huawei.hwid"
 
         const val DEFAULT_STAY_MS = 12000L
+
+        /**
+         * v4.1.4：第三方落地页最短停留。
+         * 页面未标注「点击后停留N秒 / 浏览N秒」时使用；且任何情况下不低于 10s
+         * （真机样例标注为「点击后停留8秒」，但检测到第三方包名后立即返回仍会领取失败）。
+         */
+        const val THIRD_MIN_STAY_MS = 10_000L
+
+        /** 静止态轮询间隔（250ms）：替代 4.1.3 的 350~400ms 固定等待，提升页面切换响应速度 */
+        const val POLL_IDLE_MS = 250L
+
+        /** 第三方页停留期间的轮询间隔（只查前台包名，单次成本最低） */
+        const val POLL_THIRD_MS = 300L
+
+        /** 返回 / 回退后等待免费听页就绪的短轮询窗口 */
+        const val PHASE_BACK_MS = 1200L
+
+        /** 广告列表页识别超时（4.1.3 为 12s，改为 9s 快速失败并由外层重试兜底） */
+        const val PHASE_AD_LIST_MS = 9000L
+
+        /** 剩余时长读取轮询间隔（4.1.3 为 1000ms，改为 250ms 事件驱动、读到即返回） */
+        const val REM_POLL_MS = 250L
 
         /** 未到账重试时要求的最短停留：真实广告多数要播满 30s 才计入奖励 */
         const val RETRY_STAY_MS = 30_000L
@@ -969,8 +1112,8 @@ class CloudFlowRunner(
         /** 每日次数上限判据 */
         val LIMIT_WORDS = listOf("次数已用完", "次数已达上限", "领取次数已达上限", "今日已领完", "领取次数已满", "今日次数已用完", "明日再来领取")
 
-        /** 停留秒数：V1「点击后停留8秒」、V2「点击并停留8秒」均命中 */
-        val STAY_REGEX = Regex("点击\\s*[后并]\\s*停留\\s*(\\d+)\\s*秒")
+        /** 停留秒数：V1「点击后停留8秒」、V2「点击并停留8秒」、以及「浏览8秒 / 观看10秒」等落地页标注均命中 */
+        val STAY_REGEX = Regex("(?:(?:点击\\s*[后并]?)?\\s*停留|浏览|观看)\\s*(\\d+)\\s*秒")
 
         /** 纯数字节点（用于「02 天 12 时 50 分」分行布局配对） */
         val NUM_ONLY = Regex("^\\d{1,3}$")
