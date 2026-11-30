@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.1.4**（正式版，release 正式签名，内置防盗版校验）
+- 版本：**4.1.5**（正式版，release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,29 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.4/ShangYin-v4.1.4-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.4/ShangYin-v4.1.4-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.4 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.4 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.5/ShangYin-v4.1.5-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.5/ShangYin-v4.1.5-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.5 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.5 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.1.5 更新（正式版 · 广告完成后点「立即解锁」收尾）
+
+| 项 | 4.1.5 的变化 |
+| --- | --- |
+| 触发场景 | 广告看完返回后，网易云会弹「再看1个视频解锁 / 第N天免费听」奖励卡（红色实心「立即解锁」+ 浅色「去赚云贝」，卡片外底部有 × 关闭） |
+| 新增步骤 | 检测到该弹窗先点「立即解锁」继续，等页面跳回免费听页并读到「免费听时长剩余」净增 ≥15 分钟才算本轮成功，不再直接重读时长或退出 |
+| 文案覆盖 | 强文案：立即解锁 / 立刻解锁 / 马上解锁 / 去解锁 / 解锁领取 / 解锁并领取；弱文案：立即领取 / 立即领取奖励 / 立即开启；均限定「解锁 / 再看 / 第N天免费听」语境，避免误点拼图页同名按钮 |
+| 识别顺序 | 节点文案优先；无障碍树取不到文案时，按真机截图实测相对坐标兜底点一次（红色按钮中心约 x=0.676W、y=0.609H） |
+| 路径兼容 | 荣耀确认框点「拒绝」后的内嵌广告路径、跳第三方停留达标逐级返回的路径，都会先完成解锁这一步 |
+| 不空等 | 弹窗未出现（免费听页领取按钮可见）立即放行按原逻辑继续；点击无响应最多重试 2 次并记录「按钮存在但页面无响应」，避免死循环 |
+| 保留策略 | 荣耀确认一律点拒绝、第三方停留动态读取与 10s 兜底、净增 ≥15 分钟判定与限次重试、危险区与 NEVER_TAP 拦截、V1/V2 双版本识别，全部不变 |
+| 日志 | 新增「⑥ 解锁收尾」阶段耗时（已点解锁 / 弹窗未出现两种取值），可与前五阶段一并对比 |
+| 版本 | versionCode 49 / versionName 4.1.5，关于卡片版本兜底值同步为 4.1.5，签名证书与历史正式版一致（可覆盖升级） |
+| 包信息 | dist/ShangYin-v4.1.5-release.apk，47,429,729 字节，SHA-256 `1FC0A65F479F6EE7FBE20EE2C6A952D28DB140F4323950CC76AA6F574ACBC6AB` |
+
+> 依据说明：本轮界面特征取自真机截图（472×1024，广告完成后的奖励卡），代码改动覆盖两条返回路径；真机跑测需重点确认「点立即解锁后是否自动回到免费听页并到账」。
 
 ## 4.1.4 更新（正式版 · 修复跳第三方后立刻返回导致领取失败 · 识别提速）
 
@@ -327,7 +344,7 @@ app/src/main/java/com/shangyin/auto/
 │   ├── KugouText.kt       # 3.5.0 酷狗文案归一化与页面判定
 │   ├── Platform.kt        # 3.1.0 三平台标识与互斥
 │   ├── ForegroundApp.kt   # 3.1.0 前台 App 判定
-│   ├── CloudFlowRunner.kt # 4.1.4 网易云业务流程状态机（V1/V2 分支 / 第三方停留达标再逐级返回 / 阶段耗时日志 / 到账判定）
+│   ├── CloudFlowRunner.kt # 4.1.5 网易云业务流程状态机（V1/V2 分支 / 第三方停留达标再逐级返回 / 广告完成后点立即解锁收尾 / 阶段耗时日志 / 到账判定）
 │   ├── CloudProfile.kt    # 4.1.3 网易云界面版本画像（V1 旧版 / V2 新版特征词与自动判定）
 │   ├── UiDriver.kt        # 4.1.2 双通道执行层（无障碍 / Shizuku）
 │   └── SampleCollector.kt # 4.1.2 内置样本采集（默认关闭 / 脱敏 / 仅本机）

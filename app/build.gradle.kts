@@ -23,8 +23,8 @@ android {
         applicationId = "com.shangyin.auto"
         minSdk = 26
         targetSdk = 34
-        versionCode = 48
-        versionName = "4.1.4"
+        versionCode = 49
+        versionName = "4.1.5"
     }
 
     signingConfigs {

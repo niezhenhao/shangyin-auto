@@ -483,9 +483,20 @@ class CloudFlowRunner(
         val tBack = System.currentTimeMillis()
         if (!settleToFreePage()) warn("未能确认回到免费听页，仍尝试读取剩余时长")
         stageCost("④ 回免费听页", System.currentTimeMillis() - tBack)
+        // v4.1.5：广告完成后的「立即解锁 / 立即领取」收尾步骤，未出现则立即放行、不空等
+        val tUnlock = System.currentTimeMillis()
+        val unlocked = unlockStep()
+        stageCost(if (unlocked) "⑥ 解锁收尾（已点解锁）" else "⑥ 解锁收尾（弹窗未出现）", System.currentTimeMillis() - tUnlock)
         val tRead = System.currentTimeMillis()
         // 事件驱动：读到即返回，250ms 短间隔轮询（4.1.3 为 1000ms×8，最长 8s 固定等待）
-        val after = readRemainStable(tries = 12, gapMs = REM_POLL_MS)
+        var after = readRemainStable(tries = 12, gapMs = REM_POLL_MS)
+        if (!unlocked && (before == null || after == null || after - before < 15 * 60)) {
+            // 到账不足且没抓到解锁文案：可能是 H5 弹窗，按已知相对坐标兜底一次
+            if (tapUnlockByCoord()) {
+                settleToFreePage()
+                after = readRemainStable(tries = 12, gapMs = REM_POLL_MS)
+            }
+        }
         stageCost("⑤ 读取剩余时长", System.currentTimeMillis() - tRead)
         stageCost("本轮总计", System.currentTimeMillis() - tRound)
         val msg = "[${ver.shortLabel}] 广告停留 ${stay / 1000}s，剩余 ${fmtRemain(before)} → ${fmtRemain(after)}"
@@ -533,6 +544,91 @@ class CloudFlowRunner(
             CloudVersion.V2 -> v2() ?: v1()
             CloudVersion.V1 -> v1() ?: v2()
         }
+    }
+
+    /**
+     * v4.1.5：识别广告完成后的「解锁」弹窗主按钮。
+     * 优先强文案（立即解锁 / 立刻解锁 / 马上解锁 / 去解锁 / 解锁领取），
+     * 其次弱文案（立即领取 / 立即领取奖励 / 立即开启）；
+     * 两者都要求页面处于「解锁 / 再看一个视频 / 第N天免费听」语境，避免误点拼图页的同名按钮。
+     * 识别顺序：节点文案优先，取不到时由 tapUnlockByCoord 用已知相对坐标兜底。
+     */
+    private fun unlockButton(nodes: List<UiNode>): UiNode? {
+        if (nodes.isEmpty()) return null
+        val ctx = nodes.any {
+            val t = it.text.replace(" ", "")
+            t.contains("解锁") || t.contains("再看") || DAY_CARD_REGEX.containsMatchIn(it.text)
+        }
+        if (!ctx) return null
+        fun pick(keys: List<String>): UiNode? = nodes.firstOrNull { n ->
+            val t = n.text.replace(" ", "")
+            keys.any { t.contains(it) } && !isDanger(t) && !isNeverTap(t)
+        }
+        return pick(UNLOCK_STRONG) ?: pick(UNLOCK_WEAK)
+    }
+
+    /**
+     * v4.1.5：广告完成后的收尾步骤（拒绝跳转的内嵌路径与进第三方后返回的路径都要经过）。
+     * - 命中解锁弹窗：点按钮继续，等弹窗消失/页面跳转后返回 true，由调用方核对到账；
+     * - 未命中：免费听页领取按钮可见即立刻返回 false，按原逻辑继续，绝不空等；
+     * - 点击后无响应：最多重试 UNLOCK_TAP_MAX 次并记录失败原因，避免死循环。
+     */
+    private suspend fun unlockStep(): Boolean {
+        val scanEnd = System.currentTimeMillis() + UNLOCK_SCAN_MS
+        var taps = 0
+        while (System.currentTimeMillis() < scanEnd && currentCoroutineContext().isActive) {
+            val nodes = driver.nodes()
+            val btn = unlockButton(nodes)
+            if (btn == null) {
+                if (taps > 0) return true
+                val ver = version ?: CloudVersion.V1
+                if (claimButton(nodes, ver) != null && freePageVisible(nodes)) {
+                    log("未出现解锁弹窗（免费听页领取按钮可见），按原逻辑继续")
+                    return false
+                }
+                delay(POLL_IDLE_MS)
+                continue
+            }
+            val name = btn.text.trim()
+            if (taps >= UNLOCK_TAP_MAX) {
+                warn("「$name」已点击 $taps 次仍未跳转，记录失败原因：按钮存在但页面无响应，停止重试避免死循环")
+                sampleWithShot("unlock_stuck", "解锁按钮无响应 ${btn.cx},${btn.cy}", "前台=${driver.focus().label}", nodes)
+                return false
+            }
+            taps++
+            ok("广告已完成 → 检测到解锁弹窗，点「$name」继续（第 $taps 次）")
+            sampleWithShot("unlock_click", "点「$name」 ${btn.cx},${btn.cy}", "前台=${driver.focus().label}", nodes)
+            tapNode(btn, "点「$name」")
+            val jumpEnd = System.currentTimeMillis() + UNLOCK_JUMP_MS
+            while (System.currentTimeMillis() < jumpEnd && currentCoroutineContext().isActive) {
+                delay(POLL_IDLE_MS)
+                if (unlockButton(driver.nodes()) == null) {
+                    ok("解锁弹窗已消失，继续等待回到免费听页并核对到账")
+                    return true
+                }
+            }
+            warn("点击后 ${UNLOCK_JUMP_MS / 1000}s 内解锁弹窗未消失，准备重试")
+        }
+        return taps > 0
+    }
+
+    /**
+     * v4.1.5：坐标兜底。H5 弹窗在无障碍树里取不到文案时，按真机截图实测相对坐标点一次「立即解锁」。
+     * 仅在「免费听页可见、但领取按钮被遮住（即确有弹窗覆盖）」时才尝试，避免在正常免费听页乱点。
+     */
+    private suspend fun tapUnlockByCoord(): Boolean {
+        val nodes = driver.nodes()
+        if (nodes.isEmpty()) return false
+        val ver = version ?: CloudVersion.V1
+        if (claimButton(nodes, ver) != null) return false
+        if (!freePageVisible(nodes)) return false
+        val x = (screenW * UNLOCK_FALLBACK_X).toInt()
+        val y = (screenH * UNLOCK_FALLBACK_Y).toInt()
+        warn("节点未抓到解锁文案，按已知相对坐标兜底点「立即解锁」($x,$y)")
+        sampleWithShot("unlock_coord", "坐标兜底 $x,$y", "前台=${driver.focus().label}", nodes)
+        tapAt(x, y, "坐标兜底点立即解锁")
+        delay(600)
+        return true
     }
 
 
@@ -647,6 +743,7 @@ class CloudFlowRunner(
         var sampled = false
         var closeTried = 0
         var pollTick = 0
+        var unlockTaps = 0
 
         while (System.currentTimeMillis() < limit && currentCoroutineContext().isActive) {
             awaitResume()
@@ -786,6 +883,22 @@ class CloudFlowRunner(
                             tapNode(close, "关闭广告页")
                             if (waitFreePage(PHASE_BACK_MS)) return System.currentTimeMillis() - start
                             continue
+                        }
+                    }
+                    // v4.1.5：广告看完后弹出「再看1个视频解锁 / 立即解锁」奖励卡，达标后必须先点它继续
+                    if (elapsed >= requiredMs) {
+                        val unlock = unlockButton(nodes)
+                        if (unlock != null) {
+                            val name = unlock.text.trim()
+                            if (unlockTaps >= UNLOCK_TAP_MAX) {
+                                warn("解锁弹窗「$name」已点击 $unlockTaps 次仍未跳转，记录失败原因：页面无响应，本轮回交由到账判定")
+                            } else {
+                                unlockTaps++
+                                ok("广告停留已达标（${elapsed / 1000}s）→ 检测到解锁弹窗，点「$name」继续（第 $unlockTaps 次）")
+                                sampleWithShot("unlock_click", "点「$name」 ${unlock.cx},${unlock.cy}", "停留 ${elapsed / 1000}s", nodes)
+                                tapNode(unlock, "点「$name」")
+                            }
+                            return System.currentTimeMillis() - start
                         }
                     }
                     if (freePageVisible(nodes) && elapsed >= requiredMs) return elapsed
@@ -1086,6 +1199,18 @@ class CloudFlowRunner(
         const val AD_MAX_MS = 120000L
         const val PUZZLE_MS = 20000L
 
+        /**
+         * v4.1.5：广告看完后网易云会弹「再看1个视频解锁 / 第N天免费听」奖励卡，
+         * 必须先点「立即解锁」才算走完这一轮，否则停留再久也不到账。
+         */
+        const val UNLOCK_SCAN_MS = 2500L
+        const val UNLOCK_JUMP_MS = 5000L
+        const val UNLOCK_TAP_MAX = 2
+
+        /** 解锁按钮坐标兜底：真机截图 472x1024 实测红色实心按钮中心 (319,623) */
+        const val UNLOCK_FALLBACK_X = 0.676f
+        const val UNLOCK_FALLBACK_Y = 0.609f
+
         /** 危险区硬拦截：任何含这些词的节点永不点击 */
         val DANGER = listOf(
             "去开通", "开通黑胶", "领云贝", "赢全天畅听",
@@ -1105,6 +1230,10 @@ class CloudFlowRunner(
          * 对应 V1 旧版的「+30分钟 / +60分钟」卡片标识。
          */
         val DAY_CARD_REGEX = Regex("\\d+天免费听")
+
+        /** 广告完成后的解锁弹窗主按钮文案变体（强文案优先命中） */
+        val UNLOCK_STRONG = listOf("立即解锁", "立刻解锁", "马上解锁", "去解锁", "解锁领取", "解锁并领取")
+        val UNLOCK_WEAK = listOf("立即领取", "立即领取奖励", "立即开启")
 
         /** 拼图已完成判据 */
         val PUZZLE_DONE = listOf("已全部点亮", "明天再来", "已完成", "今日已拼完", "已点亮")
