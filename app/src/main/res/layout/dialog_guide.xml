@@ -85,6 +85,20 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:text="四、安装时的安全提示（荣耀 / 华为机型）" />
+
+            <TextView
+                style="@style/BodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="正式版所有安装包使用同一 release 证书（v2/v3 签名一致），覆盖升级不会出现签名冲突。首次侧载时系统会弹两类提示，都与本应用功能无关：\n\n1. 「未经荣耀安全审核 / 未通过开发者验证 / 安全模式」：这是应用未上架应用市场导致的来源校验提示，不是签名错误。点「继续安装」即可，不要点「安全检测升级，推荐开启」。\n\n2. 「未验证应用提醒 / 身份未经核实 · 签名来源不明」：这是系统对非商店渠道安装包的身份提示。点「仍然安装」即可继续。\n\n3. 若系统开启了「纯净模式 / 增强防护」而被直接拦截：进入 设置 → 安全 → 更多安全设置，临时关闭「纯净模式（增强防护）」，或对本次安装点「仍要安装」，装完可再打开。\n\n4. 若提示「应用未安装 / 签名不一致」：说明设备上装的是别的签名的旧包，先卸载旧包再装本包；本应用正式版之间可正常覆盖升级。" />
+
+            <TextView
+                style="@style/CardTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:text="四、注意事项" />
 
             <TextView

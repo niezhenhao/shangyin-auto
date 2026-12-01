@@ -490,6 +490,11 @@ class CloudFlowRunner(
         val tBack = System.currentTimeMillis()
         if (!settleToFreePage()) warn("未能确认回到免费听页，仍尝试读取剩余时长")
         stageCost("④ 回免费听页", System.currentTimeMillis() - tBack)
+        // v4.1.7：V1 两次广告都看完后会弹「恭喜获得60分钟免费听」结果页，必须先关闭它才能回到「领30分钟」页
+        if (rewardResultVisible(driver.nodes())) {
+            dismissRewardResult("广告结束后")
+            settleToFreePage()
+        }
         // v4.1.5：广告完成后的「立即解锁 / 立即领取」收尾步骤，未出现则立即放行、不空等
         val tUnlock = System.currentTimeMillis()
         val unlocked = unlockStep()
@@ -499,6 +504,8 @@ class CloudFlowRunner(
         var after = readRemainStable(tries = 12, gapMs = REM_POLL_MS)
         // v4.1.6：V1 双广告链路走完后，回到「领30分钟」页面再点一次领取入口继续（领取或进入下一轮）
         if (dualAdChainHit) {
+            // v4.1.7：补点前再确认一次结果页已消失，避免「恭喜获得60分钟免费听」浮层挡住「领30分钟」
+            if (rewardResultVisible(driver.nodes())) dismissRewardResult("补点前兜底")
             if (tapClaimAgain(ver)) {
                 after = readRemainStable(tries = 12, gapMs = REM_POLL_MS)
             }
@@ -833,6 +840,12 @@ class CloudFlowRunner(
         var continueTaps = 0
         /** v4.1.6：命中「确定退出吗？」挽留确认框次数（仅日志与诊断用） */
         var exitDialogHits = 0
+        /** v4.1.7：内置广告界面已发返回次数（看完只返回一次，绝不连环返回把流程顶出） */
+        var innerBackDone = 0
+        /** v4.1.7：确认类弹窗已点「拒绝」次数（防死循环） */
+        var denyTaps = 0
+        /** v4.1.7：「恭喜获得60分钟免费听」结果页已处理次数 */
+        var rewardHandled = 0
 
         while (System.currentTimeMillis() < limit && currentCoroutineContext().isActive) {
             awaitResume()
@@ -904,6 +917,19 @@ class CloudFlowRunner(
                             nodes
                         )
                     }
+                    // v4.1.7：第三方页停留期间的权限/通知/更新/跳转确认按钮同样只点「拒绝」，
+                    // 点完继续留在此页计时，不影响停留达标判定
+                    if (denyTaps < 3) {
+                        val denyBtn = denyButton(nodes)
+                        if (denyBtn != null) {
+                            denyTaps++
+                            ok("第三方页确认弹窗 → 只点「${denyBtn.text.trim()}」（第 $denyTaps 次），继续停留")
+                            sampleWithShot("deny_third", "点「${denyBtn.text.trim()}」 ${denyBtn.cx},${denyBtn.cy}", pkg, nodes)
+                            tapNode(denyBtn, "点「${denyBtn.text.trim()}」")
+                            delay(300)
+                            continue
+                        }
+                    }
                     val totalThird = thirdAccumMs + (now - thirdEnterAt)
                     if (totalThird < thirdNeedMs) {
                         // 停留期间只轮询前台包名，不点任何按钮、不发返回，避免提前退出导致领取失败
@@ -948,6 +974,32 @@ class CloudFlowRunner(
                             warn("第三方已自动退出（累计停留 ${thirdAccumMs / 1000}s / 需 ${thirdNeedMs / 1000}s），回到广告页继续补足剩余 ${left}s，本轮不判失败")
                         } else {
                             log("第三方退出时停留已达标（${thirdAccumMs / 1000}s），继续按广告页停留判定")
+                        }
+                    }
+                    // v4.1.7 问题①：V1 两次广告都看完后会弹「恭喜获得60分钟免费听」结果页（浮层）。
+                    // 必须在文案命中的前提下点右侧白色叉叉 / 上方空白让它消失，再回「领30分钟」页继续，
+                    // 否则后续点不到领取入口、也读不到剩余时长。
+                    if (rewardResultVisible(nodes) && rewardHandled < REWARD_MAX_CLOSE) {
+                        rewardHandled++
+                        if (dismissRewardResult("广告页内第 $rewardHandled 次")) {
+                            if (waitFreePage(PHASE_BACK_MS)) {
+                                log("奖励结果页已关闭且已回到免费听页，结束本段广告处理")
+                                return System.currentTimeMillis() - start
+                            }
+                        }
+                        delay(POLL_IDLE_MS)
+                        continue
+                    }
+                    // v4.1.7 问题②：广告/广告主内置页面的权限、通知、更新、跳转、推荐类确认按钮，统一只点「拒绝」
+                    if (denyTaps < 3) {
+                        val denyBtn = denyButton(nodes)
+                        if (denyBtn != null) {
+                            denyTaps++
+                            ok("命中确认类弹窗 → 只点「${denyBtn.text.trim()}」（绝不点同意/允许/更新，第 $denyTaps 次）")
+                            sampleWithShot("deny_popup", "点「${denyBtn.text.trim()}」 ${denyBtn.cx},${denyBtn.cy}", "统一拒绝", nodes)
+                            tapNode(denyBtn, "点「${denyBtn.text.trim()}」")
+                            delay(400)
+                            continue
                         }
                     }
                     // v4.1.6 问题①：广告 H5 的「确定退出吗？」挽留确认框属于流程中继态，不是结束信号。
@@ -1049,17 +1101,19 @@ class CloudFlowRunner(
                         delay(POLL_IDLE_MS)
                         continue
                     }
-                    if (adPageByActivity(act) && backCount < 3) {
+                    // v4.1.7：内置界面（含会显示时间的广告页）看完后只执行一次返回；
+                    // 返回后不再重复返回、不连环返回，避免把 H5 顶成「确定退出吗？」甚至直接退出流程。
+                    if (innerBackDone == 0 && (adPageByActivity(act) || !freePageVisible(nodes))) {
+                        innerBackDone++
                         backCount++
-                        driver.back()
+                        if (!dryRun) driver.back()
+                        log("内置广告界面停留已达标（${elapsed / 1000}s）→ 只执行一次返回，不再连环返回")
                         if (waitFreePage(PHASE_BACK_MS)) return System.currentTimeMillis() - start
                         continue
                     }
-                    if (backCount < 4 && !freePageVisible(nodes)) {
-                        backCount++
-                        driver.back()
-                        if (waitFreePage(PHASE_BACK_MS)) return System.currentTimeMillis() - start
-                        continue
+                    if (innerBackDone >= 1 && elapsed > requiredMs + 15_000L) {
+                        warn("已返回一次仍未回到免费听页（已等待 ${elapsed / 1000}s），结束本段广告处理，交由 settleToFreePage 兜底")
+                        return System.currentTimeMillis() - start
                     }
                     delay(POLL_IDLE_MS)
                     continue
@@ -1123,6 +1177,79 @@ class CloudFlowRunner(
 
     /** 明确禁止点击的导航型按钮（点了会跳出业务页或进入落地页，且不可回退） */
     private fun isNeverTap(text: String): Boolean = NEVER_TAP.any { text.contains(it) }
+
+    // ===================== v4.1.7 新增：奖励结果页收尾 / 统一拒绝 =====================
+
+    /**
+     * 是否命中「恭喜获得60分钟免费听」奖励结果页。
+     *
+     * 判定要求双命中（「恭喜获得」+「60分钟」）或命中「最高60分钟」，缺一不可；
+     * 只有命中时才允许点叉叉/空白坐标，杜绝在非该结果页误点。
+     */
+    private fun rewardResultVisible(nodes: List<UiNode>): Boolean {
+        if (nodes.isEmpty()) return false
+        val hasCongrats = nodes.any { it.text.contains("恭喜获得") }
+        val hasSixty = nodes.any { it.text.replace(" ", "").contains("60分钟") }
+        val hasMax = nodes.any { it.text.replace(" ", "").contains("最高60分钟") }
+        return (hasCongrats && hasSixty) || hasMax
+    }
+
+    /**
+     * 关闭「恭喜获得60分钟免费听」奖励结果页。
+     *
+     * 先点框内右侧白色叉叉（[REWARD_CLOSE_X]/[REWARD_CLOSE_Y]，按分辨率比例换算），
+     * 叉叉无效再点页面上方空白处（[REWARD_BLANK_X]/[REWARD_BLANK_Y]）让浮层消失。
+     * 每次点击前都重新校验文案命中，页面一旦消失立即停止点击。
+     */
+    private suspend fun dismissRewardResult(tag: String = ""): Boolean {
+        var nodes = driver.nodes()
+        if (!rewardResultVisible(nodes)) return false
+        val cx = (screenW * REWARD_CLOSE_X).toInt()
+        val cy = (screenH * REWARD_CLOSE_Y).toInt()
+        val bx = (screenW * REWARD_BLANK_X).toInt()
+        val by = (screenH * REWARD_BLANK_Y).toInt()
+        ok("命中「恭喜获得60分钟免费听」结果页${if (tag.isNotEmpty()) "（$tag）" else ""} → 点叉叉/空白关闭后继续「领30分钟」")
+        sampleWithShot("reward_result", "结果页关闭前", "叉叉 $cx,$cy / 空白 $bx,$by", nodes)
+        repeat(REWARD_MAX_CLOSE) { idx ->
+            if (!rewardResultVisible(nodes)) return true
+            tapAt(cx, cy, "点结果页右侧白色叉叉关闭（第 ${idx + 1} 次）")
+            nodes = driver.nodes()
+            if (!rewardResultVisible(nodes)) {
+                ok("奖励结果页已关闭（点叉叉成功）")
+                return true
+            }
+            tapAt(bx, by, "点结果页上方空白处关闭（第 ${idx + 1} 次）")
+            nodes = driver.nodes()
+            if (!rewardResultVisible(nodes)) {
+                ok("奖励结果页已关闭（点空白成功）")
+                return true
+            }
+        }
+        warn("奖励结果页点击 ${REWARD_MAX_CLOSE} 轮仍未消失，交由后续流程兜底")
+        return false
+    }
+
+    /**
+     * 从当前节点中找出应点击的「拒绝」类按钮（拒绝 / 取消 / 不允许 / 暂不 / 以后再说 / 跳过 等）。
+     *
+     * 前置条件：页面必须命中 [DENY_POPUP_CTX]（权限、通知、更新、跳转、推荐、协议类确认语境），
+     * 避免把广告页里普通的「取消」或流程按钮误判成拒绝。同意类文案（[AGREE_WORDS]）永不点击。
+     */
+    private fun denyButton(nodes: List<UiNode>): UiNode? {
+        if (nodes.isEmpty()) return null
+        val ctxHit = nodes.any { n -> DENY_POPUP_CTX.any { n.text.contains(it) } }
+        if (!ctxHit) return null
+        val cands = nodes.filter { n ->
+            val t = n.text.trim()
+            if (t.isEmpty()) return@filter false
+            if (!DENY_WORDS.any { t.contains(it) }) return@filter false
+            if (isDanger(t)) return@filter false
+            // 「拒绝并退出」这类文案自带「退出」，但它是拒绝按钮，允许点击
+            if (t.startsWith("拒绝") || t.startsWith("不允许") || t.startsWith("不同意")) true else !isNeverTap(t)
+        }
+        // 文案越长越具体（「拒绝并退出」优于「拒绝」）
+        return cands.maxByOrNull { it.text.trim().length }
+    }
 
     private fun find(nodes: List<UiNode>, vararg keys: String): UiNode? =
         nodes.firstOrNull { n -> keys.any { n.text.contains(it) } && !isDanger(n.text) }
@@ -1399,6 +1526,36 @@ class CloudFlowRunner(
             // v4.1.6：V2 广告 H5 的「确定退出吗？」弹窗里的「退出」一律硬拦截
             "退出"
         )
+
+        // ===================== v4.1.7 新增常量 =====================
+
+        /** 「恭喜获得60分钟免费听」奖励结果页判据：叉叉/空白点击必须先行命中这些文案，禁止在其它页面误点坐标 */
+        val REWARD_RESULT_WORDS = listOf("恭喜获得", "60分钟免费听", "最高60分钟")
+
+        /** 真机 1200x2652 实测：结果页右上白色叉叉中心 (932,1403) / 页面上方空白 (600,1140)，均按分辨率比例换算 */
+        const val REWARD_CLOSE_X = 0.7767f
+        const val REWARD_CLOSE_Y = 0.5292f
+        const val REWARD_BLANK_X = 0.5f
+        const val REWARD_BLANK_Y = 0.43f
+
+        /** 结果页最多尝试关闭轮数（叉叉 + 空白各算一次） */
+        const val REWARD_MAX_CLOSE = 3
+
+        /** v4.1.7：确认类弹窗语境词——页面必须命中其一，才允许按「拒绝」处理，避免误点普通取消 */
+        val DENY_POPUP_CTX = listOf(
+            "想要打开", "是否允许", "申请权限", "请求权限", "开启权限", "通知权限", "开启通知",
+            "允许通知", "是否同意", "隐私政策", "用户协议", "授权", "是否安装", "是否跳转",
+            "发现新版本", "版本更新", "立即更新", "确定要", "是否退出", "为你推荐", "推荐给你"
+        )
+
+        /** v4.1.7：拒绝类按钮文案（只点这些，绝不点同意/允许/更新） */
+        val DENY_WORDS = listOf(
+            "拒绝", "不允许", "不同意", "取消", "暂不", "暂不更新", "暂不开启", "以后再说",
+            "稍后再说", "下次再说", "稍后提醒", "不感兴趣", "跳过", "关闭提醒", "残忍拒绝"
+        )
+
+        /** v4.1.7：同意类文案（同屏出现时仅用于诊断日志，永不点击） */
+        val AGREE_WORDS = listOf("同意", "允许", "立即更新", "去更新", "立即开启", "确定", "好的")
 
         /**
          * V2 新版奖励卡文案（「6天免费听 / 7天免费听 / 8天免费听」），

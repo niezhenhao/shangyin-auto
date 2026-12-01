@@ -121,14 +121,14 @@ class MainActivity : AppCompatActivity() {
 
         val verName = runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.1.6")
+        }.getOrDefault("4.1.7")
         // v4.1.6 为正式版：标题栏只显示版本号，不再标注「测试版」
         b.tvVersion.text = "v" + verName
 
         // 关于卡片：版本号与标题栏保持一致；版本更新预览默认折叠，点击标题展开 / 收起
         val aboutVersion = "v" + runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.1.6")
+        }.getOrDefault("4.1.7")
         b.tvAboutVersion.text = aboutVersion
         b.tvChangelog.text = ChangeLog.CONTENT
         b.tvChangelogTitle.text = ChangeLog.TITLE_COLLAPSED
