@@ -42,6 +42,9 @@ class KugouRunner(
     private var glyphTries = 0
     private var adPageRounds = 0
 
+    /** v4.1.8：首次见到广告页的时间戳，倒计时守卫用它算「无倒计时文案」时的页面停留时长 */
+    private var adSeenAt = 0L
+
     private var jumpTs = 0L
     /** 刚点了任务列表「加时长」/「去浏览」这类直跳型入口，短时间内前台离开 酷狗音乐即视为跳转成功 */
     private var taskJumpPending = false
@@ -294,6 +297,8 @@ class KugouRunner(
         w: Int,
         h: Int
     ): Long {
+        // v4.1.8：已获得页说明广告已播完，清掉广告计时，不受倒计时守卫影响
+        adSeenAt = 0L
         if (!inQq && !inSys) {
             state = State.IDLE
             doneCloseTries = 0
@@ -476,8 +481,18 @@ class KugouRunner(
         val strength = KugouText.adStrength(items)
         val onTaskList = KugouText.isTaskListPage(items)
         if (strength > 0 && !onTaskList) {
+            if (adSeenAt <= 0L) adSeenAt = now
             if (strength >= 2) adPageRounds++
             if (strength >= 2 && adPageRounds >= KugouConfig.glyphFallbackRounds) {
+                // v4.1.8：右上角倒计时未走完 / 停留不足时先不点叉，等倒计时归零再来
+                val closeOk = AdCountdown.allowClose(
+                    "酷狗音乐", items, frame.height, KugouConfig.adCountdownMinSec,
+                    adSeenAt, KugouConfig.adNoCountdownMinStayMs, now
+                )
+                if (!closeOk) {
+                    adPageRounds = KugouConfig.glyphFallbackRounds
+                    return 1500
+                }
                 if (glyphTries >= 2) {
                     LogBus.warn("图形×已连点 $glyphTries 次仍无效，改用返回键退出")
                     back("离开广告页")
@@ -497,6 +512,7 @@ class KugouRunner(
         } else {
             adPageRounds = 0
             glyphTries = 0
+            adSeenAt = 0L
         }
 
         // F) 任务列表页暂无可点任务：上滑找下一条（禁止按返回，会退出任务页）
@@ -814,6 +830,16 @@ class KugouRunner(
         // OCR 坐标是采集帧坐标，缺省时必须用 frameWidth/frameHeight，用真实屏幕尺寸会把 ROI 算偏
         val vw = if (w > 0) w else capture.frameWidth
         val vh = if (h > 0) h else capture.frameHeight
+        // v4.1.8：右上角倒计时还没走完（或页面停留不足）时一律不点关闭，
+        // 返回 true 表示「本次不关闭但无需再退页」，避免调用方误判为失败后直接按返回键跳出广告
+        if (adSeenAt > 0L && !AdCountdown.allowClose(
+                "酷狗音乐", items, vh, KugouConfig.adCountdownMinSec,
+                adSeenAt, KugouConfig.adNoCountdownMinStayMs, System.currentTimeMillis()
+            )
+        ) {
+            LogBus.info("右上角倒计时未结束，暂不点关闭叉")
+            return true
+        }
         val names = listOf("×", "关闭广告", "关闭", "知道了", "完成", "收下")
         for (name in names) {
             val rule = KugouConfig.rules.firstOrNull { it.name == name } ?: continue

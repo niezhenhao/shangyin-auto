@@ -121,4 +121,15 @@ object AutoConfig {
 
     /** 顺序启动时单个平台结束到下一个平台之间的间隔（毫秒） */
     var seqSwitchDelayMs: Long = 3000L
+
+    // ---- v4.1.8 广告右上角倒计时守卫 ----
+
+    /**
+     * 广告页右上角倒计时剩余秒数大于该值时一律不点关闭叉。
+     * 默认 3 秒：留足广告实际播放时间，避免倒计时没走完就点叉导致奖励丢失。
+     */
+    var adCountdownMinSec: Int = 3
+
+    /** 广告页完全没有倒计时文案时，页面停留达到该时长才允许点关闭（毫秒） */
+    var adNoCountdownMinStayMs: Long = 15_000L
 }

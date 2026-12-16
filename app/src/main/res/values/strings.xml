@@ -11,6 +11,7 @@
     <string name="btn_run">汽水音乐看广告启动</string>
     <string name="btn_simulate">模拟跑一遍</string>
     <string name="btn_float">悬浮窗</string>
+    <string name="seq_title">一键启动</string>
     <string name="btn_seq_run">一键顺序启动（按截图顺序：汽水 → QQ → 酷狗 → 网易云）</string>
     <string name="btn_stop">停止</string>
 

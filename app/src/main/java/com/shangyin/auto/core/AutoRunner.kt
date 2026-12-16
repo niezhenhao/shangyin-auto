@@ -104,6 +104,9 @@ class AutoRunner(
     private var lastAdWarnAt = 0L
     private var grabFailStreak = 0
 
+    /** v4.1.8：首次见到广告页的时间戳，倒计时守卫用它算「无倒计时文案」时的页面停留时长 */
+    private var adSeenAt = 0L
+
     // ---- v3.9.3 会员期数到账终止态 ----
     /** 命中「第 30 日畅听」等会员期数到账文案后置 true，主循环下一轮直接退出 */
     private var halted = false
@@ -278,6 +281,7 @@ class AutoRunner(
         if (phase == Phase.SEEK) {
             phase = Phase.IN_AD
             adEnterAt = now
+            adSeenAt = now
             LogBus.info(
                 "进入广告页：顶部${if (adDone) "已出现「领取成功」角标" else "为广告条"}，开始等待广告播完"
             )
@@ -375,6 +379,14 @@ class AutoRunner(
         val skip = items.firstOrNull { it.text.contains("跳过") && it.score >= AutoConfig.ocrScore }
             ?: return
         if (skip.cx < 0.55f * frame.width || skip.cy > 0.35f * frame.height) return
+        // v4.1.8：右上角倒计时还没走完时不点「跳过」，避免奖励没到账就跳出广告
+        if (adSeenAt > 0L && !AdCountdown.allowClose(
+                "汽水音乐", items, frame.height, AutoConfig.adCountdownMinSec,
+                adSeenAt, AutoConfig.adNoCountdownMinStayMs, now
+            )
+        ) {
+            return
+        }
         lastSkipAt = now
         if (dryRun) {
             LogBus.ok("模拟命中「跳过广告」@(${skip.cx.toInt()},${skip.cy.toInt()})")
@@ -394,6 +406,21 @@ class AutoRunner(
     private suspend fun closeAd(items: List<OcrItem>, frame: Bitmap): Boolean {
         val vw = frame.width
         val vh = frame.height
+
+        // v4.1.8：右上角倒计时未走完一律不点叉；停留超过上限则强制放行，避免卡死
+        val closeNow = System.currentTimeMillis()
+        if (adSeenAt <= 0L) adSeenAt = closeNow
+        val waitedMs = closeNow - adSeenAt
+        val forceClose = waitedMs > AutoConfig.adMaxWaitMs + 30_000L
+        if (forceClose) {
+            LogBus.warn("广告页已停留 ${waitedMs / 1000}s，超过倒计时等待上限，按兜底流程尝试关闭")
+        } else if (!AdCountdown.allowClose(
+                "汽水音乐", items, vh, AutoConfig.adCountdownMinSec,
+                adSeenAt, AutoConfig.adNoCountdownMinStayMs, closeNow
+            )
+        ) {
+            return false
+        }
 
         if (closeTries >= AutoConfig.maxCloseTries) {
             if (!backTried) {
@@ -589,6 +616,7 @@ class AutoRunner(
     private fun resetFlow() {
         phase = Phase.SEEK
         adEnterAt = 0L
+        adSeenAt = 0L
         endSince = 0L
         closeTries = 0
         claimTries = 0

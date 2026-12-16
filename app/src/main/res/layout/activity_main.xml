@@ -176,6 +176,42 @@
             android:paddingEnd="18dp"
             android:paddingBottom="32dp">
 
+        <!-- 一键启动（v4.1.8：置顶到四个平台卡片之前，按钮样式与平台启动按钮统一） -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            app:cardBackgroundColor="?attr/colorSurface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/stroke_soft"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/seq_title" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSeqRun"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/btn_seq_run"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    app:backgroundTint="@color/brand"
+                    app:cornerRadius="18dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- 主功能 -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -213,16 +249,9 @@
                     android:layout_height="56dp"
                     android:layout_marginTop="16dp"
                     android:text="@string/btn_run"
+                    android:textColor="@android:color/white"
                     android:textSize="16sp"
-                    app:cornerRadius="18dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSeqRun"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/btn_seq_run"
+                    app:backgroundTint="@color/brand"
                     app:cornerRadius="18dp" />
 
                 <LinearLayout
@@ -305,10 +334,11 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnQqRun"
-                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="16dp"
+                    android:textColor="@android:color/white"
+                    app:backgroundTint="@color/brand"
                     android:text="@string/btn_qq_run"
                     android:textSize="16sp"
                     app:cornerRadius="18dp" />
@@ -393,10 +423,11 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnKgRun"
-                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="16dp"
+                    android:textColor="@android:color/white"
+                    app:backgroundTint="@color/brand"
                     android:text="@string/btn_kugou_run"
                     android:textSize="16sp"
                     app:cornerRadius="18dp" />
@@ -520,10 +551,11 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCloudRun"
-                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="16dp"
+                    android:textColor="@android:color/white"
+                    app:backgroundTint="@color/brand"
                     android:text="@string/btn_cloud_run"
                     android:textSize="16sp"
                     app:cornerRadius="18dp" />

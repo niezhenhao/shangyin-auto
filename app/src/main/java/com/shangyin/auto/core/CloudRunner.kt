@@ -73,6 +73,9 @@ class CloudRunner(
     private var glyphTries = 0
     private var adPageRounds = 0
 
+    /** v4.1.8：首次见到广告页的时间戳，倒计时守卫用它算「无倒计时文案」时的页面停留时长 */
+    private var adSeenAt = 0L
+
     private var jumpTs = 0L
     /** 刚点了任务列表/弹窗的直跳型入口，短时间内前台离开网易云即视为跳转成功 */
     private var taskJumpPending = false
@@ -721,8 +724,18 @@ class CloudRunner(
         val strength = CloudText.adStrength(items)
         val onTaskList = CloudText.isTaskListPage(items)
         if (strength > 0 && !onTaskList) {
+            if (adSeenAt <= 0L) adSeenAt = now
             if (strength >= 2) adPageRounds++
             if (strength >= 2 && adPageRounds >= CloudConfig.glyphFallbackRounds) {
+                // v4.1.8：右上角倒计时未走完 / 停留不足时先不点叉，等倒计时归零再来
+                val closeOk = AdCountdown.allowClose(
+                    "网易云音乐", items, frame.height, CloudConfig.adCountdownMinSec,
+                    adSeenAt, CloudConfig.adNoCountdownMinStayMs, now
+                )
+                if (!closeOk) {
+                    adPageRounds = CloudConfig.glyphFallbackRounds
+                    return 1500
+                }
                 if (glyphTries >= 2) {
                     LogBus.warn("图形×已连点 $glyphTries 次仍无效，改用返回键退出")
                     back("离开广告页")
@@ -742,6 +755,7 @@ class CloudRunner(
         } else {
             adPageRounds = 0
             glyphTries = 0
+            adSeenAt = 0L
         }
 
         // F) 任务列表页暂无可点任务：上滑找下一条（禁止按返回，会退出任务页）
@@ -942,6 +956,16 @@ class CloudRunner(
         }
         val vw = if (w > 0) w else capture.frameWidth
         val vh = if (h > 0) h else capture.frameHeight
+        // v4.1.8：右上角倒计时还没走完（或页面停留不足）时一律不点关闭，
+        // 返回 true 表示「本次不关闭但无需再退页」，避免调用方误判为失败后直接按返回键跳出广告
+        if (adSeenAt > 0L && !AdCountdown.allowClose(
+                "网易云音乐", items, vh, CloudConfig.adCountdownMinSec,
+                adSeenAt, CloudConfig.adNoCountdownMinStayMs, System.currentTimeMillis()
+            )
+        ) {
+            LogBus.info("右上角倒计时未结束，暂不点关闭叉")
+            return true
+        }
         val names = listOf("×", "关闭广告", "关闭", "知道了", "完成", "收下")
         for (name in names) {
             val rule = CloudConfig.rules.firstOrNull { it.name == name } ?: continue

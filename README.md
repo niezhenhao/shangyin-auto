@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.1.7**（正式版，release 正式签名，内置防盗版校验）
+- 版本：**4.1.8**（正式版，release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,29 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.6/ShangYin-v4.1.6-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.6/ShangYin-v4.1.6-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.6 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.6 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.8/ShangYin-v4.1.8-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.8/ShangYin-v4.1.8-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.8 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.8 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.1.8 更新（正式版 · 广告倒计时判定加长 + 一键启动置顶 + 点启动立即拉起前台）
+
+| 项 | 4.1.8 的变化 |
+| --- | --- |
+| 提前点叉问题 | 汽水音乐广告页右上角有「05秒后可领取奖励」这类倒计时，旧逻辑在倒计时还没走完就点叉关闭，导致广告被提前跳出、奖励拿不到 |
+| 倒计时判定 | 新增右上角倒计时识别（`00:xx` / `Ns` / `剩余N秒` / `N秒` 等写法），只要**识别到倒计时且剩余秒数大于阈值**（默认 3 秒，常量 `adCountdownMinSec` 可配），一律**不点叉、继续等待**；仅在倒计时**消失或归零**后才允许点叉关闭 |
+| 无倒计时兜底 | 页面上读不到倒计时文案时，按页面停留时长达标（`adNoCountdownMinStayMs`）才允许点叉，不再一进来就关 |
+| 四平台统一 | 汽水音乐 / QQ音乐 / 酷狗音乐 / 网易云音乐四个平台共用同一套判定（`AdCountdown`），不再各写一份 |
+| 原兜底保留 | 三级关闭兜底（文字 → 图形× → 固定坐标）与逐级返回、失败重试次数、广告停留达标判定全部保留不变 |
+| 一键启动位置 | 「一键启动」从汽水音乐卡片内**移到最上方**独立卡片，主界面顺序变为：一键启动 → 汽水音乐 → QQ音乐 → 酷狗音乐 → 网易云音乐 |
+| 按钮样式统一 | 一键启动与四个平台启动按钮统一为同一外观：同背景色（`@color/brand`）、白色文字、16sp、18dp 圆角、56dp 高度、match_parent 宽 |
+| 立即拉起前台 | 点「汽水音乐看广告启动」后**立刻**把汽水音乐 App 拉到前台，不再等脚本内部的前置识别步骤；优先走 Shizuku 通道，失败退回系统 Intent（`FLAG_ACTIVITY_NEW_TASK`），两条路都失败时日志与 Toast 明确提示（「未能自动拉起汽水音乐，请手动切换」），不静默失败 |
+| 版本 | versionCode 52 / versionName 4.1.8，关于卡片版本兜底值同步为 4.1.8，签名证书与历史正式版一致（SHA-256 `217c51d9867cf761f05a1486be42a38387e889712aa0ffcaa566275f7a51180e`，可覆盖升级，v2/v3 均通过） |
+| 包信息 | dist/ShangYin-v4.1.8-release.apk，47,447,606 字节，SHA-256 `EF666804C309868F69CA5F9BDDE3E22BA37D02720D0B04A5E07C84A7122016D9` |
+
+> 依据说明：界面特征取自本轮 2 张真机截图——汽水音乐广告页（右上角「05秒后可领取奖励」+ 叉号，证明旧逻辑在倒计时未结束时就能命中右上角叉）与上音主界面（旧版 v4.1.7：一键启动按钮位于汽水音乐卡片内、与「汽水音乐看广告启动」并排；QQ卡片按钮为紫色、汽水卡片为橙色）。本次改动后主界面为「一键启动 → 汽水音乐 → QQ音乐 → 酷狗音乐 → 网易云音乐」，五个按钮同色同样式。真机跑测需重点确认：广告页倒计时未走完时不再点叉、倒计时归零后能正常关闭并领取奖励，以及点汽水音乐启动后前台立刻切到汽水音乐。
 
 ## 4.1.7 更新（正式版 · V1 双广告结果页收尾 + 广告一律拒绝 + 主界面固定头部）
 

@@ -341,4 +341,11 @@ object KugouConfig {
 
     /** 直播间判定区域：屏幕上方 25% */
     const val LIVE_TOP_RATIO = 0.25f
+
+    // ---- v4.1.8 广告右上角倒计时守卫 ----
+    /** 右上角倒计时剩余秒数大于该值时一律不点关闭叉（默认 3 秒） */
+    var adCountdownMinSec: Int = 3
+
+    /** 广告页无倒计时文案时，页面停留达到该时长才允许点关闭（毫秒） */
+    var adNoCountdownMinStayMs: Long = 12_000L
 }

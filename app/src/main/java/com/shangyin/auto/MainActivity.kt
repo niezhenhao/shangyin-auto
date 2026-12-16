@@ -1,4 +1,4 @@
-package com.shangyin.auto
+﻿package com.shangyin.auto
 
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -31,7 +31,9 @@ import com.shangyin.auto.util.IntegrityGuard
 import com.shangyin.auto.util.LogBus
 import com.shangyin.auto.util.ShizukuUtil
 import com.shangyin.auto.util.UpdateChecker
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
 
 class MainActivity : AppCompatActivity() {
@@ -101,8 +103,47 @@ class MainActivity : AppCompatActivity() {
                 // 仅悬浮窗：先按待命模式起服务，再切模拟以外的一切由悬浮窗控制
                 drive.action = AutoService.ACTION_IDLE
             }
+            // v4.1.8：汽水音乐点启动后立刻拉起前台，不再等待脚本内前置步骤
+            if (pendingKind == KIND_RUN && pendingPlatform == Platform.QISHUI) {
+                launchTargetNow(pendingPlatform)
+            }
             launchService(drive)
         }
+
+    /**
+     * v4.1.8：点平台启动后立刻把目标 App 拉回前台，不再等待 Runner 内部的前置识别步骤。
+     * 优先用 Shizuku 的 monkey（可跨应用直接叫到前台），没有 Shizuku 时退回系统 Intent，
+     * 两条路都失败时明确在日志与 Toast 里提示，不静默。
+     */
+    private fun launchTargetNow(platform: Platform) {
+        val pkg = platform.pkg
+        val label = platform.label
+        val intent = packageManager.getLaunchIntentForPackage(pkg)
+        if (intent == null) {
+            LogBus.warn("未检测到$label（$pkg）：请先安装后再启动，脚本仍在等待识别")
+            Toast.makeText(this, "未安装$label，无法拉起前台", Toast.LENGTH_LONG).show()
+            return
+        }
+        lifecycleScope.launch {
+            val byShell = withContext(Dispatchers.IO) {
+                ShizukuUtil.exec("monkey -p $pkg -c android.intent.category.LAUNCHER 1", 15000)
+            }
+            var ok = byShell
+            if (!ok) {
+                ok = runCatching {
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+                    startActivity(intent)
+                    true
+                }.getOrDefault(false)
+            }
+            if (ok) {
+                LogBus.ok("已立即拉起$label 前台（${if (byShell) "Shizuku" else "系统 Intent"} 通道）")
+            } else {
+                LogBus.warn("拉起$label 前台失败，请手动切到$label（识别仍会继续）")
+                Toast.makeText(this@MainActivity, "未能自动拉起$label，请手动切换到$label", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -121,14 +162,14 @@ class MainActivity : AppCompatActivity() {
 
         val verName = runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.1.7")
+        }.getOrDefault("4.1.8")
         // v4.1.6 为正式版：标题栏只显示版本号，不再标注「测试版」
         b.tvVersion.text = "v" + verName
 
         // 关于卡片：版本号与标题栏保持一致；版本更新预览默认折叠，点击标题展开 / 收起
         val aboutVersion = "v" + runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.1.7")
+        }.getOrDefault("4.1.8")
         b.tvAboutVersion.text = aboutVersion
         b.tvChangelog.text = ChangeLog.CONTENT
         b.tvChangelogTitle.text = ChangeLog.TITLE_COLLAPSED
