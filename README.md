@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.2.0**（正式版，release 正式签名，内置防盗版校验）
+- 版本：**4.2.1**（正式版，release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,20 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.2.0/ShangYin-v4.2.0-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.2.0/ShangYin-v4.2.0-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.2.0 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.2.0 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.2.1/ShangYin-v4.2.1-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.2.1/ShangYin-v4.2.1-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.2.1 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.2.1 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.2.1 更新（正式版 · 领取奖励页识别修复 + 汽水音乐入口导航）
+
+| 项 | 4.2.1 的变化 |
+| --- | --- |
+| 领取奖励页识别修复 | 广告播完并关闭右上角 × 后，页面停在「第 N 日免费听 + 领取奖励」结果页时必须点「领取奖励」推进，领完继续下一个广告（多轮广告按既有循环计数继续）；只有真正需要离开广告链路时才关闭，v4.1.9「未点叉直接跳到领取页」场景不回归 |
+| 汽水音乐入口导航 | 入口改为按截图顺序：拉起后先点底部「福利」，再点「免费听时长」，进入看广告界面后走既有流程；坐标按分辨率比例换算，每步点击后校验页面是否切换，未切换重试，仍失败明确提示不静默 |
+| 版本 | versionCode 55 / versionName 4.2.1，正式签名与历史正式版一致（可覆盖升级） |
 
 ## 4.2.0 更新（正式版 · 汽水音乐识别修复 + 网易云无开屏兼容 + 每次启动「小建议」）
 

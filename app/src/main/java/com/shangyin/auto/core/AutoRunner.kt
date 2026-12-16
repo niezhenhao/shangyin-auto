@@ -110,6 +110,19 @@ class AutoRunner(
     /** v4.1.9：结果页（领取奖励/恭喜获得）日志节流，避免每轮刷屏 */
     private var lastResultPageLogAt = 0L
 
+    /**
+     * v4.2.1：最后一次成功点击右上角 × 的时间戳。
+     * 用于区分两种「领取奖励」页：
+     * - 从未点过 ×（广告页仍在场）→ 走 v4.1.9 规则，先关闭不领取；
+     * - 已经点过 ×、页面仍停在该结果页 → 必须点「领取奖励」推进，继续下一个广告。
+     */
+    private var adClosedAt = 0L
+
+    /** v4.2.1：汽水音乐入口导航进度 0=待点底部「福利」 1=待点「免费听时长」 2=已完成/已放弃 */
+    private var entryStep = 0
+    private var entryTries = 0
+    private var entryLastAt = 0L
+
     // ---- v3.9.3 会员期数到账终止态 ----
     /** 命中「第 30 日畅听」等会员期数到账文案后置 true，主循环下一轮直接退出 */
     private var halted = false
@@ -126,6 +139,11 @@ class AutoRunner(
     }
 
     suspend fun run() {
+        // v4.2.1：每次启动都从入口导航第①步开始，并清空「已点过关闭」的时间戳
+        entryStep = 0
+        entryTries = 0
+        entryLastAt = 0L
+        adClosedAt = 0L
         LogBus.ok(
             if (dryRun) "开始模拟：只识别不点击，最多 ${AutoConfig.simulateRounds} 轮"
             else "开始运行：目标 ${AutoConfig.targets.joinToString(" / ")}"
@@ -239,6 +257,13 @@ class AutoRunner(
             return handleAdFlow(items, frame, adPage, adDone, panel)
         }
 
+        // 3.5 v4.2.1：先按截图顺序走入口导航（底部①福利 → ②免费听时长），
+        //     真正进入看广告界面后，再交回既有看广告流程（seek → 广告期收尾）。
+        if (entryStep < 2) {
+            val navigating = navigateQishuiEntry(items, frame)
+            if (navigating) return true
+        }
+
         // 4. 普通页：找入口
         return seek(items, frame)
     }
@@ -260,11 +285,18 @@ class AutoRunner(
 
         // ---------- A. 广告条已消失：可能已自动关闭并回落到免费听歌页 ----------
         if (!adPresent) {
+            // A0-pre. v4.2.1 修复：右上角 × 已经点过（广告页已被要求关闭），但页面仍停在
+            //     「第19日免费听 + 领取奖励」这类结果页时，必须点「领取奖励」推进、领完继续下一个广告；
+            //     只有从未点过 ×（广告页还在场）时，才走下面 v4.1.9「先关闭、不领取」的规则。
+            val resultHitNow = QishuiText.resultPageHit(items, vw, vh)
+            val justClosed = adClosedAt > 0L && now - adClosedAt <= AutoConfig.closedResultWindowMs
+            if (claimClosedResultPage(items, frame, now)) return true
             // A0. v4.1.9 修复：顶部「广告 / 领取成功」角标没被 OCR 认出来时，只要页面同时出现
             //     「立即打开 / 立即下载 / 了解详情」这类外跳按钮和「领取奖励 / 恭喜获得」等结果文案，
             //     就说明这层还是广告落地页，必须先点右上角 × 关闭，绝不能把「领取奖励」当浮层点掉而跳走。
             //     只有外跳按钮命中才算，避免误伤 App 自己的免费听页面（那里的「领取奖励」要正常点）。
-            if (QishuiText.landingPageHit(items, vw, vh) && QishuiText.resultPageHit(items, vw, vh)) {
+            //     v4.2.1：已经点过 × 的页面不再重复关闭（否则会一直关不掉并最终报「无法关闭」）。
+            if (!justClosed && QishuiText.landingPageHit(items, vw, vh) && resultHitNow) {
                 if (now - lastResultPageLogAt > 5_000L) {
                     lastResultPageLogAt = now
                     LogBus.info("广告已播完并出现领取结果页，先点右上角 × 关闭该页（不领取、不跳转）")
@@ -301,6 +333,11 @@ class AutoRunner(
             )
         }
         if (adEnterAt == 0L) adEnterAt = now
+
+        // B0-pre. v4.2.1 修复：× 已经点过、页面却仍回到「第19日免费听 + 领取奖励」结果页时
+        //     （广告条还挂在顶部，属于广告 SDK 的回流页），必须点「领取奖励」推进下一个广告，
+        //     不能继续重复点 ×——那样只会把关闭次数耗完并最终报「无法关闭」。
+        if (claimClosedResultPage(items, frame, now)) return true
 
         // B0. v4.1.9 修复：广告已播完（出现「领取成功」角标，或倒计时已归零/消失）且页面主体出现
         //     「领取奖励 / 恭喜获得 / 立即打开」等结果页文案时，说明广告已切到领奖结果页。
@@ -466,6 +503,7 @@ class AutoRunner(
                 backTried = true
                 LogBus.warn("关闭 X 已尝试 $closeTries 次仍未生效，退回键兜底")
                 if (!dryRun) Clicker.back()
+                adClosedAt = System.currentTimeMillis()
                 RunnerState.lastHit = "返回键收尾"
                 delay(AutoConfig.closeWaitMs)
                 return true
@@ -492,6 +530,8 @@ class AutoRunner(
             LogBus.info("· 关闭一级兜底：$label → ($x,$y)")
             if (tapSmart(x, y, listOf(textHit.text, "关闭", "×", "知道了", "完成"), label)) {
                 closeTries++
+                // v4.2.1：记录「已点过关闭」，后续若页面停在领取结果页就必须改成点领取推进
+                adClosedAt = System.currentTimeMillis()
                 delay(AutoConfig.closeWaitMs)
                 return true
             }
@@ -512,6 +552,8 @@ class AutoRunner(
             LogBus.info("· 关闭二级兜底：$label → ($x,$y) 极性 ${spot.polarity}")
             if (tapSmart(x, y, listOf("关闭", "×"), label)) {
                 closeTries++
+                // v4.2.1：记录「已点过关闭」，后续若页面停在领取结果页就必须改成点领取推进
+                adClosedAt = System.currentTimeMillis()
                 delay(AutoConfig.closeWaitMs)
                 return true
             }
@@ -523,6 +565,7 @@ class AutoRunner(
         LogBus.info("· 关闭三级兜底：固定坐标 → ($fx,$fy)")
         if (tapSmart(fx, fy, listOf("关闭", "×"), "关闭X(固定坐标)")) {
             closeTries++
+            adClosedAt = System.currentTimeMillis()
             delay(AutoConfig.closeWaitMs)
             return true
         }
@@ -530,6 +573,213 @@ class AutoRunner(
         closeTries++
         LogBus.error("三级关闭兜底均未点击成功：${Clicker.lastError()}")
         delay(600)
+        return true
+    }
+
+    // ------------------------------------------------------------------
+    // v4.2.1：汽水音乐入口导航（按真机截图顺序：底部①福利 → ②免费听时长）
+    // ------------------------------------------------------------------
+
+    /**
+     * 按截图顺序走入口：底部导航「福利」→ 福利页「免费听时长」。
+     * 返回 true 表示本轮已处理（点了或在等待校验），false 表示导航已结束，交回原流程。
+     * 每一步点击后都重新截图校验页面是否切换，未切换则重试；超过上限明确提示并回退原入口查找。
+     */
+    private suspend fun navigateQishuiEntry(items: List<OcrItem>, frame: Bitmap): Boolean {
+        val now = System.currentTimeMillis()
+        val vw = frame.width
+        val vh = frame.height
+
+        // 已经在看广告界面（广告条 / 领取成功角标 / 领取奖励结果页）→ 导航结束，交回既有广告流程
+        if (QishuiText.adEntryHit(items, vw, vh)) {
+            entryStep = 2
+            entryTries = 0
+            RunnerState.lastHit = "已进入看广告界面"
+            LogBus.ok("已进入汽水音乐看广告界面，开始既有看广告流程")
+            return false
+        }
+        if (now - entryLastAt < AutoConfig.clickCooldownMs) return false
+
+        // ---- 第①步：底部导航「福利」----
+        if (entryStep == 0) {
+            if (QishuiText.welfarePageHit(items, vw, vh)) {
+                entryStep = 1
+                entryTries = 0
+                entryLastAt = now
+                LogBus.info("入口导航①：当前已在福利页，直接进入第②步「免费听时长」")
+                return true
+            }
+            val tab = QishuiText.welfareTabHit(items, vw, vh)
+            val px = if (tab != null) {
+                (tab.cx * capture.scaleX).toInt()
+            } else {
+                (AutoConfig.qishuiWelfareTabX * vw * capture.scaleX).toInt()
+            }
+            val py = if (tab != null) {
+                (tab.cy * capture.scaleY).toInt()
+            } else {
+                (AutoConfig.qishuiWelfareTabY * vh * capture.scaleY).toInt()
+            }
+            entryTries++
+            entryLastAt = now
+            val tabLabel = tab?.text ?: "固定坐标"
+            LogBus.add(
+                "—— 入口导航①：点击底部「福利」←「$tabLabel」 " +
+                    "第 $entryTries/${AutoConfig.entryNavMaxTries} 次 @($px,$py)",
+                LogBus.LEVEL_OK
+            )
+            RunnerState.lastHit = "入口①福利"
+            if (!dryRun) tapSmart(px, py, listOf("福利"), "福利")
+            delay(AutoConfig.entryNavWaitMs)
+
+            val after = readScreenItems()
+            if (after != null && QishuiText.welfarePageHit(after, vw, vh)) {
+                entryStep = 1
+                entryTries = 0
+                LogBus.ok("入口导航①完成：已进入福利页")
+            } else if (entryTries >= AutoConfig.entryNavMaxTries) {
+                giveUpEntry("连续 $entryTries 次点击底部「福利」后页面仍未切换")
+            } else {
+                LogBus.warn(
+                    "点击底部「福利」后页面未切换，重试（$entryTries/${AutoConfig.entryNavMaxTries}）"
+                )
+            }
+            return true
+        }
+
+        // ---- 第②步：福利页「免费听时长」----
+        var pick = QishuiText.freeListenEntryHit(items, vw, vh)
+        if (entryTries >= 1) {
+            // 上一轮点标题没生效：改点同区域的「领时长 / 去签到」按钮
+            pick = QishuiText.freeListenActionHit(items, vw, vh) ?: pick
+        }
+        val px = if (pick != null) {
+            (pick.cx * capture.scaleX).toInt()
+        } else {
+            (AutoConfig.qishuiFreeListenX * vw * capture.scaleX).toInt()
+        }
+        val py = if (pick != null) {
+            (pick.cy * capture.scaleY).toInt()
+        } else {
+            (AutoConfig.qishuiFreeListenY * vh * capture.scaleY).toInt()
+        }
+        entryTries++
+        entryLastAt = now
+        val pickLabel = pick?.text ?: "免费听时长(固定坐标)"
+        LogBus.add(
+            "—— 入口导航②：点击「$pickLabel」 " +
+                "第 $entryTries/${AutoConfig.entryNavMaxTries} 次 @($px,$py)",
+            LogBus.LEVEL_OK
+        )
+        RunnerState.lastHit = "入口②免费听时长"
+        if (!dryRun) {
+            tapSmart(
+                px, py,
+                listOf(pick?.text ?: "免费听时长", "免费听", "领时长", "去签到"),
+                "免费听时长"
+            )
+        }
+        delay(AutoConfig.entryNavWaitMs)
+
+        val after = readScreenItems()
+        if (after != null && QishuiText.adEntryHit(after, vw, vh)) {
+            entryStep = 2
+            entryTries = 0
+            LogBus.ok("入口导航②完成：已进入看广告界面")
+        } else if (entryTries >= AutoConfig.entryNavMaxTries) {
+            giveUpEntry("连续 $entryTries 次点击「免费听时长」后仍未进入看广告界面")
+        } else {
+            LogBus.warn(
+                "点击「免费听时长」后页面未切换，重试（$entryTries/${AutoConfig.entryNavMaxTries}）"
+            )
+        }
+        return true
+    }
+
+    /** 入口导航失败：明确提示用户，并回退到原有入口查找方式，不静默卡住 */
+    private fun giveUpEntry(reason: String) {
+        entryStep = 2
+        entryTries = 0
+        RunnerState.lastHit = "入口导航失败"
+        LogBus.error(
+            "入口导航失败：$reason。请手动依次点击底部「福利」→「免费听时长」；" +
+                "已回退按原方式查找入口，不退出、不关页面"
+        )
+    }
+
+    /** 重新截一帧做识别（入口导航校验用，帧用完立即归还） */
+    private suspend fun readScreenItems(): List<OcrItem>? {
+        val f = capture.grab() ?: return null
+        return try {
+            ocr.recognize(f)
+        } catch (t: Throwable) {
+            LogBus.warn("入口导航校验截图识别失败：${t.message}")
+            null
+        } finally {
+            capture.releaseFrame(f)
+        }
+    }
+
+    /**
+     * v4.2.1：领取完成后续接下一个广告。
+     * 清广告态但保留 adClosedAt 与领取计数，下一轮回 SEEK 找「继续观看 / 再看一个」推进下一个广告，
+     * 领取计数保证同一个结果页不会被无限连点。
+     */
+    private fun resetForNextAd() {
+        phase = Phase.SEEK
+        adEnterAt = 0L
+        adSeenAt = 0L
+        endSince = 0L
+        closeTries = 0
+        backTried = false
+        panelWaitRounds = 0
+        staticRounds = 0
+        lastSig = 0L
+        lastSkipAt = 0L
+        lastAdWarnAt = 0L
+    }
+
+    /**
+     * v4.2.1：广告已点过右上角 × 关闭、页面仍停在「第 N 日免费听 + 领取奖励」结果页时，
+     * 点「领取奖励」推进，领完继续下一个广告。
+     * 返回 true 表示本轮已处理（已点击并重置广告态，下一轮重新找入口推进下一个广告）。
+     *
+     * 只在 [AutoConfig.closedResultWindowMs] 窗口内生效：从未点过 × 的页面仍走 v4.1.9
+     * 「先关闭、不领取」规则，保证「未点叉直接跳到领取页」的场景不回归。
+     */
+    private suspend fun claimClosedResultPage(
+        items: List<OcrItem>,
+        frame: Bitmap,
+        now: Long
+    ): Boolean {
+        if (adClosedAt <= 0L || now - adClosedAt > AutoConfig.closedResultWindowMs) return false
+        val vw = frame.width
+        val vh = frame.height
+        if (!QishuiText.resultPageHit(items, vw, vh)) return false
+
+        val pageClaim = QishuiText.resultClaimHit(items, vw, vh)
+        if (pageClaim == null || claimTries >= AutoConfig.maxClaimTries) {
+            if (now - lastResultPageLogAt > 5_000L) {
+                lastResultPageLogAt = now
+                LogBus.info("结果页暂无可点的「领取奖励」，等待「继续观看 / 再看一个」推进下一个广告")
+            }
+            if (claimTries >= AutoConfig.maxClaimTries) {
+                // 已经连续领取多次仍未切页：交回 v4.1.9 的关闭规则，避免同一页被无限连点
+                LogBus.warn("结果页已领取 $claimTries 次仍未切走，转为常规关闭处理")
+                adClosedAt = 0L
+                claimTries = 0
+            }
+            return false
+        }
+        if (now - lastResultPageLogAt > 3_000L) {
+            lastResultPageLogAt = now
+            LogBus.info(
+                "已点右上角 × 关闭广告，页面停在「${pageClaim.text}」结果页，点击领取并继续下一个广告"
+            )
+        }
+        tryClaim(pageClaim, "领取奖励结果页")
+        delay(AutoConfig.claimPageWaitMs)
+        resetForNextAd()
         return true
     }
 

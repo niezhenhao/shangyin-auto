@@ -262,4 +262,104 @@ object QishuiText {
         items.filter { memberDaysLine(it.text) }.maxByOrNull { it.score }
 
     private val MANY_DAYS_REGEX = Regex("第\\s*(30|三十)\\s*[日天]")
+
+    // ------------------------------------------------------------------
+    // v4.2.1 新增：入口导航（福利 → 免费听时长）与结果页「领取奖励」
+    // ------------------------------------------------------------------
+
+    /** 底部导航栏纵向起点（占屏高）：只在这一区间里找「福利」标签 */
+    private const val NAV_BOTTOM_RATIO = 0.88f
+
+    /** 底部导航「福利」标签文案 */
+    private val welfareTabKeys = listOf("福利")
+
+    /** 福利页特征词（进入福利中心后一定会出现） */
+    private val welfarePageKeys =
+        listOf("福利中心", "免费听时长", "免费听歌时长", "去签到", "提现", "兑换VIP")
+
+    /** 福利页里的「免费听时长」入口文案 */
+    private val freeListenKeys = listOf("免费听时长", "免费听歌时长", "免费听")
+
+    /** 「免费听时长」入口旁的按钮（点标题没生效时改点它） */
+    private val freeListenActionKeys =
+        listOf("领时长", "去签到", "去领取", "立即领取", "看视频", "去观看")
+
+    /** 底部导航栏「福利」标签命中（只在底部导航区里找，避免命中福利页标题） */
+    fun welfareTabHit(items: List<OcrItem>, frameWidth: Int, frameHeight: Int): OcrItem? {
+        if (frameWidth <= 0 || frameHeight <= 0) return null
+        val bottom = items.filter { it.cy / frameHeight >= NAV_BOTTOM_RATIO }
+        if (bottom.isEmpty()) return null
+        return bottom
+            .filter { item -> welfareTabKeys.any { it == TextMatch.normalize(item.text) } }
+            .maxByOrNull { it.score }
+    }
+
+    /** 是否已在福利页（出现福利中心 / 免费听时长等特征） */
+    fun welfarePageHit(items: List<OcrItem>, frameWidth: Int, frameHeight: Int): Boolean {
+        if (frameWidth <= 0 || frameHeight <= 0) return false
+        return items.any { item ->
+            val cy = item.cy / frameHeight
+            if (cy < 0.03f || cy > NAV_BOTTOM_RATIO) return@any false
+            val n = TextMatch.normalize(item.text)
+            n.isNotEmpty() && welfarePageKeys.any { it in n }
+        }
+    }
+
+    /** 「免费听时长」入口命中（只看福利页内容区，排除底部导航） */
+    fun freeListenEntryHit(items: List<OcrItem>, frameWidth: Int, frameHeight: Int): OcrItem? {
+        if (frameWidth <= 0 || frameHeight <= 0) return null
+        val body = bodyItems(items, frameWidth, frameHeight)
+        for (key in freeListenKeys) {
+            val hit = body.filter { TextMatch.match(it.text, key) }.maxByOrNull { it.score }
+            if (hit != null) return hit
+        }
+        return null
+    }
+
+    /** 「免费听时长」入口旁的按钮命中（点标题无效时改点按钮） */
+    fun freeListenActionHit(items: List<OcrItem>, frameWidth: Int, frameHeight: Int): OcrItem? {
+        if (frameWidth <= 0 || frameHeight <= 0) return null
+        val body = bodyItems(items, frameWidth, frameHeight)
+        for (key in freeListenActionKeys) {
+            val hit = body.filter { TextMatch.match(it.text, key) }.maxByOrNull { it.score }
+            if (hit != null) return hit
+        }
+        return null
+    }
+
+    /** 是否已进入看广告界面（广告条 / 领取成功角标 / 领取奖励结果页都算） */
+    fun adEntryHit(items: List<OcrItem>, frameWidth: Int, frameHeight: Int): Boolean {
+        if (frameHeight > 0 && (isAdPage(items, frameHeight) || adDoneHit(items, frameHeight))) return true
+        return resultPageHit(items, frameWidth, frameHeight)
+    }
+
+    /**
+     * v4.2.1：结果页上的「领取奖励」按钮。
+     * 与奖励浮层不同，结果页按钮可能落在整屏中下部（真机截图「领取奖励」在 y≈0.53、x=0.50），
+     * 这里放宽到 0.10~0.95，并排除倒计时/期数类文案与带 × 的关闭行，避免点到顶部角标。
+     */
+    fun resultClaimHit(items: List<OcrItem>, frameWidth: Int, frameHeight: Int): OcrItem? {
+        if (frameWidth <= 0 || frameHeight <= 0) return null
+        val body = items.filter {
+            val cy = it.cy / frameHeight
+            val cx = it.cx / frameWidth
+            cy in 0.10f..0.95f && cx in 0.05f..0.95f
+        }.filter { item ->
+            val n = TextMatch.normalize(item.text)
+            n.isNotEmpty() && !AutoConfig.excludeKeys.any { it in n } && !hasGlyphChar(item.text)
+        }
+        for (key in panelClaims) {
+            val hit = body.filter { TextMatch.match(it.text, key) }.maxByOrNull { it.score }
+            if (hit != null) return hit
+        }
+        return null
+    }
+
+    /** 页面内容区条目（纵向 0.05~导航栏上沿，横向 0.03~0.97） */
+    private fun bodyItems(items: List<OcrItem>, frameWidth: Int, frameHeight: Int): List<OcrItem> =
+        items.filter {
+            val cy = it.cy / frameHeight
+            val cx = it.cx / frameWidth
+            cy in 0.05f..NAV_BOTTOM_RATIO && cx in 0.03f..0.97f
+        }
 }

@@ -132,4 +132,26 @@ object AutoConfig {
 
     /** 广告页完全没有倒计时文案时，页面停留达到该时长才允许点关闭（毫秒） */
     var adNoCountdownMinStayMs: Long = 15_000L
+
+    // ---- v4.2.1 汽水音乐入口导航（福利 → 免费听时长）与结果页领取 ----
+
+    /** 底部导航「福利」固定坐标兜底（归一化，1080x2400 真机截图实测 x≈0.70、导航栏 y≈0.955） */
+    var qishuiWelfareTabX: Float = 0.70f
+    var qishuiWelfareTabY: Float = 0.955f
+
+    /** 福利页「免费听时长」入口固定坐标兜底（真机截图实测 x≈0.80、y≈0.35） */
+    var qishuiFreeListenX: Float = 0.80f
+    var qishuiFreeListenY: Float = 0.35f
+
+    /** 入口导航每一步点击后的校验等待（毫秒） */
+    var entryNavWaitMs: Long = 1600L
+
+    /** 入口导航每一步最多尝试次数，超过则提示用户并回退原入口查找方式 */
+    var entryNavMaxTries: Int = 3
+
+    /** 结果页点「领取奖励」后的等待（毫秒），留足领奖动画与下一个广告加载时间 */
+    var claimPageWaitMs: Long = 2500L
+
+    /** 点过右上角 × 之后，多长时间内仍把页面视为「刚关闭的广告结果页」（毫秒） */
+    var closedResultWindowMs: Long = 180_000L
 }

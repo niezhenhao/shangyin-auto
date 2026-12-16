@@ -135,11 +135,110 @@ class SequenceRunner(
         return runCatching { context.startActivity(intent) }.isSuccess
     }
 
+    /** 抓一帧并识别，返回 (宽, 高, 文本项)；截图失败返回 null */
+    private suspend fun readOnce(): Triple<Int, Int, List<OcrItem>>? {
+        val frame = capture.grab() ?: return null
+        return try {
+            val items = try {
+                ocr.recognize(frame)
+            } catch (t: Throwable) {
+                emptyList()
+            }
+            Triple(frame.width, frame.height, items)
+        } finally {
+            capture.releaseFrame(frame)
+        }
+    }
+
+    /**
+     * v4.2.1：汽水音乐入口按真机截图顺序两步走——底部导航「福利」→ 福利页「免费听时长」。
+     * 每步点击后重新截图校验页面是否切换，未切换则重试；超过上限打日志并返回 false 由 Runner 兜底，不静默。
+     */
+    private suspend fun openQishuiEntry(tag: String): Boolean {
+        // ---- 第①步：底部导航「福利」----
+        var onWelfare = false
+        for (attempt in 1..ENTRY_TRIES) {
+            val shot = readOnce() ?: return false
+            val vw = shot.first
+            val vh = shot.second
+            val items = shot.third
+            if (items.isEmpty()) {
+                LogBus.info("【$tag】入口①第 $attempt 次识别无结果，稍后重试")
+                delay(ENTRY_RETRY_MS)
+                continue
+            }
+            if (QishuiText.welfarePageHit(items, vw, vh)) {
+                onWelfare = true
+                LogBus.info("【$tag】入口①当前已在福利页")
+                break
+            }
+            val tab = QishuiText.welfareTabHit(items, vw, vh)
+            val tabLabel = tab?.text ?: "福利(固定坐标)"
+            if (dry) {
+                LogBus.ok("【$tag】模拟：将点击底部「$tabLabel」")
+                onWelfare = true
+                break
+            }
+            val x = ((tab?.cx ?: (AutoConfig.qishuiWelfareTabX * vw)) * capture.scaleX).toInt()
+            val y = ((tab?.cy ?: (AutoConfig.qishuiWelfareTabY * vh)) * capture.scaleY).toInt()
+            LogBus.ok("【$tag】入口①点击底部「$tabLabel」@($x,$y)")
+            Clicker.tap(x, y)
+            delay(AutoConfig.entryNavWaitMs)
+            val after = readOnce()
+            if (after != null && QishuiText.welfarePageHit(after.third, after.first, after.second)) {
+                onWelfare = true
+                LogBus.ok("【$tag】入口①完成：已进入福利页")
+                break
+            }
+            LogBus.warn("【$tag】点击「福利」后页面未切换，重试（$attempt/$ENTRY_TRIES）")
+            delay(ENTRY_RETRY_MS)
+        }
+        if (!onWelfare) {
+            LogBus.warn("【$tag】连续 $ENTRY_TRIES 次未能进入福利页，交由 Runner 自行寻找入口")
+            return false
+        }
+
+        // ---- 第②步：福利页「免费听时长」→ 校验是否进入看广告界面 ----
+        for (attempt in 1..ENTRY_TRIES) {
+            val shot = readOnce() ?: return false
+            val vw = shot.first
+            val vh = shot.second
+            val items = shot.third
+            if (QishuiText.adEntryHit(items, vw, vh)) {
+                LogBus.ok("【$tag】入口导航完成：已进入看广告界面")
+                return true
+            }
+            val pick = QishuiText.freeListenEntryHit(items, vw, vh)
+                ?: if (attempt >= 2) QishuiText.freeListenActionHit(items, vw, vh) else null
+            val pickLabel = pick?.text ?: "免费听时长(固定坐标)"
+            if (dry) {
+                LogBus.ok("【$tag】模拟：将点击「$pickLabel」")
+                return true
+            }
+            val x = ((pick?.cx ?: (AutoConfig.qishuiFreeListenX * vw)) * capture.scaleX).toInt()
+            val y = ((pick?.cy ?: (AutoConfig.qishuiFreeListenY * vh)) * capture.scaleY).toInt()
+            LogBus.ok("【$tag】入口②点击「$pickLabel」@($x,$y)")
+            Clicker.tap(x, y)
+            delay(AutoConfig.entryNavWaitMs)
+            val after = readOnce()
+            if (after != null && QishuiText.adEntryHit(after.third, after.first, after.second)) {
+                LogBus.ok("【$tag】入口导航完成：已进入看广告界面")
+                return true
+            }
+            LogBus.warn("【$tag】点击「免费听时长」后未进入看广告界面，重试（$attempt/$ENTRY_TRIES）")
+            delay(ENTRY_RETRY_MS)
+        }
+        LogBus.warn("【$tag】连续 $ENTRY_TRIES 次未能进入汽水音乐看广告界面，交由 Runner 自行寻找入口")
+        return false
+    }
+
     /**
      * 直达看广告任务入口：先找底部圈注 tab（「福利」/「免」），再找页面内任务按钮，
      * 命中即点击；多次未命中返回 false 由 Runner 兜底。
      */
     private suspend fun openEntry(target: Platform, tag: String): Boolean {
+        // v4.2.1：汽水音乐入口改为按真机截图顺序「底部①福利 → ②免费听时长」，替换原先的单次猜测点击
+        if (target == Platform.QISHUI) return openQishuiEntry(tag)
         repeat(ENTRY_TRIES) { attempt ->
             val frame = capture.grab() ?: return false
             val h = frame.height.toFloat()
