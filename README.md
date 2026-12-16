@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.2.2**（正式版，release 正式签名，内置防盗版校验，已接入崩溃监控）
+- 版本：**4.2.3**（正式版，release 正式签名，内置防盗版校验，已接入崩溃监控）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,22 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.2.2/ShangYin-v4.2.2-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.2.2/ShangYin-v4.2.2-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.2.2 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.2.2 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.2.3/ShangYin-v4.2.3-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.2.3/ShangYin-v4.2.3-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.2.3 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.2.3 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.2.3 更新（正式版 · 汽水音乐倒计时归零后触发 + 移除一键启动）
+
+| 项 | 4.2.3 的变化 |
+| --- | --- |
+| 汽水音乐倒计时修复 | 此前读到右上角「01秒后可领取奖励」就执行关闭与领取，奖励没到账、广告页也没真正关掉，后续识别全部错乱。现在必须等倒计时真正归零（读到 `00 秒` / `00:00`、倒计时文案消失，或出现「领取奖励 / 已完成」等就绪态文案）才点关闭与领取，`01` 秒及以上一律不动作 |
+| 残缺文案兜底 | 倒计时秒数读不到时（只剩「秒后可领取奖励」这类残缺文案）按倒计时未结束处理，继续等待；原有停留时长与超时兜底保留，任何路径都不得提前点击 |
+| 移除一键启动 | 主界面「一键启动」卡片与按钮下线，顺序启动入口、点击逻辑、提示文案与配置参数一并清理，界面不留空位；四个平台的单独启动（启动 / 模拟 / 悬浮窗）流程不变 |
+| 版本 | versionCode 57 / versionName 4.2.3，minSdk 26 / targetSdk 34 保持不变；签名证书与历史正式版一致（SHA-256 `217c51d9867cf761f05a1486be42a38387e889712aa0ffcaa566275f7a51180e`，可覆盖升级，v2/v3 均通过） |
+| 包信息 | dist/ShangYin-v4.2.3-release.apk，48,579,173 字节，SHA-256 `332BF3534E5AEC7040E51EEF115C91CF2A886959E739229E5E56A35F74C7C1BB` |
 
 ## 4.2.2 更新（正式版 · 接入 Bugly 崩溃监控 + 隐藏调试入口）
 

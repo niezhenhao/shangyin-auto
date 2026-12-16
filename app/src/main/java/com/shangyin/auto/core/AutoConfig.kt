@@ -111,24 +111,21 @@ object AutoConfig {
     /** 节点点击的坐标容差（占屏幕高度比例），用于避免同名字样跨区域误点 */
     var nodeClickToleranceRatio: Float = 0.08f
 
-    // ---- v3.9.3 一键顺序启动 ----
-
-    /** 顺序启动时单个平台的最长运行时间（毫秒），到时自动切下一个平台 */
-    var seqPerPlatformMs: Long = 8 * 60_000L
-
-    /** 顺序启动时拉起 App 后等待首页渲染的时间（毫秒） */
-    var seqLaunchWaitMs: Long = 9000L
-
-    /** 顺序启动时单个平台结束到下一个平台之间的间隔（毫秒） */
-    var seqSwitchDelayMs: Long = 3000L
+    // v4.2.3：一键顺序启动已整体移除（界面入口、ACTION_START_SEQ、SequenceRunner 一并清理）
+    //         seqPerPlatformMs / seqLaunchWaitMs / seqSwitchDelayMs 三个参数随之删除。
 
     // ---- v4.1.8 广告右上角倒计时守卫 ----
 
     /**
      * 广告页右上角倒计时剩余秒数大于该值时一律不点关闭叉。
-     * 默认 3 秒：留足广告实际播放时间，避免倒计时没走完就点叉导致奖励丢失。
+     *
+     * v4.2.3：默认改为 0，即「只有读到 00 秒 / 00:00 归零」才允许点关闭与领取。
+     * 此前的 3 秒阈值在真机上读到「01秒后可领取奖励」就放行，导致奖励还没到账
+     * 就先点了 × / 领取，广告页也没真正关掉，后续识别全部错乱。
+     * 01 秒及以上一律不动作；倒计时文案读不到时由 AdCountdown 的就绪态文案与
+     * 停留时长（adNoCountdownMinStayMs）、超时（adMaxWaitMs）兜底。
      */
-    var adCountdownMinSec: Int = 3
+    var adCountdownMinSec: Int = 0
 
     /** 广告页完全没有倒计时文案时，页面停留达到该时长才允许点关闭（毫秒） */
     var adNoCountdownMinStayMs: Long = 15_000L

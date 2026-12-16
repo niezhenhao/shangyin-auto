@@ -60,7 +60,6 @@ class MainActivity : AppCompatActivity() {
         private const val KIND_RUN = 0
         private const val KIND_SIM = 1
         private const val KIND_IDLE = 2
-        private const val KIND_SEQ = 3
         private const val REQ_SHIZUKU = 3001
 
         /** v4.2.2 隐藏调试入口：连点版本号的触发次数与断点重置间隔 */
@@ -98,10 +97,6 @@ class MainActivity : AppCompatActivity() {
                 )
                 KIND_IDLE -> AutoService.buildIntent(
                     this, result.resultCode, data, dryRun = true, simulate = true, platform = pendingPlatform
-                )
-                KIND_SEQ -> AutoService.buildIntent(
-                    this, result.resultCode, data, dryRun = false,
-                    platform = Platform.QISHUI, sequence = true
                 )
                 else -> AutoService.buildIntent(
                     this, result.resultCode, data, dryRun = false, platform = pendingPlatform
@@ -225,7 +220,6 @@ class MainActivity : AppCompatActivity() {
         b.btnRun.setOnClickListener { begin(KIND_RUN, Platform.QISHUI) }
         b.btnSimulate.setOnClickListener { begin(KIND_SIM, Platform.QISHUI) }
         b.btnFloat.setOnClickListener { begin(KIND_IDLE, Platform.QISHUI) }
-        b.btnSeqRun.setOnClickListener { begin(KIND_SEQ, Platform.QISHUI) }
         b.btnStop.setOnClickListener { stopAll() }
 
         // QQ音乐入口：与汽水音乐互斥，悬浮条只显示 QQ音乐
@@ -527,7 +521,7 @@ class MainActivity : AppCompatActivity() {
     // ---------------- 动作 ----------------
 
     private fun begin(kind: Int, platform: Platform = Platform.QISHUI) {
-        // v4.2.0：每次启动都先弹「小建议」（四个平台、模拟、悬浮条、一键顺序启动全部走这里），只保留「知道了」
+        // v4.2.0：每次启动都先弹「小建议」（四个平台、模拟、悬浮条全部走这里），只保留「知道了」。v4.2.3：一键启动已移除
         RunTips.show(this) { beginInternal(kind, platform) }
     }
 
@@ -800,7 +794,6 @@ class MainActivity : AppCompatActivity() {
             b.btnRun.isEnabled = false
             b.btnSimulate.isEnabled = false
             b.btnFloat.isEnabled = false
-            b.btnSeqRun.isEnabled = false
             b.btnQqRun.isEnabled = false
             b.btnQqSimulate.isEnabled = false
             b.btnQqFloat.isEnabled = false

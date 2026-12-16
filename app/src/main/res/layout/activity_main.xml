@@ -176,43 +176,7 @@
             android:paddingEnd="18dp"
             android:paddingBottom="32dp">
 
-        <!-- 一键启动（v4.1.8：置顶到四个平台卡片之前，按钮样式与平台启动按钮统一） -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/stroke_soft"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="18dp">
-
-                <TextView
-                    style="@style/CardTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/seq_title" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSeqRun"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/btn_seq_run"
-                    android:textColor="@android:color/white"
-                    android:textSize="16sp"
-                    app:backgroundTint="@color/brand"
-                    app:cornerRadius="18dp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- 主功能 -->
+        <!-- 主功能（v4.2.3：一键启动卡片已移除，主功能卡片直接置顶） -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -487,7 +487,15 @@ class AutoRunner(
         // 结果页上已没有倒计时文案，不能再用停留时长去等
         val forceClose = force || waitedMs > AutoConfig.adMaxWaitMs + 30_000L
         if (force) {
-            LogBus.info("命中领取结果页，直接点右上角 × 关闭，不再等倒计时")
+            // v4.2.3：结果页强制关闭也必须先确认倒计时已归零。真机上「01秒后可领取奖励」时
+            //         页面同样带「立即下载 / 免费听」等结果页文案，直接 force 会在 01 秒就点 ×，
+            //         奖励没到账且广告页没真关，后续识别全部失败。未归零一律退回等待。
+            val blocked = AdCountdown.blocker(items, vh)
+            if (blocked != null) {
+                LogBus.info("倒计时未归零（$blocked），不点 ×，继续等待归零")
+                return false
+            }
+            LogBus.info("倒计时已归零，直接点右上角 × 关闭，不再等倒计时")
         } else if (forceClose) {
             LogBus.warn("广告页已停留 ${waitedMs / 1000}s，超过倒计时等待上限，按兜底流程尝试关闭")
         } else if (!AdCountdown.allowClose(
@@ -756,6 +764,17 @@ class AutoRunner(
         val vw = frame.width
         val vh = frame.height
         if (!QishuiText.resultPageHit(items, vw, vh)) return false
+
+        // v4.2.3：领取前同样先确认倒计时已归零。页面上只要还残留 01 秒及以上倒计时
+        //         或「秒后可领取奖励」这类没读到秒数的文案，就一律不点领取，继续等。
+        val claimBlocked = AdCountdown.blocker(items, vh)
+        if (claimBlocked != null) {
+            if (now - lastResultPageLogAt > 3_000L) {
+                lastResultPageLogAt = now
+                LogBus.info("结果页倒计时未归零（$claimBlocked），先不点领取，继续等待")
+            }
+            return false
+        }
 
         val pageClaim = QishuiText.resultClaimHit(items, vw, vh)
         if (pageClaim == null || claimTries >= AutoConfig.maxClaimTries) {

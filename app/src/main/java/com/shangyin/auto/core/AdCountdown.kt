@@ -11,9 +11,16 @@ import com.shangyin.auto.util.LogBus
  * 连续命中若干轮就点右上角，结果倒计时还没走完就点了叉，奖励没到账。
  *
  * 现在的统一规则：
- * 1. 识别到倒计时且剩余秒数 > 阈值（默认 3 秒，可配置）→ 一律不点关闭，继续等；
+ * 1. 识别到倒计时且剩余秒数 > 阈值（可配置）→ 一律不点关闭，继续等；
  * 2. 倒计时归零（剩余秒数 <= 阈值）或文案消失 → 允许点关闭；
  * 3. 页面上完全没有倒计时文案时，按"广告页停留时长"判定，未达标不点关闭。
+ *
+ * v4.2.3 汽水音乐提前触发修复：
+ * - 阈值默认改为 0（即「必须读到 00 秒/00:00 归零」才放行），01 秒及以上一律不动作；
+ * - 倒计时文字被动画遮挡、只 OCR 到「秒后可领取奖励」这类丢了数字的片段时，
+ *   视为倒计时仍在进行，继续等待，绝不按「无倒计时」提前放行；
+ * - 倒计时文案已消失时，以页面就绪态文案（领取奖励 / 恭喜获得 / 已完成 等）为放行依据；
+ * - 原有的停留时长与超时兜底全部保留。
  *
  * 只做判定与日志，不发起任何点击，调用方原有的失败兜底与逐级返回逻辑不受影响。
  */
@@ -50,6 +57,21 @@ object AdCountdown {
         "后可领取", "后可关闭", "后可跳过", "后可领", "倒计时", "剩余", "后关闭", "自动关闭", "跳过"
     )
 
+    /**
+     * v4.2.3：倒计时语境词。OCR 把「01秒后可领取奖励」的数字吃掉、只剩
+     * 「秒后可领取奖励」时，秒数解析必然失败，但页面显然还在倒计时，
+     * 这类文案一旦命中就继续等待，不能按"无倒计时"提前点关闭。
+     */
+    private val COUNTDOWN_LIKE = listOf(
+        "后可领取", "后可关闭", "后可跳过", "后可领", "后可解", "后关闭", "秒后", "倒计时", "剩余"
+    )
+
+    /** v4.2.3：倒计时消失后代表"奖励已到账 / 可领取"的就绪态文案 */
+    private val READY_KEYS = listOf(
+        "领取奖励", "立即领取", "点击领取", "开心收下", "立即收下",
+        "恭喜获得", "已获得", "已到账", "已完成", "观看完成", "浏览完成", "领取成功"
+    )
+
     @Volatile
     private var lastLogAt = 0L
 
@@ -72,11 +94,47 @@ object AdCountdown {
         return pick(upper)
     }
 
-    private fun pick(list: List<OcrItem>): Info? =
-        list.mapNotNull { item ->
+    private fun pick(list: List<OcrItem>): Info? {
+        val parsed = list.mapNotNull { item ->
             val sec = parseSeconds(item.text) ?: return@mapNotNull null
             Info(sec, item.text.trim(), item.cx, item.cy)
-        }.maxByOrNull { it.remainSeconds }
+        }
+        if (parsed.isEmpty()) return null
+        // v4.2.3：已读到 00 秒 / 00:00（归零）时按归零处理，避免同页残留的「01秒」
+        //         小字把流程一路拖到超时兜底；只有全部未归零时才取最大秒数"宁可多等"。
+        parsed.firstOrNull { it.remainSeconds <= 0 }?.let { return it }
+        return parsed.maxByOrNull { it.remainSeconds }
+    }
+
+    /** v4.2.3：页面上是否还残留"倒计时语境"文案（数字被遮挡时的兜底判定） */
+    fun countdownLike(items: List<OcrItem>): String? =
+        items.firstOrNull { item ->
+            item.text.isNotBlank() &&
+                COUNTDOWN_LIKE.any { k -> item.text.contains(k) } &&
+                NOT_COUNTDOWN.none { k -> item.text.contains(k) }
+        }?.text?.trim()
+
+    /**
+     * v4.2.3：严格阻塞判定——只要还读到 01 秒及以上的倒计时，或残留倒计时语境文案，
+     * 就返回阻塞原因（非 null 表示「现在绝不能点关闭/领取」）。
+     *
+     * 供"结果页强制关闭"这类会跳过 allowClose 的通道使用，保证任何路径都不得提前点击。
+     */
+    fun blocker(items: List<OcrItem>, frameHeight: Int): String? {
+        val info = detect(items, frameHeight)
+        if (info != null && info.remainSeconds > 0) {
+            return "「${info.text}」还剩 ${info.remainSeconds}s"
+        }
+        countdownLike(items)?.let { return "「$it」未读到秒数" }
+        return null
+    }
+
+    /** v4.2.3：页面上是否已出现"可领取 / 已完成"就绪态文案 */
+    fun readyHit(items: List<OcrItem>): String? =
+        items.firstOrNull { item ->
+            item.text.isNotBlank() && item.text.trim().length <= 12 &&
+                READY_KEYS.any { k -> item.text.contains(k) }
+        }?.text?.trim()
 
     /** 把一段文案解析成剩余秒数；不是倒计时返回 null */
     fun parseSeconds(raw: String): Int? {
@@ -124,6 +182,20 @@ object AdCountdown {
                 )
                 return false
             }
+            return true
+        }
+        // v4.2.3：倒计时文案读到了但秒数丢了（「秒后可领取奖励」）——仍视为倒计时进行中
+        val pendingText = countdownLike(items)
+        if (pendingText != null) {
+            logWait(
+                "$tag 广告页倒计时文案「$pendingText」未读到秒数，按倒计时未结束处理，先不点关闭"
+            )
+            return false
+        }
+        // v4.2.3：倒计时文案已消失时，以页面就绪态文案作为放行依据
+        val ready = readyHit(items)
+        if (ready != null) {
+            logWait("$tag 广告页倒计时已消失且出现就绪态「$ready」，允许关闭")
             return true
         }
         // 没有倒计时文案：按广告页停留时长判定
