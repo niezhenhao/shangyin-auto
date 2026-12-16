@@ -28,6 +28,7 @@ import com.shangyin.auto.core.RunTips
 import com.shangyin.auto.core.SampleCollector
 import com.shangyin.auto.core.ScreenKeeper
 import com.shangyin.auto.databinding.ActivityMainBinding
+import com.shangyin.auto.music.MusicHub
 import com.shangyin.auto.service.AutoService
 import com.shangyin.auto.ui.GuideDialog
 import com.shangyin.auto.util.IntegrityGuard
@@ -55,6 +56,8 @@ class MainActivity : AppCompatActivity() {
     private var lastCloudStateText = ""
     /** 手动更新检测进行中：防止重复点击 */
     private var checkingUpdate = false
+    /** v4.3.0 音乐模块控制器（底部导航 / 搜索 / 自定义音源）；初始化失败为 null，不影响主流程 */
+    private var musicHub: MusicHub? = null
 
     companion object {
         private const val KIND_RUN = 0
@@ -276,6 +279,16 @@ class MainActivity : AppCompatActivity() {
             UpdateChecker.checkOnLaunch(this)
         }, 1500L)
 
+        // v4.3.0 新增层：底部导航（首页 / 音乐）、右上搜索、自定义音源。
+        // 独立 try-catch，任何初始化失败只提示不影响既有四平台自动化链路。
+        runCatching {
+            musicHub = MusicHub(this, b)
+            musicHub?.install()
+        }.onFailure {
+            musicHub = null
+            LogBus.warn("音乐模块初始化失败：" + (it.message ?: it.javaClass.simpleName))
+        }
+
         // 日志增量渲染：只追加新增行，避免每来一条日志就整屏重建文本
         lifecycleScope.launch {
             var shown = 0
@@ -324,6 +337,13 @@ class MainActivity : AppCompatActivity() {
             Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
         }
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        // v4.3.0 音乐模块释放（MediaPlayer / 音源脚本运行环境），失败不影响退出
+        runCatching { musicHub?.destroy() }
+        musicHub = null
+        super.onDestroy()
     }
 
     // ---------------- 状态 ----------------

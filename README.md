@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.2.3**（正式版，release 正式签名，内置防盗版校验，已接入崩溃监控）
+- 版本：**4.3.0**（正式版，release 正式签名，内置防盗版校验，已接入崩溃监控）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,24 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.2.3/ShangYin-v4.2.3-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.2.3/ShangYin-v4.2.3-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.2.3 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.2.3 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.3.0/ShangYin-v4.3.0-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.3.0/ShangYin-v4.3.0-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.3.0 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.3.0 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.3.0 更新（正式版 · 底部导航与音乐页 + 右上搜索 + 自定义音源）
+
+| 项 | 4.3.0 的变化 |
+| --- | --- |
+| 底部导航 | 新增底部导航栏：原有主界面（权限中心、四平台启动卡片、运行日志）整体归入「首页」，右侧新增「音乐」Tab，可随时来回切换。导航为新增层，四平台启动 / 模拟 / 悬浮窗与 Runner 逻辑一行未改 |
+| 音乐页 | 底部中央为圆形播放按钮：未播放时按钮位置显示当前歌曲名称文字，点一下切换为圆形播放按钮（播放 / 暂停两态），点歌后即时播放 |
+| 右上搜索框 | 顶部右侧新增搜索框，输入歌名或歌手关键词即可搜索，首页与音乐页共用；结果列表点选即播放 |
+| 自定义音源 | 搜索框左侧「音源」入口：支持洛雪音乐规范的 `.js` 自定义源脚本（`scriptInfo` 的 name / version / author 与 `getMusicUrl` 处理器），可从本地导入、查看已导入列表、启用 / 停用 / 删除；内置「本机音乐」「在线试听」两个音源，导入音源用于搜索结果取播放链接 |
+| 稳定性隔离 | 音源加载、搜索、取链接全部在各自独立线程内执行并单独 try-catch，异常只在界面提示，不阻塞主线程、不影响既有自动化主流程；脚本体积上限 512KB，单次解析超时自动放弃 |
+| 版本 | versionCode 58 / versionName 4.3.0，minSdk 26 / targetSdk 34 保持不变；签名证书与历史正式版一致（SHA-256 `217c51d9867cf761f05a1486be42a38387e889712aa0ffcaa566275f7a51180e`，可覆盖升级，v2/v3 均通过） |
+| 包信息 | dist/ShangYin-v4.3.0-release.apk，49,169,482 字节，SHA-256 `D956CBF14504BAD3B534715B4D1B155785BC86C15352FC7E9502EF05EB855E0E` |
 
 ## 4.2.3 更新（正式版 · 汽水音乐倒计时归零后触发 + 移除一键启动）
 

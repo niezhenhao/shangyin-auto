@@ -23,8 +23,8 @@ android {
         applicationId = "com.shangyin.auto"
         minSdk = 26
         targetSdk = 34
-        versionCode = 57
-        versionName = "4.2.3"
+        versionCode = 58
+        versionName = "4.3.0"
     }
 
     signingConfigs {
@@ -90,4 +90,7 @@ dependencies {
 
     // v4.2.2 崩溃监控：腾讯 Bugly（4.x 单包已内置 native so，无需额外 lib 包依赖）
     implementation("com.tencent.bugly:crashreport:4.1.9.3")
+
+    // v4.3.0 自定义音源：用 Rhino 在独立 try-catch 中执行洛雪音乐 .js 自定义源脚本
+    implementation("org.mozilla:rhino:1.7.14")
 }

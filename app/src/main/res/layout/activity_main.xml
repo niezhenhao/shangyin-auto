@@ -8,6 +8,25 @@
     android:background="@color/bg"
     android:orientation="vertical">
 
+    <!-- v4.3.0：顶部搜索栏（右侧搜索框 + 左侧自定义音源入口），首页与音乐页共用 -->
+    <include
+        android:id="@+id/searchBar"
+        layout="@layout/view_top_search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+    <!-- v4.3.0：「首页」Tab 内容：原有全部主界面（权限中心 / 四平台卡片 / 运行日志）原样保留 -->
+    <LinearLayout
+        android:id="@+id/homeContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
     <!-- 固定区：位置固定、内容不可滚动 -->
     <LinearLayout
         android:id="@+id/headerFixed"
@@ -953,5 +972,23 @@
         </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </ScrollView>
+
+    </LinearLayout>
+
+    <!-- v4.3.0：「音乐」Tab 内容（新增层，不影响首页与既有自动化逻辑） -->
+    <include
+        android:id="@+id/musicPage"
+        layout="@layout/view_music_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    </FrameLayout>
+
+    <!-- v4.3.0：底部导航（首页 / 音乐） -->
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/view_bottom_nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
 </LinearLayout>
