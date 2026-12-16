@@ -11,6 +11,12 @@ object ChangeLog {
     const val TITLE_EXPANDED = "版本更新预览  ▴"
 
     val CONTENT: String = """
+        v4.2.2
+        · 接入腾讯 Bugly 崩溃监控：App 崩溃自动收集并上报（debug / release 均生效），便于定位闪退问题
+        · 合规采集：不主动采集设备唯一标识与真实机型；崩溃监控初始化独立隔离，SDK 异常不影响 App 主流程
+        · 隐藏调试入口：关于页「版本号」连点 5 次并二次确认，可主动触发一次测试崩溃，用来验证上报链路是否正常
+        · 应用入口新增 Application 初始化节点，其余功能与 v4.2.1 保持一致
+
         v4.2.0
         · 修复汽水音乐「已安装却识别不到」：改为以主包名 com.luna.music 为主的放开式识别
           （主包名精确 → 已安装列表前缀匹配兼容渠道变体包 → Shizuku pm list packages 兜底），

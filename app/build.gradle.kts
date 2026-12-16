@@ -23,8 +23,8 @@ android {
         applicationId = "com.shangyin.auto"
         minSdk = 26
         targetSdk = 34
-        versionCode = 55
-        versionName = "4.2.1"
+        versionCode = 56
+        versionName = "4.2.2"
     }
 
     signingConfigs {
@@ -87,4 +87,7 @@ dependencies {
     // Shizuku
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
+
+    // v4.2.2 崩溃监控：腾讯 Bugly（4.x 单包已内置 native so，无需额外 lib 包依赖）
+    implementation("com.tencent.bugly:crashreport:4.1.9.3")
 }

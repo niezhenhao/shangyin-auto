@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.2.1**（正式版，release 正式签名，内置防盗版校验）
+- 版本：**4.2.2**（正式版，release 正式签名，内置防盗版校验，已接入崩溃监控）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,24 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.2.1/ShangYin-v4.2.1-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.2.1/ShangYin-v4.2.1-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.2.1 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.2.1 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.2.2/ShangYin-v4.2.2-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.2.2/ShangYin-v4.2.2-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.2.2 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.2.2 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.2.2 更新（正式版 · 接入 Bugly 崩溃监控 + 隐藏调试入口）
+
+| 项 | 4.2.2 的变化 |
+| --- | --- |
+| 崩溃监控 | 接入腾讯 Bugly Android SDK（`com.tencent.bugly:crashreport:4.1.9.3`，Maven Central，单包已内置 native so），App 崩溃自动收集并上报，debug 与 release 均生效 |
+| 初始化隔离 | 崩溃监控初始化放在独立 `Application`（`ShangYinApp`）里单独 try-catch，SDK 缺失或初始化异常一律静默跳过，不影响 App 主流程 |
+| 合规 | 不主动采集设备唯一标识（关闭 SDK 设备号采集），上报机型固定为 `unknown`，不采集真实机型 |
+| 触发方式（隐藏入口） | 打开 App → 关于卡片「版本号」**连点 5 次**（每次间隔需小于 1.5 秒，否则计数重置）→ 弹出二次确认框 → 点「触发崩溃」即抛出一次测试 Java 崩溃，App 闪退退出，崩溃信息经 Bugly 上报；点「取消」不会触发。SDK 未初始化成功时不触发并提示 |
+| 混淆 | release 当前未开启混淆（`isMinifyEnabled=false`），无需额外符号还原配置；后续若开启，保留 Bugly 官方 proguard 规则即可正常还原堆栈 |
+| 版本 | versionCode 56 / versionName 4.2.2，minSdk 26 / targetSdk 34 保持不变；签名证书与历史正式版一致（SHA-256 `217c51d9867cf761f05a1486be42a38387e889712aa0ffcaa566275f7a51180e`，可覆盖升级，v2/v3 均通过） |
+| 包信息 | dist/ShangYin-v4.2.2-release.apk，48,596,546 字节，SHA-256 `F11D9FA68E9509E6EFD1D9D0791FF38E1FF81AA79453BF805E255838B2BE6704` |
 
 ## 4.2.1 更新（正式版 · 领取奖励页识别修复 + 汽水音乐入口导航）
 

@@ -34,6 +34,7 @@ import com.shangyin.auto.util.IntegrityGuard
 import com.shangyin.auto.util.LogBus
 import com.shangyin.auto.util.ShizukuUtil
 import com.shangyin.auto.util.UpdateChecker
+import com.tencent.bugly.crashreport.CrashReport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,6 +62,10 @@ class MainActivity : AppCompatActivity() {
         private const val KIND_IDLE = 2
         private const val KIND_SEQ = 3
         private const val REQ_SHIZUKU = 3001
+
+        /** v4.2.2 隐藏调试入口：连点版本号的触发次数与断点重置间隔 */
+        private const val VERSION_TAP_TRIGGER_COUNT = 5
+        private const val VERSION_TAP_RESET_MS = 1500L
     }
 
     private val shizukuPermissionListener =
@@ -182,6 +187,21 @@ class MainActivity : AppCompatActivity() {
             packageManager.getPackageInfo(packageName, 0).versionName
         }.getOrDefault("4.2.0")
         b.tvAboutVersion.text = aboutVersion
+
+        // v4.2.2 隐藏调试入口：关于卡片版本号连点 5 次 + 二次确认，触发一次测试崩溃验证 Bugly 上报链路
+        // 断点重置 1.5 秒，正常使用不会误触；二次确认弹窗默认焦点在「取消」上
+        var versionTapCount = 0
+        var lastVersionTapAt = 0L
+        b.tvAboutVersion.setOnClickListener {
+            val now = System.currentTimeMillis()
+            if (now - lastVersionTapAt > VERSION_TAP_RESET_MS) versionTapCount = 0
+            lastVersionTapAt = now
+            versionTapCount++
+            if (versionTapCount >= VERSION_TAP_TRIGGER_COUNT) {
+                versionTapCount = 0
+                confirmTestCrash()
+            }
+        }
         b.tvChangelog.text = ChangeLog.CONTENT
         b.tvChangelogTitle.text = ChangeLog.TITLE_COLLAPSED
         b.tvChangelogTitle.setOnClickListener {
@@ -562,6 +582,42 @@ class MainActivity : AppCompatActivity() {
                 awaitingAuth = false
                 LogBus.error("无法请求屏幕录制授权：${it.message}")
             }
+    }
+
+    /**
+     * v4.2.2 隐藏调试入口：二次确认后触发一次测试 Java 崩溃，用于验证 Bugly 上报链路是否通。
+     *
+     * 安全约束：
+     * - 只有关于卡片版本号连点 5 次才会进入这里，正常点击版本号不会触发；
+     * - 必须再点「触发崩溃」二次确认，默认焦点在「取消」，误点取消不会崩溃；
+     * - SDK 未初始化成功时不触发（避免只崩溃不上报的无效测试）。
+     */
+    private fun confirmTestCrash() {
+        if (isFinishing) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && isDestroyed) return
+        AlertDialog.Builder(this)
+            .setTitle("触发测试崩溃（调试用）")
+            .setMessage(
+                "将立即抛出一个未捕获的测试异常，App 会闪退退出。\n" +
+                    "崩溃信息会经 Bugly 上报，用于验证崩溃收集链路是否正常。\n\n" +
+                    "确认要继续吗？"
+            )
+            .setNegativeButton("取消", null)
+            .setPositiveButton("触发崩溃") { _, _ ->
+                val appId = runCatching { CrashReport.getAppID() }.getOrNull()
+                if (appId.isNullOrBlank()) {
+                    Toast.makeText(this, "Bugly 未初始化成功，已取消测试崩溃", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(
+                        this,
+                        "即将触发测试崩溃（App 会退出），请在 Bugly 后台确认上报",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    // 留出 Toast 展示时间后立即崩溃；此处不做异常捕获，否则测试崩溃不会真正发生
+                    b.root.postDelayed({ CrashReport.testJavaCrash() }, 600L)
+                }
+            }
+            .show()
     }
 
     /**
