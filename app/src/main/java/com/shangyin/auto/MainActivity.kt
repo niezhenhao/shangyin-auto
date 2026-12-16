@@ -23,7 +23,9 @@ import com.shangyin.auto.core.ChannelPref
 import com.shangyin.auto.core.Clicker
 import com.shangyin.auto.core.Platform
 import com.shangyin.auto.core.RunnerState
+import com.shangyin.auto.core.RunTips
 import com.shangyin.auto.core.SampleCollector
+import com.shangyin.auto.core.ScreenKeeper
 import com.shangyin.auto.databinding.ActivityMainBinding
 import com.shangyin.auto.service.AutoService
 import com.shangyin.auto.ui.GuideDialog
@@ -162,14 +164,14 @@ class MainActivity : AppCompatActivity() {
 
         val verName = runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.1.8")
+        }.getOrDefault("4.1.9")
         // v4.1.6 为正式版：标题栏只显示版本号，不再标注「测试版」
         b.tvVersion.text = "v" + verName
 
         // 关于卡片：版本号与标题栏保持一致；版本更新预览默认折叠，点击标题展开 / 收起
         val aboutVersion = "v" + runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.1.8")
+        }.getOrDefault("4.1.9")
         b.tvAboutVersion.text = aboutVersion
         b.tvChangelog.text = ChangeLog.CONTENT
         b.tvChangelogTitle.text = ChangeLog.TITLE_COLLAPSED
@@ -390,6 +392,11 @@ class MainActivity : AppCompatActivity() {
         val mode = RunnerState.mode
         val running = mode != RunnerState.Mode.IDLE
         val cur = RunnerState.platform
+        // v4.1.9 防息屏：运行期间本页也保持屏幕常亮（Service 侧的唤醒锁保证退到后台依然生效）
+        runCatching {
+            if (running) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         val detail = when (mode) {
             RunnerState.Mode.RUNNING ->
                 if (RunnerState.paused) "已暂停｜已点击 ${RunnerState.clicks} 次｜最近命中 ${RunnerState.lastHit}"
@@ -491,6 +498,15 @@ class MainActivity : AppCompatActivity() {
     // ---------------- 动作 ----------------
 
     private fun begin(kind: Int, platform: Platform = Platform.QISHUI) {
+        // v4.1.9：首次启动先弹「小建议」，用户确认后再继续授权与启动；选过「不再提示」则直接进入
+        if (RunTips.shouldShow(this)) {
+            RunTips.show(this) { beginInternal(kind, platform) }
+            return
+        }
+        beginInternal(kind, platform)
+    }
+
+    private fun beginInternal(kind: Int, platform: Platform = Platform.QISHUI) {
         // 两项任务互斥：另一项在跑时必须先停止，避免共用采集与悬浮条
         if (RunnerState.mode != RunnerState.Mode.IDLE && RunnerState.platform != platform) {
             LogBus.warn("「${RunnerState.platform.label}自动看广告」正在运行，已拦截「${platform.label}自动看广告」启动")
@@ -580,6 +596,8 @@ class MainActivity : AppCompatActivity() {
     private fun stopAll() {
         startService(AutoService.stopIntent(this).apply { setPackage(packageName) })
         RunnerState.stop()
+        // v4.1.9 防息屏：停止时立即释放唤醒锁，避免屏幕一直亮着
+        ScreenKeeper.release()
         refreshState()
         Toast.makeText(this, "已停止", Toast.LENGTH_SHORT).show()
     }

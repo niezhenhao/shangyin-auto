@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.1.8**（正式版，release 正式签名，内置防盗版校验）
+- 版本：**4.1.9**（正式版，release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,21 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.8/ShangYin-v4.1.8-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.8/ShangYin-v4.1.8-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.8 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.8 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.9/ShangYin-v4.1.9-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.9/ShangYin-v4.1.9-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.9 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.9 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.1.9 更新（正式版 · 倒计时结束后正常关闭广告页 + 防息屏 + 启动「小建议」弹窗）
+
+| 项 | 4.1.9 的变化 |
+| --- | --- |
+| 倒计时结束后正常关闭广告页（修复） | 汽水音乐广告页倒计时走完后会切到「领取奖励 / 恭喜获得 / 立即打开」这类结果页，右上角角标同时变成「领取成功 ×」。旧逻辑把这一页当成了新的奖励浮层，直接去点「领取奖励」，结果广告页没关就跳走了。4.1.9 增加结果页识别：一旦判定广告已播完（出现「领取成功」角标，或倒计时归零/消失）且页面出现结果页文案，就**优先点右上角 × 关闭广告页**；命中「领取奖励 / 恭喜获得 / 立即领取」等结果页时也先把这一层关掉再回到目标页，不再直接领取跳走。顶部角标没识别出来时，只要出现「立即打开 / 立即下载 / 了解详情」这类外跳按钮，同样按广告落地页处理、先关闭 |
+| 启动后「小建议」弹窗 | 点击任一平台启动（含一键启动）后弹出一次性建议弹窗，内容为：关闭手机音量或直接静音，避免广告声音干扰；保持充电与网络稳定；运行中不要切换应用或锁屏；保持屏幕常亮。提供「知道了 / 不再提示」两个选项，选择后持久化，之后启动不再重复打扰 |
+| 防息屏 | 启动脚本后自动保持屏幕常亮：主界面用 `FLAG_KEEP_SCREEN_ON`，运行期额外持有 `PARTIAL_WAKE_LOCK`（`ScreenKeeper`），避免息屏后无障碍 / Shizuku 通道断开、还要重新获取权限；停止、主循环结束、异常与 `onDestroy` 时全部释放，不会长期占着不灭屏 |
+| 版本 | versionCode 53 / versionName 4.1.9，关于卡片版本兜底值同步为 4.1.9，签名证书与历史正式版一致（SHA-256 `217c51d9867cf761f05a1486be42a38387e889712aa0ffcaa566275f7a51180e`，可覆盖升级，v2/v3 均通过）。包信息：dist/ShangYin-v4.1.9-release.apk，47,449,292 字节，SHA-256 `A2708ECD6571C4447CC394F3892812F86A00E619D4D1FF9C2AA8C900F09B2D74` |
 
 ## 4.1.8 更新（正式版 · 广告倒计时判定加长 + 一键启动置顶 + 点启动立即拉起前台）
 

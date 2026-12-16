@@ -24,6 +24,7 @@ import com.shangyin.auto.core.KugouRunner
 import com.shangyin.auto.core.QqRunner
 import com.shangyin.auto.core.RunnerState
 import com.shangyin.auto.core.ScreenCapture
+import com.shangyin.auto.core.ScreenKeeper
 import com.shangyin.auto.core.SequenceRunner
 import com.shangyin.auto.overlay.FloatingPanel
 import com.shangyin.auto.util.IntegrityGuard
@@ -226,6 +227,8 @@ class AutoService : Service() {
 
         showPanelIfAllowed()
         updateNotification()
+        // v4.1.9 防息屏：进入运行后持屏幕常亮 + CPU 唤醒锁，停止/结束/异常时在 finally 与 onDestroy 释放
+        ScreenKeeper.acquire(this)
 
         if (idle) {
             LogBus.info("待命模式：用悬浮条上的「模拟」开始试跑")
@@ -241,6 +244,8 @@ class AutoService : Service() {
                 LogBus.error("运行异常：${t.message}")
             } finally {
                 LogBus.info("主循环已结束")
+                // v4.1.9 防息屏：正常结束与运行异常都必须释放唤醒锁
+                ScreenKeeper.release()
                 RunnerState.stop()
                 stopSelf()
             }
@@ -323,6 +328,8 @@ class AutoService : Service() {
         panel?.dispose()
         panel = null
         seqMode = false
+        // v4.1.9 防息屏：用户主动停止时立即释放
+        ScreenKeeper.release()
         RunnerState.stop()
         LogBus.info("已停止")
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -337,6 +344,8 @@ class AutoService : Service() {
         capture?.stop()
         ocr?.close()
         panel?.dispose()
+        // v4.1.9 防息屏：服务销毁兜底释放，避免唤醒锁泄漏
+        ScreenKeeper.release()
         super.onDestroy()
     }
 

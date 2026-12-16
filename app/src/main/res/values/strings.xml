@@ -67,4 +67,8 @@
     <string name="cloud_sample_off">关</string>
     <string name="btn_cloud_export">导出样本</string>
     <string name="cloud_beta_tag">正式版</string>
+    <string name="tips_title">小建议</string>
+    <string name="tips_ok">知道了</string>
+    <string name="tips_never">不再提示</string>
+    <string name="tips_dont_show">不再提示（下次启动直接进入）</string>
 </resources>

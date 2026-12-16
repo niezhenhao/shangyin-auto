@@ -107,6 +107,9 @@ class AutoRunner(
     /** v4.1.8：首次见到广告页的时间戳，倒计时守卫用它算「无倒计时文案」时的页面停留时长 */
     private var adSeenAt = 0L
 
+    /** v4.1.9：结果页（领取奖励/恭喜获得）日志节流，避免每轮刷屏 */
+    private var lastResultPageLogAt = 0L
+
     // ---- v3.9.3 会员期数到账终止态 ----
     /** 命中「第 30 日畅听」等会员期数到账文案后置 true，主循环下一轮直接退出 */
     private var halted = false
@@ -257,6 +260,17 @@ class AutoRunner(
 
         // ---------- A. 广告条已消失：可能已自动关闭并回落到免费听歌页 ----------
         if (!adPresent) {
+            // A0. v4.1.9 修复：顶部「广告 / 领取成功」角标没被 OCR 认出来时，只要页面同时出现
+            //     「立即打开 / 立即下载 / 了解详情」这类外跳按钮和「领取奖励 / 恭喜获得」等结果文案，
+            //     就说明这层还是广告落地页，必须先点右上角 × 关闭，绝不能把「领取奖励」当浮层点掉而跳走。
+            //     只有外跳按钮命中才算，避免误伤 App 自己的免费听页面（那里的「领取奖励」要正常点）。
+            if (QishuiText.landingPageHit(items, vw, vh) && QishuiText.resultPageHit(items, vw, vh)) {
+                if (now - lastResultPageLogAt > 5_000L) {
+                    lastResultPageLogAt = now
+                    LogBus.info("广告已播完并出现领取结果页，先点右上角 × 关闭该页（不领取、不跳转）")
+                }
+                return closeAd(items, frame, force = true)
+            }
             val claim = if (panel) QishuiText.panelClaimHit(items, vw, vh) else null
             if (claim != null && claimTries < AutoConfig.maxClaimTries) {
                 return tryClaim(claim, "奖励面板")
@@ -288,8 +302,24 @@ class AutoRunner(
         }
         if (adEnterAt == 0L) adEnterAt = now
 
-        // B1. 面板优先：有可点的领取按钮就先领，领到再关广告
-        if (panel) {
+        // B0. v4.1.9 修复：广告已播完（出现「领取成功」角标，或倒计时已归零/消失）且页面主体出现
+        //     「领取奖励 / 恭喜获得 / 立即打开」等结果页文案时，说明广告已切到领奖结果页。
+        //     此时必须优先点右上角 × 关闭广告页，绝不能再把结果页当成奖励浮层去点「领取奖励」，
+        //     否则会直接跳走、广告页一直没关。广告还在播时不做此判定，避免误关。
+        val adOver = adDone || AdCountdown.allowClose(
+            "汽水音乐", items, vh, AutoConfig.adCountdownMinSec,
+            adSeenAt, AutoConfig.adNoCountdownMinStayMs, now
+        )
+        if (adOver && QishuiText.resultPageHit(items, vw, vh)) {
+            if (now - lastResultPageLogAt > 5_000L) {
+                lastResultPageLogAt = now
+                LogBus.info("倒计时结束并出现领取结果页，先点右上角 × 关闭广告页（不领取、不跳转）")
+            }
+            return closeAd(items, frame, force = true)
+        }
+
+        // B1. 面板优先：仅在广告页已消失（回到 App 内浮层）时才领取，广告页在场一律先关
+        if (panel && !adPresent) {
             val claim = QishuiText.panelClaimHit(items, vw, vh)
             if (claim != null && claimTries < AutoConfig.maxClaimTries) {
                 return tryClaim(claim, "奖励面板")
@@ -341,11 +371,12 @@ class AutoRunner(
         }
         if (now - endSince < AutoConfig.adEndWaitMs) return false
 
-        // B4. 收尾前最后确认一次面板（可能刚弹出）
-        if (panel && claimTries < AutoConfig.maxClaimTries) {
-            val late = QishuiText.panelClaimHit(items, vw, vh)
-            if (late != null) return tryClaim(late, "奖励面板")
-        }
+        // B4. v4.1.9：广告页仍在场时不再补点「领取奖励」面板，直接进入关闭流程，
+        //     避免把结果页的领取按钮当成浮层按钮点掉而跳离广告页。
+        // if (panel && claimTries < AutoConfig.maxClaimTries) {
+        //     val late = QishuiText.panelClaimHit(items, vw, vh)
+        //     if (late != null) return tryClaim(late, "奖励面板")
+        // }
 
         // B5. 关闭广告
         return closeAd(items, frame)
@@ -403,7 +434,11 @@ class AutoRunner(
     // ------------------------------------------------------------------
     // 关闭广告 X：文字 → 图形 × → 固定坐标
     // ------------------------------------------------------------------
-    private suspend fun closeAd(items: List<OcrItem>, frame: Bitmap): Boolean {
+    private suspend fun closeAd(
+        items: List<OcrItem>,
+        frame: Bitmap,
+        force: Boolean = false
+    ): Boolean {
         val vw = frame.width
         val vh = frame.height
 
@@ -411,8 +446,12 @@ class AutoRunner(
         val closeNow = System.currentTimeMillis()
         if (adSeenAt <= 0L) adSeenAt = closeNow
         val waitedMs = closeNow - adSeenAt
-        val forceClose = waitedMs > AutoConfig.adMaxWaitMs + 30_000L
-        if (forceClose) {
+        // v4.1.9：来自「领取奖励 / 恭喜获得」结果页的关闭请求直接放行，
+        // 结果页上已没有倒计时文案，不能再用停留时长去等
+        val forceClose = force || waitedMs > AutoConfig.adMaxWaitMs + 30_000L
+        if (force) {
+            LogBus.info("命中领取结果页，直接点右上角 × 关闭，不再等倒计时")
+        } else if (forceClose) {
             LogBus.warn("广告页已停留 ${waitedMs / 1000}s，超过倒计时等待上限，按兜底流程尝试关闭")
         } else if (!AdCountdown.allowClose(
                 "汽水音乐", items, vh, AutoConfig.adCountdownMinSec,

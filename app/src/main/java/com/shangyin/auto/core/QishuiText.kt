@@ -41,7 +41,26 @@ object QishuiText {
         "再看一个", "恭喜", "已获得", "免费听歌", "免费畅听", "分钟"
     )
 
+    /**
+     * 广告播完后的「结果页 / 落地页」文案。
+     * v4.1.9：命中这些文案时说明广告已播完并进入结果页，必须先点右上角 × 关闭广告页，
+     * 绝不能再点「领取奖励」等按钮，否则会直接跳走而广告页一直没关。
+     */
+    private val resultPageKeys = listOf(
+        "领取奖励", "立即领取", "点击领取", "开心收下", "立即收下",
+        "立即打开", "立即下载", "恭喜获得", "免费听"
+    )
+
     private val glyphChars = charArrayOf('×', '✕', '✖', '╳', 'x', 'X', '✗', '☓')
+
+    /**
+     * 广告落地页专属的外跳按钮文案。
+     * v4.1.9：顶部广告条/角标都没认出来时，只靠这一组区分「广告落地页」与 App 自己的免费听页面，
+     * 避免把 App 内的「领取奖励」入口误判成广告页而不去点。
+     */
+    private val landingKeys = listOf(
+        "立即打开", "立即下载", "了解详情", "去逛逛", "去下载", "点击查看", "查看详情"
+    )
 
     /** 顶部广告条区域（占屏幕高度的比例） */
     private const val TOP_RATIO = 0.12f
@@ -86,7 +105,8 @@ object QishuiText {
     fun closePointX(item: OcrItem, frameWidth: Int): Float {
         if (frameWidth <= 0) return item.cx
         if (hasGlyphChar(item.text) && item.hasBox) {
-            return item.rightAnchor(0.90f)
+            // v4.1.9：× 字形实测在宽框右端 0.90~0.93 之间，取 0.94 更贴近 × 中心，避免点到「成功」二字
+            return item.rightAnchor(0.94f)
         }
         return item.cx
     }
@@ -123,11 +143,48 @@ object QishuiText {
         return null
     }
 
+    /**
+     * 广告播完后进入的「结果页 / 落地页」。
+     * v4.1.9：命中即说明广告已播完并切到结果页（如「第19日免费听 + 领取奖励 + 立即打开」），
+     * 此时必须优先点右上角 × 关闭广告页，不允许直接领取跳走。
+     * 只看上半屏到中部（0.12~0.95），顶部「领取成功 ×」角标行本身不算结果页。
+     */
+    fun resultPageHit(items: List<OcrItem>, frameWidth: Int, frameHeight: Int): Boolean {
+        if (frameWidth <= 0 || frameHeight <= 0) return false
+        return items.any { item ->
+            val cy = item.cy / frameHeight
+            val cx = item.cx / frameWidth
+            if (cy < 0.12f || cy > 0.95f || cx < 0.05f || cx > 0.95f) return@any false
+            val n = TextMatch.normalize(item.text)
+            if (n.isEmpty() || AutoConfig.excludeKeys.any { it in n }) return@any false
+            resultPageKeys.any { it in n }
+        }
+    }
+
+    /**
+     * 广告落地页命中（严格判据）。
+     * v4.1.9：只在页面出现「立即打开 / 立即下载 / 了解详情」这类外跳按钮时成立，
+     * 用于顶部广告条未被识别、但页面其实还是广告落地页的场景，此时必须先点右上角 × 关闭。
+     */
+    fun landingPageHit(items: List<OcrItem>, frameWidth: Int, frameHeight: Int): Boolean {
+        if (frameWidth <= 0 || frameHeight <= 0) return false
+        return items.any { item ->
+            val cy = item.cy / frameHeight
+            val cx = item.cx / frameWidth
+            if (cy < 0.12f || cy > 0.95f || cx < 0.05f || cx > 0.95f) return@any false
+            val n = TextMatch.normalize(item.text)
+            if (n.isEmpty() || AutoConfig.excludeKeys.any { it in n }) return@any false
+            landingKeys.any { it in n }
+        }
+    }
+
     private fun isPanelLine(raw: String): Boolean {
         val n = TextMatch.normalize(raw)
         if (n.isEmpty()) return false
         if (AutoConfig.excludeKeys.any { it in n }) return false
         if (n.startsWith("去浏览") || n.startsWith("去观看") || n.startsWith("去下载")) return false
+        // v4.1.9：结果页文案（领取奖励/立即打开等）不再视为奖励浮层，避免抢在关闭广告前点领取
+        if (resultPageKeys.any { it in n }) return false
         if (hasGlyphChar(raw) && n.length <= 2) return false
         return panelHints.any { it in n }
     }
