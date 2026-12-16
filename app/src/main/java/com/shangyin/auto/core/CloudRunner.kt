@@ -1086,12 +1086,14 @@ class CloudRunner(
 
     /** 拉起网易云音乐（优先 shell am，其次 startActivity） */
     private fun launchCloud(): Boolean {
+        // v4.2.0：先解析实际安装包名（兼容渠道变体包 / 包可见性受限场景）
+        val pkg = AppFinder.resolve(context, Platform.CLOUD)?.pkg ?: CloudConfig.PKG
         if (Clicker.channel() == Clicker.Channel.SHIZUKU) {
-            if (ShizukuUtil.exec("monkey -p ${CloudConfig.PKG} -c android.intent.category.LAUNCHER 1", 5000)) {
+            if (ShizukuUtil.exec("monkey -p $pkg -c android.intent.category.LAUNCHER 1", 5000)) {
                 return true
             }
         }
-        val intent = context.packageManager.getLaunchIntentForPackage(CloudConfig.PKG)
+        val intent = context.packageManager.getLaunchIntentForPackage(pkg)
             ?: return false
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         return runCatching { context.startActivity(intent); true }.getOrDefault(false)

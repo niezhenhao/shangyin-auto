@@ -1,4 +1,4 @@
-﻿package com.shangyin.auto
+package com.shangyin.auto
 
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,6 +18,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.shangyin.auto.a11y.TapService
+import com.shangyin.auto.core.AppFinder
 import com.shangyin.auto.core.ChangeLog
 import com.shangyin.auto.core.ChannelPref
 import com.shangyin.auto.core.Clicker
@@ -113,25 +114,33 @@ class MainActivity : AppCompatActivity() {
         }
 
     /**
-     * v4.1.8：点平台启动后立刻把目标 App 拉回前台，不再等待 Runner 内部的前置识别步骤。
+     * 点平台启动后立刻把目标 App 拉回前台，不再等待 Runner 内部的前置识别步骤。
+     * v4.2.0：包名识别改走 [AppFinder]（主包名精确 → 已安装列表前缀匹配 → Shizuku 兜底），
+     * 不再用单点 getLaunchIntentForPackage 判断是否安装；拉起时用实际安装的包名。
      * 优先用 Shizuku 的 monkey（可跨应用直接叫到前台），没有 Shizuku 时退回系统 Intent，
      * 两条路都失败时明确在日志与 Toast 里提示，不静默。
      */
     private fun launchTargetNow(platform: Platform) {
-        val pkg = platform.pkg
         val label = platform.label
-        val intent = packageManager.getLaunchIntentForPackage(pkg)
-        if (intent == null) {
-            LogBus.warn("未检测到$label（$pkg）：请先安装后再启动，脚本仍在等待识别")
-            Toast.makeText(this, "未安装$label，无法拉起前台", Toast.LENGTH_LONG).show()
+        val app = AppFinder.resolve(this, platform)
+        if (app == null) {
+            LogBus.warn("未检测到$label（主包名 ${platform.pkg}）：请先安装后再启动，脚本仍在等待识别")
+            Toast.makeText(this, "未检测到$label，请先安装后再启动", Toast.LENGTH_LONG).show()
             return
         }
+        val pkg = app.pkg
+        val note = AppFinder.knownVersionNote(platform, app.versionName)
+        LogBus.ok(
+            "已识别$label：$pkg（版本 ${app.versionText}）" +
+                (if (app.variant) "（渠道变体包名，已按主包名前缀匹配）" else "") + note
+        )
+        val intent = packageManager.getLaunchIntentForPackage(pkg)
         lifecycleScope.launch {
             val byShell = withContext(Dispatchers.IO) {
                 ShizukuUtil.exec("monkey -p $pkg -c android.intent.category.LAUNCHER 1", 15000)
             }
             var ok = byShell
-            if (!ok) {
+            if (!ok && intent != null) {
                 ok = runCatching {
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
                     startActivity(intent)
@@ -164,14 +173,14 @@ class MainActivity : AppCompatActivity() {
 
         val verName = runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.1.9")
+        }.getOrDefault("4.2.0")
         // v4.1.6 为正式版：标题栏只显示版本号，不再标注「测试版」
         b.tvVersion.text = "v" + verName
 
         // 关于卡片：版本号与标题栏保持一致；版本更新预览默认折叠，点击标题展开 / 收起
         val aboutVersion = "v" + runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("4.1.9")
+        }.getOrDefault("4.2.0")
         b.tvAboutVersion.text = aboutVersion
         b.tvChangelog.text = ChangeLog.CONTENT
         b.tvChangelogTitle.text = ChangeLog.TITLE_COLLAPSED
@@ -498,12 +507,8 @@ class MainActivity : AppCompatActivity() {
     // ---------------- 动作 ----------------
 
     private fun begin(kind: Int, platform: Platform = Platform.QISHUI) {
-        // v4.1.9：首次启动先弹「小建议」，用户确认后再继续授权与启动；选过「不再提示」则直接进入
-        if (RunTips.shouldShow(this)) {
-            RunTips.show(this) { beginInternal(kind, platform) }
-            return
-        }
-        beginInternal(kind, platform)
+        // v4.2.0：每次启动都先弹「小建议」（四个平台、模拟、悬浮条、一键顺序启动全部走这里），只保留「知道了」
+        RunTips.show(this) { beginInternal(kind, platform) }
     }
 
     private fun beginInternal(kind: Int, platform: Platform = Platform.QISHUI) {

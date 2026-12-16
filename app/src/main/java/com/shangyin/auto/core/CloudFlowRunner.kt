@@ -2,6 +2,9 @@ package com.shangyin.auto.core
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
 import com.shangyin.auto.util.LogBus
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -72,7 +75,8 @@ class CloudFlowRunner(
         log("版本自适应：旧版=V1（拼图+领30分钟），新版=V2（领福利tab+领时长+天为单位奖励），按界面特征自动判定")
         try {
             if (!ensureCloud()) {
-                halt("网易云启动失败：前台一直没有切到 $PKG")
+                // v4.2.0：ensureCloud 内部已给出具体原因（未安装 / 手动启动超时），这里只在兜底时补一条
+                if (RunnerState.haltNotice.isBlank()) halt("网易云启动失败：前台一直没有切到 $PKG")
                 return
             }
             skipSplash()
@@ -166,31 +170,75 @@ class CloudFlowRunner(
 
     private suspend fun ensureCloud(): Boolean {
         val fg = driver.focus()
-        if (fg.pkg == PKG) {
+        if (isCloudForeground(fg.pkg)) {
             log("网易云已在前台（${fg.label}）")
             return true
         }
-        log("启动网易云（${driver.name}通道）")
-        driver.launch(PKG)
-        val deadline = System.currentTimeMillis() + 25000
+        // v4.2.0：放开式识别实际安装的包名（主包名精确 → 前缀变体 → Shizuku 兜底），兼容渠道变体包
+        val app = AppFinder.resolve(context, Platform.CLOUD)
+        if (app == null) {
+            warn("未检测到网易云音乐（主包名 $PKG）：请先安装后再启动")
+            halt("网易云音乐未安装：请安装后重试")
+            return false
+        }
+        if (app.variant) log("识别到网易云渠道变体包名：${app.pkg}（版本 ${app.versionText}）")
+        log("启动网易云（${driver.name}通道，${app.pkg} 版本 ${app.versionText}）")
+        driver.launch(app.pkg)
+        if (awaitCloudForeground(AUTO_LAUNCH_WAIT_MS)) {
+            ok("网易云已在前台，开始跳过开屏")
+            return true
+        }
+        // v4.2.0：自动拉起未成功（进程没起来 / 前台判定失败）→ 不再反复拉起，转手动启动引导，
+        // 让用户自己打开网易云（此时开屏广告还在），脚本接管后续流程
+        warn("未能自动拉起网易云（当前前台：${driver.focus().label}），转为手动启动引导")
+        guideManualLaunch()
+        if (awaitCloudForeground(MANUAL_LAUNCH_WAIT_MS)) {
+            ok("已检测到网易云在前台，脚本接管后续流程（跳过开屏 → 免费听）")
+            return true
+        }
+        halt("手动启动等待超时（${MANUAL_LAUNCH_WAIT_MS / 1000} 秒）：请手动打开网易云音乐后重新启动")
+        return false
+    }
+
+    /** 前台包名是否属于网易云（兼容变体包名） */
+    private fun isCloudForeground(pkg: String?): Boolean =
+        pkg != null && AppFinder.matchPkg(Platform.CLOUD, pkg)
+
+    /** 轮询等待网易云切到前台 */
+    private suspend fun awaitCloudForeground(timeoutMs: Long): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline && currentCoroutineContext().isActive) {
             val f = driver.focus()
-            if (f.pkg == PKG) {
-                ok("网易云已在前台：${f.label}")
+            if (isCloudForeground(f.pkg)) {
+                log("网易云已在前台：${f.label}")
                 return true
             }
             delay(700)
         }
-        return driver.focus().pkg == PKG
+        return isCloudForeground(driver.focus().pkg)
+    }
+
+    /** 手动启动引导：日志 + Toast + 悬浮条同步提示，不消耗开屏广告 */
+    private fun guideManualLaunch() {
+        val msg = "请手动打开「网易云音乐」：保持开屏广告原样，脚本会自动接管跳过开屏与后续免费听流程"
+        warn(msg)
+        RunnerState.lastHit = "等待手动打开网易云"
+        runCatching {
+            Handler(Looper.getMainLooper()).post {
+                runCatching { Toast.makeText(context, msg, Toast.LENGTH_LONG).show() }
+            }
+        }
     }
 
     private suspend fun skipSplash() {
         val start = System.currentTimeMillis()
         var cornerTried = false
         var outOfAppSince = 0L
+        // v4.2.0：是否见过开屏广告的任何特征（跳过 / 关闭广告 / 广告字样）
+        var adSignal = false
         while (System.currentTimeMillis() - start < 15000 && currentCoroutineContext().isActive) {
             val fg = driver.focus()
-            if (fg.pkg != PKG) {
+            if (!isCloudForeground(fg.pkg)) {
                 // 开屏可能被第三方广告页接管
                 if (outOfAppSince == 0L) outOfAppSince = System.currentTimeMillis()
                 if (System.currentTimeMillis() - outOfAppSince > 5000) {
@@ -211,6 +259,7 @@ class CloudFlowRunner(
                 log("开屏结束（${(System.currentTimeMillis() - start) / 1000}s）")
                 return
             }
+            if (find(ns, "广告", "跳过", "Skip", "关闭广告") != null) adSignal = true
             val skip = find(ns, "跳过", "Skip", "关闭广告")
             if (skip != null) {
                 ok("开屏广告 → 点「${skip.text}」")
@@ -219,15 +268,22 @@ class CloudFlowRunner(
                 delay(1000)
                 continue
             }
-            if (!cornerTried && System.currentTimeMillis() - start > 3000) {
+            if (!cornerTried && adSignal && System.currentTimeMillis() - start > 3000) {
                 cornerTried = true
                 tapAt(screenW - screenW / 12, screenH / 18, "开屏右上角兜底")
                 delay(800)
                 continue
             }
+            // v4.2.0：本次没有开屏广告（既无跳过按钮、也无任何广告特征）→ 不干等，直接进免费听页流程
+            if (!adSignal && System.currentTimeMillis() - start > NO_SPLASH_WAIT_MS) {
+                log("未检测到开屏广告（本次无开屏），直接进入免费听页流程")
+                return
+            }
             delay(400)
         }
-        warn("开屏阶段超时 15s，继续后续流程")
+        // v4.2.0：开屏阶段没跟上也不代表流程失败，明确告知后继续，绝不因找不到开屏页卡住或退出
+        if (adSignal) warn("开屏阶段到 15s 上限仍未关闭广告，继续进入免费听页流程")
+        else log("开屏阶段未发现广告（无开屏场景），继续进入免费听页流程")
     }
 
     // ===================== 免费听页 =====================
@@ -1440,6 +1496,19 @@ class CloudFlowRunner(
         const val HWID_PKG = "com.huawei.hwid"
 
         const val DEFAULT_STAY_MS = 12000L
+
+        /** v4.2.0：脚本自动拉起网易云的等待时长，超时即转手动启动引导（不再反复拉起消耗开屏） */
+        const val AUTO_LAUNCH_WAIT_MS = 25000L
+
+        /** v4.2.0：手动启动引导的最长等待时长，用户自己打开网易云后脚本立即接管 */
+        const val MANUAL_LAUNCH_WAIT_MS = 120_000L
+
+        /**
+         * v4.2.0：无开屏广告判定窗口。
+         * 开屏阶段超过该时长仍没看到任何「跳过 / 关闭广告 / 广告」特征，且前台一直在网易云，
+         * 直接判定为「本次没有开屏广告」，进入免费听页流程，避免干等 15s 或误判卡住。
+         */
+        const val NO_SPLASH_WAIT_MS = 8000L
 
         /**
          * v4.1.4：第三方落地页最短停留。

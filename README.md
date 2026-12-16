@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.1.9**（正式版，release 正式签名，内置防盗版校验）
+- 版本：**4.2.0**（正式版，release 正式签名，内置防盗版校验）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,21 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.1.9/ShangYin-v4.1.9-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.1.9/ShangYin-v4.1.9-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.1.9 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.1.9 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.2.0/ShangYin-v4.2.0-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.2.0/ShangYin-v4.2.0-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.2.0 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.2.0 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.2.0 更新（正式版 · 汽水音乐识别修复 + 网易云无开屏兼容 + 每次启动「小建议」）
+
+| 项 | 4.2.0 的变化 |
+| --- | --- |
+| 汽水音乐识别修复 | 修掉「已安装却提示未安装」：识别改为以主包名 `com.luna.music` 为主（精确 → 已安装列表前缀匹配兼容渠道变体包 → Shizuku `pm list packages` 兜底），不再依赖具体版本号白名单；内置已知版本清单只做展示与适配提示，未收录版本照常识别与运行 |
+| 网易云无开屏广告兼容 | 自动拉起没成功（进程没起 / 前台判定失败）时转手动启动引导，提示手动打开网易云后脚本自动接管，不再反复拉起把开屏广告消耗掉；无开屏广告时直接进入免费听页流程，不会卡住或退出 |
+| 每次启动「小建议」 | 「小建议」改为每次启动前都弹出（四个平台与一键启动），去掉「不再提示」，只保留「知道了」 |
+| 版本 | versionCode 54 / versionName 4.2.0，签名与历史正式版一致（SHA-256 `217c51d9867cf761f05a1486be42a38387e889712aa0ffcaa566275f7a51180e`，可覆盖升级，v2/v3 均通过）；dist/ShangYin-v4.2.0-release.apk，47,464,936 字节，SHA-256 `50BA3BF9D8C47354C8F3967334EB0D0C3939037BF1205632C20C566314D0D5E4` |
 
 ## 4.1.9 更新（正式版 · 倒计时结束后正常关闭广告页 + 防息屏 + 启动「小建议」弹窗）
 
@@ -407,6 +416,7 @@ app/src/main/java/com/shangyin/auto/
 │   ├── KugouText.kt       # 3.5.0 酷狗文案归一化与页面判定
 │   ├── Platform.kt        # 3.1.0 三平台标识与互斥
 │   ├── ForegroundApp.kt   # 3.1.0 前台 App 判定
+│   ├── AppFinder.kt       # 4.2.0 目标应用放开式识别（主包名精确 / 前缀变体 / Shizuku 兜底）
 │   ├── CloudFlowRunner.kt # 4.1.6 网易云业务流程状态机（V1/V2 分支 / 「确定退出吗？」确认框识别为中继态 / V1 双广告链路继续观看 / 第三方停留达标再逐级返回 / 立即解锁收尾 / 阶段耗时日志 / 到账判定）
 │   ├── CloudProfile.kt    # 4.1.3 网易云界面版本画像（V1 旧版 / V2 新版特征词与自动判定）
 │   ├── UiDriver.kt        # 4.1.2 双通道执行层（无障碍 / Shizuku）

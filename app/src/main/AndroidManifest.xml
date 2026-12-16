@@ -18,6 +18,15 @@
         <package android:name="moe.shizuku.privileged.api" />
         <!-- 网易云音乐：用于第三方返回后按包名回拉 -->
         <package android:name="com.netease.cloudmusic" />
+        <!-- v4.2.0：四个目标平台全部显式声明，修掉 Android 11+ 包可见性导致的「已安装却识别不到」 -->
+        <package android:name="com.luna.music" />
+        <package android:name="com.tencent.qqmusic" />
+        <package android:name="com.kugou.android" />
+        <!-- 兜底：允许发现带桌面入口的应用，兼容各渠道改包名的变体包 -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application

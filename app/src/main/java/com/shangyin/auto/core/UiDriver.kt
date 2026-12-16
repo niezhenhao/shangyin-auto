@@ -179,7 +179,11 @@ class A11yDriver(private val appContext: Context) : UiDriver {
     override fun launch(pkg: String): Boolean {
         val intent = runCatching {
             appContext.packageManager.getLaunchIntentForPackage(pkg)
-        }.getOrNull() ?: return false
+        }.getOrNull()
+        if (intent == null) {
+            // v4.2.0：包可见性受限时 getLaunchIntentForPackage 可能返回 null，改用 Shizuku monkey 兜底拉起
+            return ShizukuUtil.exec("monkey -p $pkg -c android.intent.category.LAUNCHER 1", 8000)
+        }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         return runCatching { appContext.startActivity(intent) }.isSuccess
     }

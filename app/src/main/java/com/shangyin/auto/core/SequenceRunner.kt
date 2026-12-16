@@ -123,12 +123,14 @@ class SequenceRunner(
 
     /** 按包名拉起 App 主 Activity：Shizuku 可用走 monkey，否则走包管理器启动入口 Activity */
     private fun launch(target: Platform): Boolean {
+        // v4.2.0：先解析实际安装包名（兼容渠道变体包），避免包可见性限制下误判「未安装」
+        val pkg = AppFinder.resolve(context, target)?.pkg ?: target.pkg
         if (Clicker.channel() == Clicker.Channel.SHIZUKU) {
-            if (ShizukuUtil.exec("monkey -p ${target.pkg} -c android.intent.category.LAUNCHER 1", 6000)) {
+            if (ShizukuUtil.exec("monkey -p $pkg -c android.intent.category.LAUNCHER 1", 6000)) {
                 return true
             }
         }
-        val intent = context.packageManager.getLaunchIntentForPackage(target.pkg) ?: return false
+        val intent = context.packageManager.getLaunchIntentForPackage(pkg) ?: return false
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         return runCatching { context.startActivity(intent) }.isSuccess
     }
