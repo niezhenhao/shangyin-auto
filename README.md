@@ -13,6 +13,8 @@ AIGC:
 
 # 上音（ShangYin）
 
+麻烦有问题在lssues提出来，同时加上版本号，识别用的无障碍还是shizuku，加上截图
+
 把 PC 端 `qishui-auto` ：https://github.com/niezhenhao/qishuiNZH-auto
 ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
