@@ -169,7 +169,7 @@ class JsMusicSource(
 
     override fun checkHealth(): Pair<Boolean, String> {
         if (rawCode.isBlank()) return false to "脚本文件为空或不可读"
-        if (!engine.ensureStarted(35000)) {
+        if (!engine.ensureStarted(20000)) {
             return false to (engine.lastError ?: "脚本加载失败（超时）")
         }
         val platforms = supportedSources.ifEmpty { DEFAULT_PLATFORMS }.take(3)

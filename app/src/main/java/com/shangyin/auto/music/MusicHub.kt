@@ -35,6 +35,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -131,8 +134,8 @@ class MusicHub(
     // ------------------------------------------------------------------ 顶部导航
 
     private fun setupNav() {
-        b.bottomNav.navHome.setOnClickListener { switchTab(TAB_HOME) }
-        b.bottomNav.navMusic.setOnClickListener { switchTab(TAB_MUSIC) }
+        b.bottomNav.navHome.safeClick("ui") { switchTab(TAB_HOME) }
+        b.bottomNav.navMusic.safeClick("ui") { switchTab(TAB_MUSIC) }
     }
 
     private fun switchTab(tab: Int) {
@@ -153,16 +156,16 @@ class MusicHub(
     // ------------------------------------------------------------------ 搜索
 
     private fun setupSearch() {
-        b.musicPage.btnSearch.setOnClickListener { performSearch() }
+        b.musicPage.btnSearch.safeClick("ui") { performSearch() }
         b.musicPage.etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                performSearch()
+                guard("搜索") { performSearch() }
                 true
             } else {
                 false
             }
         }
-        b.musicPage.btnSources.setOnClickListener { openSourceManager() }
+        b.musicPage.btnSources.safeClick("ui") { openSourceManager() }
     }
 
     private fun performSearch() {
@@ -198,7 +201,7 @@ class MusicHub(
             item.tvSongTitle.text = song.title
             item.tvSongArtist.text = if (song.artist.isBlank()) "未知歌手" else song.artist
             item.tvSongTag.text = song.sourceName
-            item.root.setOnClickListener { playFromList(index) }
+            item.root.safeClick("ui") { playFromList(index) }
             container.addView(
                 item.root,
                 LinearLayout.LayoutParams(
@@ -213,21 +216,21 @@ class MusicHub(
     // ------------------------------------------------------------------ 播放
 
     private fun setupPlayerControls() {
-        b.musicPage.btnPlayDisc.setOnClickListener {
+        b.musicPage.btnPlayDisc.safeClick("ui") {
             if (MusicPlayer.state.song == null) playFromList(0) else MusicPlayer.toggle()
         }
-        b.musicPage.tvNowPlaying.setOnClickListener {
+        b.musicPage.tvNowPlaying.safeClick("ui") {
             if (MusicPlayer.state.song == null) playFromList(0) else MusicPlayer.toggle()
         }
-        b.musicPage.btnPrev.setOnClickListener {
+        b.musicPage.btnPrev.safeClick("ui") {
             MusicPlayer.prev()
             ensureService()
         }
-        b.musicPage.btnNext.setOnClickListener {
+        b.musicPage.btnNext.safeClick("ui") {
             MusicPlayer.next()
             ensureService()
         }
-        b.musicPage.tvMode.setOnClickListener {
+        b.musicPage.tvMode.safeClick("ui") {
             val mode = MusicPlayer.cycleMode()
             toast("播放模式：${mode.label}")
         }
@@ -262,7 +265,7 @@ class MusicHub(
 
             override fun onStopTrackingTouch(bar: SeekBar?) = Unit
         })
-        b.musicPage.ivVolume.setOnClickListener {
+        b.musicPage.ivVolume.safeClick("ui") {
             val current = (MusicPlayer.currentVolume() * 100).toInt()
             val target = if (current > 0) 0 else mutedVolume.coerceAtLeast(30)
             b.musicPage.sbVolume.progress = target
@@ -352,13 +355,13 @@ class MusicHub(
             )
         }
 
-        binding.btnOnlineImport.setOnClickListener { openOnlineImport() }
-        binding.btnImportLocal.setOnClickListener {
+        binding.btnOnlineImport.safeClick("ui") { openOnlineImport() }
+        binding.btnImportLocal.safeClick("ui") {
             runCatching { importLauncher.launch("*/*") }
                 .onFailure { toast("无法打开文件选择器：${it.message}") }
         }
-        binding.btnHealthCheck.setOnClickListener { openHealthDialog() }
-        binding.btnSourceClose.setOnClickListener { dialog.dismiss() }
+        binding.btnHealthCheck.safeClick("ui") { openHealthDialog() }
+        binding.btnSourceClose.safeClick("ui") { dialog.dismiss() }
 
         managerDialog = dialog
         dialog.setOnDismissListener { if (managerDialog === dialog) managerDialog = null }
@@ -391,12 +394,12 @@ class MusicHub(
         } else {
             row.tvRowUrl.visibility = View.VISIBLE
             row.tvRowUrl.text = url
-            row.tvRowUrl.setOnClickListener { copyToClipboard(url) }
+            row.tvRowUrl.safeClick("ui") { copyToClipboard(url) }
         }
 
         val enabled = repo.isEnabled(source.id)
         row.btnRowToggle.text = if (enabled) "已启用" else "已停用"
-        row.btnRowToggle.setOnClickListener {
+        row.btnRowToggle.safeClick("ui") {
             repo.setEnabled(source.id, !enabled)
             dialog.dismiss()
             openSourceManager()
@@ -406,7 +409,7 @@ class MusicHub(
             row.btnRowDelete.visibility = View.GONE
         } else {
             row.btnRowDelete.visibility = View.VISIBLE
-            row.btnRowDelete.setOnClickListener {
+            row.btnRowDelete.safeClick("ui") {
                 val ok = repo.deleteSource(source.id)
                 repo.dropHealth(source.id)
                 toast(if (ok) "已删除音源：${source.displayName}" else "删除失败，文件可能已被占用")
@@ -431,7 +434,7 @@ class MusicHub(
     private fun openOnlineImport() {
         val binding = DialogOnlineImportBinding.inflate(LayoutInflater.from(activity))
         val dialog = AlertDialog.Builder(activity).setView(binding.root).create()
-        binding.btnImportClose.setOnClickListener { dialog.dismiss() }
+        binding.btnImportClose.safeClick("ui") { dialog.dismiss() }
         binding.tvImportHint.text = "每种音源都提供 GitHub 原始链接与加速链接，任一可用即可导入"
 
         binding.llCatalogList.removeAllViews()
@@ -440,9 +443,9 @@ class MusicHub(
             val item = ItemCatalogEntryBinding.inflate(inflater, binding.llCatalogList, false)
             item.tvCatalogTitle.text = entry.title
             item.tvCatalogUrl.text = entry.rawUrl
-            item.tvCatalogUrl.setOnClickListener { copyToClipboard(entry.rawUrl) }
-            item.btnCatalogRaw.setOnClickListener { startImport(binding, entry.rawUrl, entry.title) }
-            item.btnCatalogProxy.setOnClickListener { startImport(binding, entry.proxyUrl, entry.title) }
+            item.tvCatalogUrl.safeClick("ui") { copyToClipboard(entry.rawUrl) }
+            item.btnCatalogRaw.safeClick("ui") { startImport(binding, entry.rawUrl, entry.title) }
+            item.btnCatalogProxy.safeClick("ui") { startImport(binding, entry.proxyUrl, entry.title) }
             binding.llCatalogList.addView(
                 item.root,
                 LinearLayout.LayoutParams(
@@ -452,7 +455,7 @@ class MusicHub(
             )
         }
 
-        binding.btnDoImport.setOnClickListener {
+        binding.btnDoImport.safeClick("ui") {
             val url = binding.etImportUrl.text?.toString()?.trim().orEmpty()
             startImport(binding, url, "")
         }
@@ -528,8 +531,8 @@ class MusicHub(
     private fun showHealthDialog() {
         val binding = DialogSourceHealthBinding.inflate(LayoutInflater.from(activity))
         val dialog = AlertDialog.Builder(activity).setView(binding.root).create()
-        binding.btnHealthClose.setOnClickListener { dialog.dismiss() }
-        binding.btnRecheck.setOnClickListener { runHealthCheck(binding) }
+        binding.btnHealthClose.safeClick("ui") { dialog.dismiss() }
+        binding.btnRecheck.safeClick("ui") { runHealthCheck(binding) }
         healthDialog = dialog
         dialog.setOnDismissListener { if (healthDialog === dialog) healthDialog = null }
         dialog.show()
@@ -572,6 +575,14 @@ class MusicHub(
         }
     }
 
+    /**
+     * 音源可用性检测（v4.3.2 重做）。
+     *
+     * 旧实现逐个串行检测：导入的 lx 源每个都要在 WebView 里加载脚本，失败路径最长 ~35s，
+     * 5 个源串行就会长期停在「检测中…」（issue 截图即此现象），用户只能判定为「音源全部不可用」。
+     * 现改为：内置源 + 导入源并发（最多 4 路并行），每完成一个立刻刷新列表，
+     * 单个源异常只影响自己那一行，不阻塞其它源。
+     */
     private fun runHealthCheck(binding: DialogSourceHealthBinding) {
         if (!binding.btnRecheck.isEnabled) return
         binding.btnRecheck.isEnabled = false
@@ -581,21 +592,39 @@ class MusicHub(
                 ensureSourcesLoaded()
                 repo.all()
             }
-            for (source in sources) {
-                binding.tvHealthUpdated.text = "正在检测：${source.displayName}"
-                val pair = withContext(Dispatchers.IO) {
-                    runCatching { source.checkHealth() }
-                        .getOrElse { false to (it.message ?: "检测异常") }
+            if (sources.isEmpty()) {
+                binding.btnRecheck.isEnabled = true
+                binding.btnRecheck.text = "重新检测全部"
+                binding.tvHealthUpdated.text = "当前没有可检测的音源"
+                toast("当前没有可检测的音源")
+                return@launch
+            }
+            var done = 0
+            binding.tvHealthUpdated.text = "正在检测：共 ${sources.size} 个（并发）"
+            coroutineScope {
+                val gate = Semaphore(4)
+                sources.forEach { source ->
+                    launch(Dispatchers.IO) {
+                        gate.withPermit {
+                            val pair = runCatching { source.checkHealth() }
+                                .getOrElse { false to (it.message ?: "检测异常") }
+                            val record = SourceHealth(
+                                sourceId = source.id,
+                                name = source.displayName,
+                                status = healthStatusOf(pair.first, pair.second),
+                                detail = pair.second,
+                                updatedAt = System.currentTimeMillis()
+                            )
+                            runCatching { repo.updateHealth(record) }
+                            withContext(Dispatchers.Main) {
+                                done++
+                                binding.tvHealthUpdated.text =
+                                    "已完成 " + done + "/" + sources.size + "：" + source.displayName
+                                renderHealth(binding)
+                            }
+                        }
+                    }
                 }
-                val record = SourceHealth(
-                    sourceId = source.id,
-                    name = source.displayName,
-                    status = healthStatusOf(pair.first, pair.second),
-                    detail = pair.second,
-                    updatedAt = System.currentTimeMillis()
-                )
-                withContext(Dispatchers.IO) { repo.updateHealth(record) }
-                renderHealth(binding)
             }
             binding.btnRecheck.isEnabled = true
             binding.btnRecheck.text = "重新检测全部"
@@ -659,6 +688,29 @@ class MusicHub(
             manager.setPrimaryClip(android.content.ClipData.newPlainText("music_source_url", text))
             toast("链接已复制")
         }
+    }
+
+    /**
+     * v4.3.2 音乐模块全局兜底：任何 UI 入口抛出的异常都不得冒泡成进程崩溃。
+     *
+     * 触发场景（issue 反馈「点搜索结果闪退」）：解析音源、创建播放器、弹窗渲染、
+     * 权限请求等环节在特定机型/特定源上会抛 RuntimeException，
+     * 原先直接运行在点击回调里会直接把进程带崩；这里统一捕获并给出可见提示。
+     */
+    private inline fun guard(tag: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (t: Throwable) {
+            val reason = t.message ?: t.javaClass.simpleName
+            MusicSourceErrors.last = "音乐模块异常[$tag]：" + reason
+            runCatching { LogBus.error("音乐模块异常[$tag]：" + reason) }
+            runCatching { toast("操作失败（" + tag + "）：" + reason) }
+        }
+    }
+
+    /** 统一的点击入口：把回调包进 [guard]，异常只提示不崩溃 */
+    private fun View.safeClick(tag: String, action: () -> Unit) {
+        setOnClickListener { guard(tag) { action() } }
     }
 
     private fun toast(message: String) {
