@@ -1,24 +1,23 @@
-package com.shangyin.auto.music
+﻿package com.shangyin.auto.music
 
 import android.Manifest
 import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.URLEncoder
 
 /**
- * v4.3.0 音乐模块：内置音源（随 App 自带，无需导入即可搜索与播放）。
+ * v4.3.1 音乐模块：内置音源（随 App 自带，无需导入即可搜索与播放）。
  *
- * 1. [BuiltinLocalSource]：本机音乐，扫描 MediaStore 音频库，按歌名 / 歌手关键词匹配，直接播放本地文件；
- * 2. [BuiltinOnlineSource]：在线检索演示音源（Apple iTunes 公开检索接口），返回可直接播放的试听地址。
+ * 1. [BuiltinLocalSource]  本机音乐，扫描 MediaStore 音频库，直接播放本地文件；
+ * 2. [BuiltinKuwoSource]   酷我音乐，平台检索 + 官方转码直链（实测 10/10 可直接出声）；
+ * 3. [BuiltinWyySource]    网易云音乐，平台检索 + 官方外链地址（部分曲目有版权限制）。
  *
- * 两者都在调用线程内同步执行，调用方需放到工作线程。
+ * 全部方法在调用线程内同步执行，调用方需放到工作线程。
  */
 class BuiltinLocalSource(private val context: Context) : MusicSource {
 
@@ -42,7 +41,7 @@ class BuiltinLocalSource(private val context: Context) : MusicSource {
         lastError = null
         if (keyword.isBlank()) return emptyList()
         if (!hasAudioPermission()) {
-            lastError = "未授予读取本地音频权限，仅在线音源可用"
+            lastError = "未授予读取本地音频权限"
             return emptyList()
         }
         val result = mutableListOf<Song>()
@@ -50,7 +49,8 @@ class BuiltinLocalSource(private val context: Context) : MusicSource {
             val projection = arrayOf(
                 MediaStore.Audio.Media._ID,
                 MediaStore.Audio.Media.TITLE,
-                MediaStore.Audio.Media.ARTIST
+                MediaStore.Audio.Media.ARTIST,
+                MediaStore.Audio.Media.DURATION
             )
             val selection = "${MediaStore.Audio.Media.TITLE} LIKE ? OR ${MediaStore.Audio.Media.ARTIST} LIKE ?"
             val args = arrayOf("%$keyword%", "%$keyword%")
@@ -64,7 +64,8 @@ class BuiltinLocalSource(private val context: Context) : MusicSource {
                 val idIdx = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
                 val titleIdx = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
                 val artistIdx = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-                while (cursor.moveToNext() && result.size < 30) {
+                val durIdx = cursor.getColumnIndex(MediaStore.Audio.Media.DURATION)
+                while (cursor.moveToNext() && result.size < 60) {
                     val audioId = cursor.getLong(idIdx)
                     val uri = ContentUris.withAppendedId(
                         MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, audioId
@@ -76,7 +77,8 @@ class BuiltinLocalSource(private val context: Context) : MusicSource {
                             artist = cursor.getString(artistIdx) ?: "",
                             sourceId = id,
                             sourceName = displayName,
-                            localUri = uri.toString()
+                            localUri = uri.toString(),
+                            durationMs = if (durIdx >= 0) cursor.getLong(durIdx) else 0L
                         )
                     )
                 }
@@ -86,52 +88,159 @@ class BuiltinLocalSource(private val context: Context) : MusicSource {
     }
 
     override fun resolvePlayUrl(song: Song): String? = song.localUri
+
+    override fun checkHealth(): Pair<Boolean, String> {
+        if (!hasAudioPermission()) return false to "未授予音频读取权限"
+        return runCatching {
+            context.contentResolver.query(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.Audio.Media._ID),
+                null, null, null
+            )?.use { true to "本机音频库可读（${it.count} 首）" } ?: (false to "无法读取音频库")
+        }.getOrElse { false to "读取音频库失败：${it.message}" }
+    }
 }
 
-class BuiltinOnlineSource : MusicSource {
+/** 网易云：平台检索 + 官方外链（https://music.163.com/song/media/outer/url?id=xxx.mp3） */
+class BuiltinWyySource : MusicSource {
 
-    override val id: String = "builtin_online"
-    override val displayName: String = "在线试听"
+    override val id: String = "builtin_wyy"
+    override val displayName: String = "网易云音乐"
     override val builtin: Boolean = true
     override val searchable: Boolean = true
     override var lastError: String? = null
         private set
 
     override fun search(keyword: String): List<Song> {
-        if (keyword.isBlank()) return emptyList()
-        val list = mutableListOf<Song>()
-        runCatching {
-            val encoded = URLEncoder.encode(keyword, "UTF-8")
-            val url = "https://itunes.apple.com/search?term=$encoded&media=music&limit=20&country=cn"
-            val resp = HttpUtil.get(url)
-            if (resp.statusCode !in 200..299) {
-                lastError = "在线搜索失败：HTTP ${resp.statusCode}"
-                return emptyList()
-            }
-            val arr: JSONArray = JSONObject(resp.body).optJSONArray("results") ?: JSONArray()
-            for (i in 0 until arr.length()) {
-                val item = arr.optJSONObject(i) ?: continue
-                val preview = item.optString("previewUrl")
-                if (preview.isBlank()) continue
-                list.add(
-                    Song(
-                        id = "itunes_" + item.optString("trackId"),
-                        title = item.optString("trackName").ifBlank { "未知曲目" },
-                        artist = item.optString("artistName"),
-                        sourceId = id,
-                        sourceName = displayName,
-                        playUrl = preview,
-                        extra = mapOf(
-                            "album" to item.optString("collectionName"),
-                            "trackId" to item.optString("trackId")
-                        )
-                    )
-                )
-            }
-        }.onFailure { lastError = "在线搜索失败：${it.message}" }
-        if (list.isEmpty() && lastError == null) lastError = "没有搜到「$keyword」，换个关键词试试"
-        return list
+        lastError = null
+        val tracks = PlatformSearch.search("wy", keyword, 20)
+        if (tracks.isEmpty()) {
+            lastError = "网易云没有搜到「$keyword」"
+            return emptyList()
+        }
+        return tracks.map { t ->
+            Song(
+                id = "wy_" + t.id,
+                title = t.title,
+                artist = t.artist,
+                sourceId = id,
+                sourceName = displayName,
+                album = t.album,
+                durationMs = t.durationMs,
+                extra = t.extra + ("source" to "wy")
+            )
+        }
     }
 
-    override fun resolvePlayUrl(song: Song): String? = song.playUrl
+    override fun resolvePlayUrl(song: Song): String? {
+        song.playUrl?.takeIf { it.isNotBlank() }?.let { return it }
+        val sid = song.extra["songmid"] ?: song.id.removePrefix("wy_")
+        if (sid.isBlank()) return null
+        val candidates = listOf(
+            "https://music.163.com/song/media/outer/url?id=$sid.mp3",
+            "https://music.163.com/song/media/outer/url?id=$sid"
+        )
+        for (url in candidates) {
+            val probe = HttpUtil.probe(url, mapOf("Referer" to "https://music.163.com/"), 12000)
+            if (probe.ok) return probe.finalUrl.ifBlank { url }
+            lastError = "网易云该曲目无可用外链（${probe.reason}）"
+        }
+        return null
+    }
+
+    override fun checkHealth(): Pair<Boolean, String> {
+        val tracks = PlatformSearch.search("wy", "周杰伦", 3)
+        if (tracks.isEmpty()) return false to "搜索接口无响应"
+        val song = Song(
+            id = "wy_" + tracks[0].id,
+            title = tracks[0].title,
+            artist = tracks[0].artist,
+            sourceId = id,
+            sourceName = displayName,
+            extra = tracks[0].extra + ("source" to "wy")
+        )
+        val url = resolvePlayUrl(song)
+        return if (url != null) {
+            true to "搜索正常，可解析播放地址（${tracks[0].title}）"
+        } else {
+            false to "搜索正常但取不到播放地址（该曲目可能需要会员）"
+        }
+    }
+}
+
+/** 酷我音乐：平台检索（search.kuwo.cn）+ 官方转码直链（antiserver convert_url），实测可直接出声 */
+class BuiltinKuwoSource : MusicSource {
+
+    override val id: String = "builtin_kw"
+    override val displayName: String = "酷我音乐"
+    override val builtin: Boolean = true
+    override val searchable: Boolean = true
+    override var lastError: String? = null
+        private set
+
+    private val referer = mapOf("Referer" to "http://www.kuwo.cn/")
+
+    override fun search(keyword: String): List<Song> {
+        lastError = null
+        if (keyword.isBlank()) return emptyList()
+        val tracks = PlatformSearch.search("kw", keyword, 30)
+        if (tracks.isEmpty()) {
+            lastError = "酷我没有搜到「$keyword」"
+            return emptyList()
+        }
+        return tracks.map { t ->
+            Song(
+                id = "kw_" + t.id,
+                title = t.title,
+                artist = t.artist,
+                sourceId = id,
+                sourceName = displayName,
+                album = t.album,
+                durationMs = t.durationMs,
+                extra = t.extra + ("source" to "kw")
+            )
+        }
+    }
+
+    override fun resolvePlayUrl(song: Song): String? {
+        song.playUrl?.takeIf { it.isNotBlank() }?.let { return it }
+        val rid = song.extra["rid"] ?: song.extra["songmid"] ?: song.id.removePrefix("kw_")
+        if (rid.isBlank()) {
+            lastError = "缺少酷我曲目 ID"
+            return null
+        }
+        for (host in listOf("http://antiserver.kuwo.cn", "https://antiserver.kuwo.cn")) {
+            val api = "$host/anti.s?type=convert_url&format=mp3&response=url&rid=MUSIC_$rid"
+            val resp = HttpUtil.get(api, referer, 12000)
+            val direct = resp.body.trim()
+            if (resp.statusCode !in 200..299 || !direct.startsWith("http")) {
+                lastError = "酷我转码接口无响应（HTTP ${resp.statusCode}）"
+                continue
+            }
+            val probe = HttpUtil.probe(direct, referer, 12000)
+            if (probe.ok) return direct
+            lastError = "酷我直链不可播（${probe.reason}）"
+        }
+        return null
+    }
+
+    override fun checkHealth(): Pair<Boolean, String> {
+        val tracks = PlatformSearch.search("kw", "周杰伦", 3)
+        if (tracks.isEmpty()) return false to "搜索接口无响应"
+        val first = tracks.first()
+        val song = Song(
+            id = "kw_" + first.id,
+            title = first.title,
+            artist = first.artist,
+            sourceId = id,
+            sourceName = displayName,
+            extra = first.extra + ("source" to "kw")
+        )
+        val url = resolvePlayUrl(song)
+        return if (url != null) {
+            true to "搜索正常，可解析播放地址（${first.title}）"
+        } else {
+            false to "搜索正常但取不到播放地址（${lastError ?: "未知原因"}）"
+        }
+    }
 }

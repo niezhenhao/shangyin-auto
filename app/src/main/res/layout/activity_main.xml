@@ -8,12 +8,7 @@
     android:background="@color/bg"
     android:orientation="vertical">
 
-    <!-- v4.3.0：顶部搜索栏（右侧搜索框 + 左侧自定义音源入口），首页与音乐页共用 -->
-    <include
-        android:id="@+id/searchBar"
-        layout="@layout/view_top_search"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+    <!-- v4.3.1：搜索栏已整体移入「音乐」页，首页不再出现搜索框，只保留上音原有内容 -->
 
     <FrameLayout
         android:layout_width="match_parent"

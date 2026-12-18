@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.3.0**（正式版，release 正式签名，内置防盗版校验，已接入崩溃监控）
+- 版本：**4.3.1**（正式版，release 正式签名，内置防盗版校验，已接入崩溃监控）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,26 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.3.0/ShangYin-v4.3.0-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.3.0/ShangYin-v4.3.0-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.3.0 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.3.0 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.3.1/ShangYin-v4.3.1-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.3.1/ShangYin-v4.3.1-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.3.1 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.3.1 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.3.1 更新（正式版 · 首页与音乐页彻底分离 + 音源真正可用 + 播放功能可用）
+
+| 项 | 4.3.1 的变化 |
+| --- | --- |
+| 首页与音乐页分离 | 顶部搜索栏整体移入「音乐」页，首页不再出现搜索框，只保留上音原有内容（应用信息与更新、Shizuku / 通道 / 悬浮窗状态、汽水 / QQ / 酷狗 / 网易云四平台自动看广告卡片、权限中心、关于、运行日志）；音乐页为独立完整页面：标题区 + 音源入口 + 搜索框 + 搜索按钮 + 结果列表 + 底部常驻播放器，与首页互不干扰 |
+| 音源在线导入 | 「音源 → 在线导入」内置落雪音源清单全部 17 个条目（长青 / 飞长道 / fish / 花 / 草 / 幻音 / 聚合 等），每条同屏展示 GitHub 原始链接与 gh-proxy 加速链接，一键导入；也可粘贴任意落雪音源脚本 URL 导入，含 URL 校验、2MB 上限、超时与加速域名自动回退，失败可重试 |
+| 音源可用性检测 | 「音源可用性」列出全部音源（内置 + 已导入）名称与状态（可用 / 异常 / 失效），逐条执行「脚本加载 + 版本解析 + 一次真实请求」校验，附状态更新时间，支持「重新检测全部」，结果持久化 |
+| 脚本信息与启停 | 已导入脚本展示名称 / 版本 / 作者 / 来源（内置 / URL / 本地文件），支持启用开关与删除；落雪脚本的 `search` 与 `musicUrl` 双处理器均已接通，导入音源真正参与搜索 |
+| 播放能力 | 播放 / 暂停、可拖动进度条、当前时间与总时长、上一首 / 下一首、播放模式（顺序 / 单曲循环 / 随机）、音量调节、后台播放（前台 Service + 通知栏控制）、切换与播放失败自动跳过并提示 |
+| 内置可播源 | 内置音源改为「酷我音乐（主力，官方转码直链）+ 网易云音乐 + 本机音乐」，不导入任何脚本也能搜到歌并直接出声 |
+| 稳定性 | 四平台启动 / 模拟 / 悬浮窗与 Runner 逻辑一行未改；音源加载、搜索、取链接各自独立线程并单独异常隔离，不阻塞主流程 |
+| 版本 | versionCode 59 / versionName 4.3.1，minSdk 26 / targetSdk 34 保持不变；签名证书与历史正式版一致（SHA-256 `217c51d9867cf761f05a1486be42a38387e889712aa0ffcaa566275f7a51180e`，可覆盖升级，v2/v3 均通过） |
+| 包信息 | dist/ShangYin-v4.3.1-release.apk，49,232,283 字节，SHA-256 `60F607EE40BD00E7225A4DE35899862AD54BBACA94983B358ACFF810218E3CED` |
 
 ## 4.3.0 更新（正式版 · 底部导航与音乐页 + 右上搜索 + 自定义音源）
 
