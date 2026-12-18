@@ -32,6 +32,12 @@ object AdCountdown {
     /** 右上角找不到时，放宽到上半屏并限定语境词再找一次 */
     private const val UPPER_RATIO = 0.55f
 
+    /**
+     * v4.3.2：右上角「白色倒计时」的水平下界。
+     * 广告页右侧常另有黑/灰时间（如「第10日免费听」旁的时间），位置 + 文案长度可区分。
+     */
+    private const val RIGHT_MIN_X = 0.50f
+
     /** 两次等待日志的最小间隔，避免每轮刷屏 */
     private const val LOG_GAP_MS = 3000L
 
@@ -85,6 +91,11 @@ object AdCountdown {
         else items.maxOfOrNull { it.bottom.toInt() } ?: 0
         if (h <= 0) return null
 
+        // v4.3.2：优先读右上角那块白色的「XX秒后可领取奖励」。
+        //         同一屏右侧常另有黑/灰时间，位置 + 文案长度双重区分，避免读错对象。
+        val rightTop = items.filter { it.cy <= h * TOP_RATIO && it.cx >= RIGHT_MIN_X }
+        pickRightTop(rightTop)?.let { return it }
+
         val top = items.filter { it.cy <= h * TOP_RATIO }
         pick(top)?.let { return it }
 
@@ -92,6 +103,26 @@ object AdCountdown {
             it.cy <= h * UPPER_RATIO && HINT_WORDS.any { k -> it.text.contains(k) }
         }
         return pick(upper)
+    }
+
+    /**
+     * v4.3.2：右上角候选里挑最像倒计时的一条。
+     * 优先带倒计时语境词、且文案更长的那条（白色倒计时通常写满「01秒后可领取奖励」），
+     * 再按秒数取大，保持「宁可多等、绝不提前点叉」的既有语义。
+     */
+    private fun pickRightTop(list: List<OcrItem>): Info? {
+        if (list.isEmpty()) return null
+        val parsed = list.mapNotNull { item ->
+            val sec = parseSeconds(item.text) ?: return@mapNotNull null
+            Info(sec, item.text.trim(), item.cx, item.cy)
+        }
+        if (parsed.isEmpty()) return null
+        parsed.firstOrNull { it.remainSeconds <= 0 }?.let { return it }
+        return parsed.maxWithOrNull(
+            compareByDescending<Info> { COUNTDOWN_LIKE.any { k -> it.text.contains(k) } }
+                .thenByDescending { it.text.length }
+                .thenByDescending { it.remainSeconds }
+        )
     }
 
     private fun pick(list: List<OcrItem>): Info? {

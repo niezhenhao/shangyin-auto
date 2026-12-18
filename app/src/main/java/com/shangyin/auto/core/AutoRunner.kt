@@ -118,6 +118,12 @@ class AutoRunner(
      */
     private var adClosedAt = 0L
 
+    /** v4.3.2：本轮已尝试「取消 / 暂不 / 坚持退出」终止直播·下载类广告的次数 */
+    private var cancelTries = 0
+
+    /** v4.3.2：倒计时长时间不归零的降级逃生次数，超过上限直接结束本轮（禁止无限卡住） */
+    private var stallEscapes = 0
+
     /** v4.2.1：汽水音乐入口导航进度 0=待点底部「福利」 1=待点「免费听时长」 2=已完成/已放弃 */
     private var entryStep = 0
     private var entryTries = 0
@@ -230,9 +236,12 @@ class AutoRunner(
         // 1. 直播间误入判定
         val live = items.any { TextMatch.isLiveTop(it.text, it.cy, vh) }
         if (live) {
-            LogBus.warn("⚡ 检测到顶部[关注/更多直播]，退直播间")
+            // v4.3.2：同一条提示做节流，用户手动退出直播后不再每轮刷「退直播间」
+            LiveAdGuard.notice("live-top", "⚡ 检测到顶部[关注/更多直播]，退直播间")
             if (!dryRun) Clicker.back()
             RunnerState.lastHit = "退直播间"
+            // 已退过一次直播，说明用户的手动关闭被广告弹回，短时间内不再弹「找不到取消」提示
+            LiveAdGuard.mute("live-ad-no-cancel")
             delay(1500)
             return true
         }
@@ -334,6 +343,24 @@ class AutoRunner(
         }
         if (adEnterAt == 0L) adEnterAt = now
 
+        // B0-live. v4.3.2（GitHub issue 反馈）：广告页出现「进入直播 / 立即下载 / 软件商店」这类内容时，
+        //     倒计时读得再准也拿不到奖励——这类广告会把页面一直挂在直播页，用户手动关掉后还会被
+        //     自动弹回直播。改为优先点广告内的「取消 / 暂不 / 坚持退出」把这一层终止掉；
+        //     真的找不到取消按钮时才退回原有关闭 × 流程，保证不回归既有正常广告链路。
+        val liveAd = LiveAdGuard.liveOrDownloadAd(items)
+        if (liveAd != null) {
+            val cancel = LiveAdGuard.cancelButton(items, vw, vh)
+            if (cancel != null && cancelTries < AutoConfig.maxCancelTries) {
+                return cancelLiveAd(cancel, liveAd, vw)
+            }
+            if (cancel == null) {
+                LiveAdGuard.notice(
+                    "live-ad-no-cancel",
+                    "广告页出现「$liveAd」但没有可点的「取消」，先按关闭 × 流程处理"
+                )
+            }
+        }
+
         // B0-pre. v4.2.1 修复：× 已经点过、页面却仍回到「第19日免费听 + 领取奖励」结果页时
         //     （广告条还挂在顶部，属于广告 SDK 的回流页），必须点「领取奖励」推进下一个广告，
         //     不能继续重复点 ×——那样只会把关闭次数耗完并最终报「无法关闭」。
@@ -382,6 +409,22 @@ class AutoRunner(
 
         if (!ended) {
             phase = Phase.IN_AD
+
+            // B2-a. v4.3.2：倒计时还没读完，但广告层已被新弹窗覆盖 / 页面已切走
+            //       （issue 反馈「广告在剩余约 5 秒时直接弹出窗口，程序还在判断结束时间，
+            //       弹窗不能算时，导致一直卡住」）→ 立即中断旧倒计时判定，转入收尾。
+            val covered = LiveAdGuard.coveredByPopup(items)
+            if (covered != null) {
+                return popupInterrupt(items, frame, covered)
+            }
+
+            // B2-b. v4.3.2：倒计时长时间读不到归零（应用商店类广告「倒计时未归零」）
+            //       → 超时降级：点取消 / 返回键 / 结束本轮，绝不无限等。
+            val blockedNow = AdCountdown.blocker(items, vh)
+            if (LiveAdGuard.stalled(blockedNow, adEnterAt, AutoConfig.adMaxWaitMs, now)) {
+                return stallEscape(items, frame, blockedNow ?: "倒计时未归零")
+            }
+
             trySkip(items, frame)
             if (now - lastAdWarnAt > 10_000L) {
                 lastAdWarnAt = now
@@ -469,6 +512,109 @@ class AutoRunner(
     }
 
     // ------------------------------------------------------------------
+    // v4.3.2：直播 / 下载类广告的「取消」终止（issue 反馈主诉）
+    // ------------------------------------------------------------------
+
+    /**
+     * 点广告内的「取消 / 暂不 / 坚持退出」终止这一层。
+     *
+     * 与 closeAd 的分工：closeAd 是等倒计时归零后点右上角 ×（拿奖励的正路）；
+     * 这里是在广告已经把页面挂成直播页 / 下载页时**主动放弃奖励**，只求把这一层干掉，
+     * 避免「反复弹窗 + 自动跳回直播」。因此不受倒计时守卫限制。
+     */
+    private suspend fun cancelLiveAd(cancel: OcrItem, from: String, vw: Int): Boolean {
+        phase = Phase.CLOSE
+        cancelTries++
+        val nx = LiveAdGuard.cancelPointX(cancel, vw)
+        val x = (nx * capture.scaleX).toInt()
+        val y = (cancel.cy * capture.scaleY).toInt()
+        val text = cancel.text.trim()
+        val label = "取消广告(「$text」)"
+        LogBus.info("· 广告页出现「$from」，按 issue 反馈优先点「$text」终止该层 → ($x,$y)")
+        val done = tapSmart(x, y, listOf(text, "取消", "关闭", "跳过"), label)
+        if (!done) {
+            LogBus.error("点「$text」未生效：${Clicker.lastError()}")
+            delay(600)
+            return true
+        }
+        adClosedAt = System.currentTimeMillis()
+        LiveAdGuard.reset("close-fail")
+        delay(AutoConfig.cancelWaitMs)
+        // 这一层已放弃，回入口重新推进下一个广告
+        resetForNextAd()
+        return true
+    }
+
+    /**
+     * v4.3.2：广告中途弹出新窗口 / 页面被覆盖时的中断处理。
+     *
+     * 用户反馈「广告在剩余约 5 秒时直接弹出窗口，此时还在判断结束时间，弹窗不能算时，
+     * 导致一直卡住」。处理顺序：点弹窗里的取消类按钮 → 没有就返回键 → 清广告态回入口，
+     * 绝不再拿旧倒计时继续等。
+     */
+    private suspend fun popupInterrupt(items: List<OcrItem>, frame: Bitmap, popup: String): Boolean {
+        phase = Phase.CLOSE
+        LogBus.info("倒计时等待中检测到弹窗「$popup」覆盖广告页，立即中断倒计时判定并转入收尾")
+        adSeenAt = 0L
+        val vw = frame.width
+        val vh = frame.height
+        val cancel = LiveAdGuard.cancelButton(items, vw, vh)
+        if (cancel != null) {
+            val text = cancel.text.trim()
+            val x = (LiveAdGuard.cancelPointX(cancel, vw) * capture.scaleX).toInt()
+            val y = (cancel.cy * capture.scaleY).toInt()
+            val ok = tapSmart(x, y, listOf(text, "取消", "关闭"), "中断弹窗(「$text」)")
+            if (ok) {
+                adClosedAt = System.currentTimeMillis()
+                delay(AutoConfig.cancelWaitMs)
+                resetForNextAd()
+                return true
+            }
+        }
+        if (!dryRun) Clicker.back()
+        RunnerState.lastHit = "弹窗中断"
+        delay(1200)
+        resetForNextAd()
+        return true
+    }
+
+    /**
+     * v4.3.2：倒计时长时间读不到归零（应用商店类广告）的降级逃生。
+     *
+     * 顺序：先点取消 / 关闭一次 → 没有按钮就按返回键 → 次数用尽则记录原因并结束本轮。
+     * 目的：把「一直卡住」变成「有上限、有日志、可恢复的退出」。
+     */
+    private suspend fun stallEscape(items: List<OcrItem>, frame: Bitmap, blocked: String): Boolean {
+        stallEscapes++
+        val waited = (System.currentTimeMillis() - adEnterAt) / 1000
+        LogBus.warn("倒计时等待已 ${waited}s 仍未归零（$blocked），第 $stallEscapes 次超时降级")
+        if (stallEscapes > AutoConfig.maxStallEscapes) {
+            val notice = "倒计时长时间未归零（$blocked），已结束本轮；请手动关闭广告后重新开始"
+            LogBus.error(notice)
+            finishRun(notice)
+            return false
+        }
+        val vw = frame.width
+        val vh = frame.height
+        val cancel = LiveAdGuard.cancelButton(items, vw, vh)
+        if (cancel != null) {
+            val text = cancel.text.trim()
+            val x = (LiveAdGuard.cancelPointX(cancel, vw) * capture.scaleX).toInt()
+            val y = (cancel.cy * capture.scaleY).toInt()
+            if (tapSmart(x, y, listOf(text, "取消", "关闭"), "超时降级(「$text」)")) {
+                adClosedAt = System.currentTimeMillis()
+                delay(AutoConfig.cancelWaitMs)
+            }
+        } else if (!dryRun) {
+            Clicker.back()
+            delay(1000)
+        }
+        // 重新开始一轮广告判定，次数受 maxStallEscapes 限制
+        resetFlow()
+        return true
+    }
+
+    // ------------------------------------------------------------------
     // 关闭广告 X：文字 → 图形 × → 固定坐标
     // ------------------------------------------------------------------
     private suspend fun closeAd(
@@ -492,6 +638,10 @@ class AutoRunner(
             //         奖励没到账且广告页没真关，后续识别全部失败。未归零一律退回等待。
             val blocked = AdCountdown.blocker(items, vh)
             if (blocked != null) {
+                // v4.3.2：倒计时长时间读不到归零（应用商店类广告）→ 超时降级，不再无限等
+                if (LiveAdGuard.stalled(blocked, adEnterAt, AutoConfig.adMaxWaitMs)) {
+                    return stallEscape(items, frame, blocked)
+                }
                 LogBus.info("倒计时未归零（$blocked），不点 ×，继续等待归零")
                 return false
             }
@@ -516,7 +666,18 @@ class AutoRunner(
                 delay(AutoConfig.closeWaitMs)
                 return true
             }
-            LogBus.error("广告页无法关闭，请手动点一次右上角 X（已停止重试，避免误操作）")
+            stallEscapes++
+            if (stallEscapes > AutoConfig.maxStallEscapes) {
+                val notice = "广告页反复关闭失败（$closeTries 次），已结束本轮；请手动关闭广告后重新开始"
+                LogBus.error(notice)
+                finishRun(notice)
+                return false
+            }
+            // v4.3.2：这条提示改为去重 + 节流，用户手动关掉后 2 分钟内不再重复弹
+            LiveAdGuard.notice(
+                "close-fail",
+                "广告页无法关闭，请手动点一次右上角 ×（已停止重试，避免误操作）"
+            )
             // 重置阶段并重新计时，避免死循环空转
             phase = Phase.IN_AD
             adEnterAt = System.currentTimeMillis()
@@ -739,6 +900,8 @@ class AutoRunner(
         adSeenAt = 0L
         endSince = 0L
         closeTries = 0
+        // v4.3.2：取消次数按「单层广告」计，进入下一个广告后重新给满额度
+        cancelTries = 0
         backTried = false
         panelWaitRounds = 0
         staticRounds = 0
@@ -927,6 +1090,7 @@ class AutoRunner(
         adSeenAt = 0L
         endSince = 0L
         closeTries = 0
+        cancelTries = 0
         claimTries = 0
         backTried = false
         panelWaitRounds = 0

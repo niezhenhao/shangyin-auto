@@ -87,8 +87,32 @@ class BuiltinLocalSource(private val context: Context) : MusicSource {
         return result
     }
 
-    override fun resolvePlayUrl(song: Song): String? = song.localUri
+    override fun resolvePlayUrl(song: Song): String? {
+        song.playUrl?.takeIf { it.isNotBlank() }?.let { return it }
+        val sid = song.extra["songmid"] ?: song.extra["songId"] ?: song.id.removePrefix("wy_")
+        if (sid.isBlank()) {
+            lastError = "网易云歌曲缺少 songId"
+            return null
+        }
+        val headers = mapOf("Referer" to "https://music.163.com/")
+        val candidates = listOf(
+            "https://music.163.com/song/media/outer/url?id=$sid.mp3",
+            "https://music.163.com/song/media/outer/url?id=$sid"
+        )
+        var lastReason = ""
+        for (url in candidates) {
+            val check = HttpUtil.verifyMedia(url, headers, 12000)
+            lastReason = check.reason
+            if (check.ok) {
+                lastError = null
+                return check.finalUrl.ifBlank { url }
+            }
+        }
+        lastError = "网易云该曲目无可用外链（$lastReason）"
+        return null
+    }
 
+    /** v4.3.2：本机音源可用性检测（音频库可读 + 权限） */
     override fun checkHealth(): Pair<Boolean, String> {
         if (!hasAudioPermission()) return false to "未授予音频读取权限"
         return runCatching {
@@ -134,18 +158,53 @@ class BuiltinWyySource : MusicSource {
 
     override fun resolvePlayUrl(song: Song): String? {
         song.playUrl?.takeIf { it.isNotBlank() }?.let { return it }
-        val sid = song.extra["songmid"] ?: song.id.removePrefix("wy_")
-        if (sid.isBlank()) return null
-        val candidates = listOf(
-            "https://music.163.com/song/media/outer/url?id=$sid.mp3",
-            "https://music.163.com/song/media/outer/url?id=$sid"
-        )
-        for (url in candidates) {
-            val probe = HttpUtil.probe(url, mapOf("Referer" to "https://music.163.com/"), 12000)
-            if (probe.ok) return probe.finalUrl.ifBlank { url }
-            lastError = "网易云该曲目无可用外链（${probe.reason}）"
+        val raw = song.extra["rid"] ?: song.extra["songmid"] ?: song.id.removePrefix("kw_")
+        val rid = raw.filter { it.isDigit() }
+        if (rid.isBlank()) {
+            lastError = "酷我歌曲缺少 rid"
+            return null
         }
+        var lastReason = ""
+        // 首选：nmobi convert_url_with_sign（v4.3.2 实测返回 200 + 320k mp3 直链，Range 请求 206 audio/mpeg）
+        for (br in listOf("320kmp3", "128kmp3")) {
+            val api = "https://nmobi.kuwo.cn/mobi.s?f=web&source=kwplayer_ar_4.3.0.6_B_jiu_40.apk" +
+                "&type=convert_url_with_sign&br=" + br + "&rid=" + rid
+            val resp = HttpUtil.get(api, mapOf("User-Agent" to "okhttp/3.10.0", "Referer" to "http://www.kuwo.cn/"), 12000)
+            val direct = extractDirectUrl(resp.body)
+            if (resp.statusCode in 200..299 && direct != null) {
+                val check = HttpUtil.verifyMedia(direct, mapOf("Referer" to "http://www.kuwo.cn/"), 12000)
+                if (check.ok) {
+                    lastError = null
+                    return check.finalUrl.ifBlank { direct }
+                }
+                lastReason = "酷我直链不可播（" + check.reason + "）"
+            } else {
+                lastReason = "酷我转码接口无响应（HTTP " + resp.statusCode + "）"
+            }
+        }
+        // 兜底：antiserver convert_url
+        for (host in listOf("https://antiserver.kuwo.cn", "http://antiserver.kuwo.cn")) {
+            val api = host + "/anti.s?type=convert_url&format=mp3&response=url&rid=MUSIC_" + rid
+            val resp = HttpUtil.get(api, mapOf("Referer" to "http://www.kuwo.cn/"), 12000)
+            val direct = resp.body.trim().takeIf { it.startsWith("http") }
+            if (resp.statusCode in 200..299 && direct != null) {
+                val check = HttpUtil.verifyMedia(direct, mapOf("Referer" to "http://www.kuwo.cn/"), 12000)
+                if (check.ok) {
+                    lastError = null
+                    return check.finalUrl.ifBlank { direct }
+                }
+                lastReason = "酷我直链不可播（" + check.reason + "）"
+            } else {
+                lastReason = "酷我转码接口无响应（HTTP " + resp.statusCode + "）"
+            }
+        }
+        lastError = lastReason.ifBlank { "酷我未解析出地址" }
         return null
+    }
+
+    private fun extractDirectUrl(body: String): String? {
+        val m = Regex("https?://[^\"'\\ ]+").find(body) ?: return null
+        return m.value.replace("\\/", "/")
     }
 
     override fun checkHealth(): Pair<Boolean, String> {

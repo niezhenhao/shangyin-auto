@@ -18,7 +18,7 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
 
 - 包名：`com.shangyin.auto`
-- 版本：**4.3.1**（正式版，release 正式签名，内置防盗版校验，已接入崩溃监控）
+- 版本：**4.3.2**（正式版，release 正式签名，内置防盗版校验，已接入崩溃监控）
 - 最低系统：Android 8.0（API 26），推荐 Android 11+（无线调试启动 Shizuku 需要 11+）
 
 > 本软件**完全免费**，代码托管在 GitHub 仓库 `niezhenhao/shangyin-auto` 与 Gitee 镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。
@@ -29,12 +29,23 @@ ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 
 | 方式 | 地址 |
 | --- | --- |
-| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.3.1/ShangYin-v4.3.1-release.apk |
-| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.3.1/ShangYin-v4.3.1-release.apk |
-| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.3.1 |
-| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.3.1 |
+| GitHub Release 附件（推荐） | https://github.com/niezhenhao/shangyin-auto/releases/download/v4.3.2/ShangYin-v4.3.2-release.apk |
+| Gitee 发行版附件（国内推荐） | https://gitee.com/hejncdjd/shangyin-auto/releases/download/v4.3.2/ShangYin-v4.3.2-release.apk |
+| GitHub Releases 页面 | https://github.com/niezhenhao/shangyin-auto/releases/tag/v4.3.2 |
+| Gitee 发行版页面 | https://gitee.com/hejncdjd/shangyin-auto/releases/tag/v4.3.2 |
 
 安装前注意：若手机已装 1.0.0（debug 签名），请先卸载再装；2.0.0 及之后均为同一 release 签名，可直接覆盖升级。
+
+## 4.3.2 更新（正式版 · 直播广告可取消 + 倒计时识别与卡死修复 + 音源与闪退修复）
+
+针对 issue 反馈的四类自动化问题与音乐模块问题修复（OPPO Reno8 Pro 实测约 100 次）：
+
+- 直播 / 下载类广告：识别到广告页为直播、应用商店或下载安装类内容时，改为优先点击广告中部或右上角的「取消」类按钮终止广告，不再停留在广告页被反复弹窗、也不再自动跳转进直播；用户手动关掉提示后不会被立刻弹回（提示做去重与节流，仅状态真正变化时再提示）。
+- 倒计时识别：优先读取右上角白色倒计时（与右侧另一个黑灰时间区分）；广告在剩余约 5 秒提前弹出窗口时，一旦检测到广告层消失或被弹窗覆盖，立即中断旧倒计时判定并转入下一步，不再等旧倒计时、不再卡住。
+- 「倒计时未归零」卡死（尤其应用商店类广告）：不再无限等待，加入最大等待上限与降级路径（点取消 / 关闭 → 重试 → 记录原因退出本轮），并输出卡死日志便于定位。
+- 音乐音源全部不可用：重做音源解析层为统一解析器（逐源尝试 + 单源预算 + 逐级回退 + 轻量音频探测校验），内置源真实可搜可播；导入的洛雪 .js 音源即使未声明 supportedSources 也能参与搜索；某源失败自动尝试下一个启用源。
+- 点搜索结果闪退：音乐模块协程统一挂载异常处理器，点歌、切歌、进度拖动、音源管理、在线导入与可用性检测全部入口加异常捕获与主线程保护，异常改为可见提示，不再闪退。
+- 版本号同步为 4.3.2（versionCode 60），正式签名与历史版本一致，可直接覆盖升级。
 
 ## 4.3.1 更新（正式版 · 首页与音乐页彻底分离 + 音源真正可用 + 播放功能可用）
 

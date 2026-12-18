@@ -27,6 +27,8 @@ class JsMusicSource(
     private val headerVersion: String = parseMeta("version") ?: ""
     private val headerAuthor: String = parseMeta("author") ?: ""
 
+    private val DEFAULT_PLATFORMS = listOf("kw", "tx", "wy", "kg", "mg")
+
     private val engineLazy = lazy { LxSourceEngine(context, rawCode, file.name) }
 
     val engine: LxSourceEngine
@@ -41,14 +43,15 @@ class JsMusicSource(
     override val author: String
         get() = engine.takeIf { it.isStarted }?.metaAuthor?.takeIf { it.isNotBlank() } ?: headerAuthor
     override val supportedSources: List<String>
-        get() = engine.takeIf { it.isStarted }?.sources ?: preParseSources()
+        get() = (engine.takeIf { it.isStarted }?.sources?.takeIf { it.isNotEmpty() } ?: preParseSources())
+            .ifEmpty { DEFAULT_PLATFORMS }
     override val qualities: List<String>
         get() = engine.takeIf { it.isStarted }?.qualities.orEmpty()
     override val searchable: Boolean
-        get() = supportedSources.isNotEmpty()
+        get() = rawCode.isNotBlank()
 
     override val lastError: String?
-        get() = engine.lastError
+        get() = engine.takeIf { it.isStarted }?.lastError ?: lastErrorInternal
 
     private fun parseMeta(key: String): String? {
         val head = rawCode.take(4000)
@@ -58,23 +61,31 @@ class JsMusicSource(
 
     /** 启动前粗解析脚本声明了哪些平台，用于 UI 展示与搜索路由 */
     private fun preParseSources(): List<String> {
+        val head = rawCode.take(20000)
+        val idx = head.indexOf("sources")
+        val window = if (idx >= 0) head.substring(idx, minOf(head.length, idx + 4000)) else head
         val keys = mutableListOf<String>()
-        val m = Regex("sources\\s*:\\s*\\{([^{}]*)\\}").find(rawCode) ?: return keys
-        Regex("\\b(kw|kg|tx|wy|mg)\\b\\s*:").findAll(m.groupValues[1]).forEach { keys.add(it.groupValues[1]) }
-        return keys.distinct()
+        Regex("(?:^|[{,\\s])[\"']?(kw|kg|tx|wy|mg)[\"']?\\s*:").findAll(window).forEach {
+            keys.add(it.groupValues[1])
+        }
+        return keys.filter { it in DEFAULT_PLATFORMS }.distinct()
     }
 
     // ------------------------------------------------------------------ 搜索
 
     override fun search(keyword: String): List<Song> {
         if (keyword.isBlank()) return emptyList()
-        val platforms = supportedSources.take(2)
+        val platforms = supportedSources.ifEmpty { DEFAULT_PLATFORMS }.take(2)
         if (platforms.isEmpty()) {
             return emptyList()
         }
         val out = mutableListOf<Song>()
         for (platform in platforms) {
-            val tracks = PlatformSearch.search(platform, keyword, 10)
+            val tracks = runCatching { PlatformSearch.search(platform, keyword, 10) }
+                .getOrElse {
+                    lastErrorInternal = "搜索失败：" + (it.message ?: it.javaClass.simpleName)
+                    emptyList()
+                }
             tracks.forEach { t ->
                 out.add(
                     Song(
@@ -96,17 +107,30 @@ class JsMusicSource(
     // ------------------------------------------------------------------ 解析播放地址
 
     override fun resolvePlayUrl(song: Song): String? {
-        val platform = song.platform.ifBlank { supportedSources.firstOrNull() ?: return null }
-        val info = buildMusicInfo(song, platform)
-        val raw = engine.resolveMusicUrl(platform, info, qualities.ifEmpty { listOf("320k", "128k") })
-            ?: return null
-        val probe = HttpUtil.probe(raw, mapOf("Referer" to refererOf(platform)), 15000)
-        if (!probe.ok) {
-            lastErrorInternal = "脚本返回的地址不可播放（${probe.reason}）"
+        val platforms = song.platform.takeIf { it.isNotBlank() }?.let { listOf(it) }
+            ?: supportedSources.take(2)
+        if (platforms.isEmpty()) {
+            lastErrorInternal = "音源未声明可支持的平台"
             return null
         }
-        lastErrorInternal = null
-        return probe.finalUrl.ifBlank { raw }
+        val qualityList = qualities.ifEmpty { listOf("320k", "128k") }
+        var lastReason = ""
+        for (platform in platforms) {
+            val info = buildMusicInfo(song, platform)
+            val raw = runCatching { engine.resolveMusicUrl(platform, info, qualityList) }.getOrNull()
+            if (raw.isNullOrBlank()) {
+                lastReason = "脚本未返回地址（" + (engine.lastError ?: "handler 无响应") + "）"
+                continue
+            }
+            val check = HttpUtil.verifyMedia(raw, mapOf("Referer" to refererOf(platform)), 15000)
+            if (check.ok) {
+                lastErrorInternal = null
+                return check.finalUrl.ifBlank { raw }
+            }
+            lastReason = "返回地址不可播放（" + check.reason + "）"
+        }
+        lastErrorInternal = lastReason.ifBlank { "脚本未解析出可播放地址" }
+        return null
     }
 
     private var lastErrorInternal: String? = null
@@ -146,34 +170,35 @@ class JsMusicSource(
     override fun checkHealth(): Pair<Boolean, String> {
         if (rawCode.isBlank()) return false to "脚本文件为空或不可读"
         if (!engine.ensureStarted(35000)) {
-            return false to (engine.lastError ?: "脚本加载失败")
+            return false to (engine.lastError ?: "脚本加载失败（超时）")
         }
-        val platforms = supportedSources
-        if (platforms.isEmpty()) {
-            return true to "脚本已加载（v${version.ifBlank { "?" }}），未声明平台能力"
+        val platforms = supportedSources.ifEmpty { DEFAULT_PLATFORMS }.take(3)
+        var lastReason = "未取到可播放地址"
+        for (platform in platforms) {
+            val tracks = runCatching { PlatformSearch.search(platform, "周杰伦", 3) }.getOrNull().orEmpty()
+            if (tracks.isEmpty()) {
+                lastReason = PlatformSearch.platformName(platform) + " 搜索无结果"
+                continue
+            }
+            val t = tracks.first()
+            val song = Song(
+                id = "${id}_${t.source}_${t.id}",
+                title = t.title,
+                artist = t.artist,
+                sourceId = id,
+                sourceName = displayName,
+                album = t.album,
+                durationMs = t.durationMs,
+                extra = t.extra + ("source" to t.source)
+            )
+            val url = resolvePlayUrl(song)
+            if (url != null) {
+                return true to "脚本已加载（v${version.ifBlank { "?" }}），" +
+                    PlatformSearch.platformName(platform) + " 可搜可播：" + t.title
+            }
+            lastReason = engine.lastError ?: lastErrorInternal ?: lastReason
         }
-        val platform = platforms.first()
-        val tracks = PlatformSearch.search(platform, "周杰伦", 3)
-        if (tracks.isEmpty()) {
-            return true to "脚本已加载，${PlatformSearch.platformName(platform)}搜索无响应"
-        }
-        val t = tracks.first()
-        val song = Song(
-            id = "${id}_${t.source}_${t.id}",
-            title = t.title,
-            artist = t.artist,
-            sourceId = id,
-            sourceName = displayName,
-            album = t.album,
-            durationMs = t.durationMs,
-            extra = t.extra + ("source" to t.source)
-        )
-        val url = resolvePlayUrl(song)
-        return if (url != null) {
-            true to "可搜索并可解析播放地址（${t.title}）"
-        } else {
-            false to "脚本可加载，但取不到可播放地址：${engine.lastError ?: lastErrorInternal ?: "未知原因"}"
-        }
+        return false to "脚本可加载，但取不到可播放地址：" + lastReason
     }
 
     override fun close() {

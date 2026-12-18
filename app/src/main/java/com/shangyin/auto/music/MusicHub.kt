@@ -29,6 +29,7 @@ import com.shangyin.auto.databinding.ItemHealthRowBinding
 import com.shangyin.auto.databinding.ItemSongBinding
 import com.shangyin.auto.databinding.ItemSourceRowBinding
 import com.shangyin.auto.util.LogBus
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -58,7 +59,14 @@ class MusicHub(
     }
 
     private val repo = SourceRepository(activity)
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private val scope = CoroutineScope(
+        Dispatchers.Main + SupervisorJob() + CoroutineExceptionHandler { _, t ->
+            // v4.3.2：音乐模块任何协程异常都不得导致闪退，只做可见提示
+            val reason = t.message ?: t.javaClass.simpleName
+            MusicSourceErrors.last = "音乐模块异常：" + reason
+            runCatching { toast("音乐模块异常：" + reason) }
+        }
+    )
 
     private var sourcesLoaded = false
     private var lastResults: List<Song> = emptyList()
@@ -87,10 +95,13 @@ class MusicHub(
 
         MusicPlayer.attach(activity)
         MusicPlayer.resolver = { song ->
-            val url = runCatching { repo.resolve(song) }.getOrNull()
-            if (url.isNullOrBlank()) {
-                MusicSourceErrors.last = repo.find(song.sourceId)?.lastError
-                    ?: "该音源未能解析出可播放地址"
+            var url: String? = null
+            try {
+                val outcome = SongResolver.resolve(song, repo.enabledSources())
+                url = outcome.url
+                MusicSourceErrors.last = if (outcome.url == null) outcome.summary else null
+            } catch (t: Throwable) {
+                MusicSourceErrors.last = "解析异常：" + (t.message ?: t.javaClass.simpleName)
             }
             url
         }
@@ -267,7 +278,8 @@ class MusicHub(
         }
         val idx = index.coerceIn(0, lastResults.lastIndex)
         ensureAudioPermission()
-        MusicPlayer.setQueue(lastResults, idx, autoPlay = true)
+        runCatching { MusicPlayer.setQueue(lastResults, idx, autoPlay = true) }
+            .onFailure { toast("播放失败：" + (it.message ?: it.javaClass.simpleName)) }
         ensureService()
     }
 
