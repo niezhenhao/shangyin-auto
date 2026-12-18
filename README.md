@@ -17,6 +17,8 @@ AIGC:
 
 还有个是您把apk安装包卖在闲鱼等买卖平台，请标一下出处，谢谢配合，不然等着举报吧。。。。
 
+##### 目前是有ios的开发想法的，苦于没有ios的设备，如果有兄弟有想法的麻烦开一个Issues
+
 把 PC 端 `qishui-auto` ：https://github.com/niezhenhao/qishuiNZH-auto
 ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
 不需要电脑、不需要数据线，全部在手机上完成：截图 → 离线中文 OCR → 匹配目标词 → 点击。
