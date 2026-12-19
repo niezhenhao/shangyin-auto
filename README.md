@@ -3,6 +3,8 @@
 # 上音（ShangYin）
 
 # 目前4.3.2没有更新音乐播放器之类的，然后测试的4.3.3还在做,需要的麻烦在lssues，New issue，找我
+<img width="1749" height="720" alt="屏幕截图 2026-12-19 164550" src="https://github.com/user-attachments/assets/82cf0b46-1a03-4a60-92c1-8dc95900e6a4" />
+
 
 麻烦有问题在lssues提出来，同时加上版本号，识别用的无障碍还是shizuku，加上截图
 
