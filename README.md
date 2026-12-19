@@ -3,7 +3,7 @@
 # 上音（ShangYin）
 
 # 目前已开通qq群：1138450954，需要测试版本去群里面，群文件下载，需要改一下文件夹后缀名.1删除
-<img width="1200" height="2652" alt="Screenshot_20261219_180255_com_tencent_mobileqq_" src="https://github.com/user-attachments/assets/9870e97f-2b3e-4296-b0ad-ec97a7c22016" />
+<img width="1200" height="2000" alt="Screenshot_20261219_180255_com_tencent_mobileqq_" src="https://github.com/user-attachments/assets/9870e97f-2b3e-4296-b0ad-ec97a7c22016" />
 
 
 # 目前4.3.2没有更新音乐播放器之类的，然后测试的4.3.3还在做,需要4.3.3测试版本的麻烦在lssues，New issue，找我
