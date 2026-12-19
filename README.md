@@ -2,7 +2,7 @@
 
 # 上音（ShangYin）
 
-# 目前4.3.2没有更新音乐播放器之类的，然后测试的4.3.3还在做,需要的麻烦在lssues，New issue，找我
+# 目前4.3.2没有更新音乐播放器之类的，然后测试的4.3.3还在做,需要4.3.3测试版本的麻烦在lssues，New issue，找我
 <img width="1749" height="720" alt="屏幕截图 2026-12-19 164550" src="https://github.com/user-attachments/assets/82cf0b46-1a03-4a60-92c1-8dc95900e6a4" />
 
 
