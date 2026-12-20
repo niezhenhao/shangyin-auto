@@ -6,15 +6,15 @@
 <img width="1200" height="2000" alt="Screenshot_20261219_180255_com_tencent_mobileqq_" src="https://github.com/user-attachments/assets/9870e97f-2b3e-4296-b0ad-ec97a7c22016" />
 
 
-# 目前4.3.2没有更新音乐播放器之类的，然后测试的4.3.3还在做,需要4.3.3测试版本的麻烦在lssues，New issue，找我
-<img width="1749" height="720" alt="屏幕截图 2026-12-19 164550" src="https://github.com/user-attachments/assets/82cf0b46-1a03-4a60-92c1-8dc95900e6a4" />
+# 目前4.3.2没有更新音乐播放器之类的，然后测试的4.3.3还在做,有问题的麻烦在lssues，New issue，
+<img width="1249" height="720" alt="屏幕截图 2026-12-19 164550" src="https://github.com/user-attachments/assets/82cf0b46-1a03-4a60-92c1-8dc95900e6a4" />
 
 
 麻烦有问题在lssues提出来，同时加上版本号，识别用的无障碍还是shizuku，加上截图
 
 还有个是您把apk安装包卖在闲鱼等买卖平台，请标一下出处，谢谢配合，不然等着举报吧。。。。
 
-##### 目前是有ios的开发想法的，苦于没有ios的设备，如果有兄弟有想法的麻烦开一个Issues
+## 目前是有ios的开发想法的，苦于没有ios的设备，如果有兄弟有想法的麻烦开一个Issues
 
 把 PC 端 `qishui-auto` ：https://github.com/niezhenhao/qishuiNZH-auto
 ADB + OCR 自动看广告脚本，改造成手机本地运行的 Android App。
