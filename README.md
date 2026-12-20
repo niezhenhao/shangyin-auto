@@ -3,17 +3,15 @@
 # 上音（ShangYin）
 
 # 目前已开通qq群：1138450954，需要测试版本去群里面，群文件下载，需要改一下文件夹后缀名.1删除
-<img width="775" height="746" alt="屏幕截图 2026-12-20 152744" src="https://github.com/user-attachments/assets/f45fc2a6-52c5-44ec-86e5-cd7ec3858805" />
 
 
-
-# 目前4.3.2没有更新音乐播放器之类的，然后测试的4.3.3还在做,有问题的麻烦在lssues，New issue，
+# 测试的4.3.3还在做,有问题的麻烦在lssues，New issue，
 <img width="1249" height="720" alt="屏幕截图 2026-12-19 164550" src="https://github.com/user-attachments/assets/82cf0b46-1a03-4a60-92c1-8dc95900e6a4" />
 
 
-麻烦有问题在lssues提出来，同时加上版本号，识别用的无障碍还是shizuku，加上截图
+# 麻烦有问题在lssues提出来，同时加上版本号，识别用的无障碍还是shizuku，加上截图
 
-还有个是您把apk安装包卖在闲鱼等买卖平台，请标一下出处，谢谢配合，不然等着举报吧。。。。
+# 还有个是您把apk安装包卖在闲鱼等买卖平台，请标一下出处，谢谢配合。
 
 ## 目前是有ios的开发想法的，苦于没有ios的设备，如果有兄弟有想法的麻烦开一个Issues
 
