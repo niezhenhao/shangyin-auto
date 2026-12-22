@@ -2,7 +2,7 @@
 
 # 上音（ShangYin）
 # 新版本已上传，可以使用，增加了不少音源，当然有一些歌词不显示，也正常，预设可以调整进入页面的选择
-# 开机密码放在了qq群里，目前已开通qq群：1138450954
+# 访问口令放在了qq群里，目前已开通qq群：1138450954
 # 目前Github上面所有的Releases正式版本已经移除，保留2.0.0，首版原始文件，在Gitee镜像仓库 `hejncdjd/shangyin-auto`（两处代码、历史 tag 完全一致）。上面还有所有的历史版本，可以去这里下载
 # Gitee镜像仓库：https://gitee.com/hejncdjd/shangyin-auto
 # 风险与免责声明
