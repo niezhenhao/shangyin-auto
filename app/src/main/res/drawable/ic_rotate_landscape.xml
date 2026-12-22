@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.3.8 横屏旋转图标：方框 + 旋转箭头（白色，由 tint 染色） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 方框 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:pathData="M4,7 A1,1 0 0,1 5,6 L18,6 A1,1 0 0,1 19,7 L19,17 A1,1 0 0,1 18,18 L5,18 A1,1 0 0,1 4,17 Z" />
+    <!-- 旋转箭头 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19,10 A4,4 0 0,1 15,14 L14,14 L16,12 L16,13 A3,3 0 0,0 19,10 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19,9 L21,11 L18,11 Z" />
+</vector>

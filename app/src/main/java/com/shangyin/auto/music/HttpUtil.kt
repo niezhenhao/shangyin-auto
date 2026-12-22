@@ -253,8 +253,18 @@ object HttpUtil {
             val code = conn.responseCode
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val text = stream?.use { input ->
+                // v4.3.4：按 Content-Encoding 解压（gzip/deflate），避免 JSON 接口被压缩后解码成乱码
+                val encoding = runCatching { conn.contentEncoding ?: "" }.getOrDefault("").lowercase()
+                val src: java.io.InputStream = when {
+                    encoding.contains("gzip") -> runCatching { java.util.zip.GZIPInputStream(input) }
+                        .getOrDefault(input)
+                    encoding.contains("deflate") -> runCatching { java.util.zip.InflaterInputStream(input) }
+                        .getOrDefault(input)
+                    else -> input
+                }
                 val buf = ByteArrayOutputStream()
-                input.copyTo(buf, 8192)
+                runCatching { src.copyTo(buf, 8192) }
+                if (src !== input) runCatching { src.close() }
                 buf.toString("UTF-8")
             } ?: ""
             Response(code, text, conn.contentType ?: "", conn.url?.toString() ?: url)

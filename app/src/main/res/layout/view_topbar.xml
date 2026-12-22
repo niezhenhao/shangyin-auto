@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.3.4 顶栏（按参考图扁平化重做）：
+     一行 56dp，左右边距 16dp；最左「设置」圆角按钮 →
+     搜索框（放大镜 + 输入 + 竖分隔 + 曲库类型 + 下拉箭头 + 竖分隔 + 「搜索」按钮，全部收进框内）→
+     登录入口 + GitHub 图标（保留原有入口，压缩为无底色小按钮，不挤占参考图主体布局）。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/topBar"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/topbar_height"
+    android:background="@color/topbar_bg"
+    android:focusableInTouchMode="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/topbar_padding_h"
+    android:paddingEnd="@dimen/topbar_padding_h">
+
+    <!-- 最左侧：设置按钮（圆角 + 细描边） -->
+    <TextView
+        android:id="@+id/btnSettings"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/topbar_btn_h"
+        android:background="@drawable/bg_topbar_pill"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:minWidth="44dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:singleLine="true"
+        android:text="设置"
+        android:textColor="@color/topbar_text"
+        android:textSize="12sp" />
+
+    <!-- 搜索框：类型下拉与搜索按钮全部收进框内 -->
+    <LinearLayout
+        android:id="@+id/searchBox"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/search_height"
+        android:layout_marginStart="@dimen/topbar_gap_sm"
+        android:layout_marginEnd="@dimen/topbar_gap_sm"
+        android:layout_weight="1"
+        android:background="@drawable/bg_topbar_search"
+        android:clickable="true"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="2dp">
+
+        <ImageView
+            android:id="@+id/ivSearchIcon"
+            android:layout_width="@dimen/search_icon"
+            android:layout_height="@dimen/search_icon"
+            android:contentDescription="搜索"
+            android:src="@drawable/ic_topbar_search"
+            android:tint="@color/topbar_icon" />
+
+        <EditText
+            android:id="@+id/etSearch"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:imeOptions="actionSearch"
+            android:includeFontPadding="false"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="4dp"
+            android:paddingEnd="2dp"
+            android:singleLine="true"
+            android:textColor="@color/topbar_text"
+            android:textColorHint="@color/topbar_text_sub"
+            android:textSize="13sp" />
+
+        <View
+            android:id="@+id/vTypeDivider"
+            android:layout_width="@dimen/search_divider_w"
+            android:layout_height="16dp"
+            android:background="@color/topbar_divider" />
+
+        <TextView
+            android:id="@+id/tvLibraryType"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginStart="4dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="单曲"
+            android:textColor="@color/topbar_text_sub"
+            android:textSize="12sp" />
+
+        <ImageView
+            android:id="@+id/ivTypeArrow"
+            android:layout_width="@dimen/search_arrow"
+            android:layout_height="@dimen/search_arrow"
+            android:layout_marginStart="2dp"
+            android:contentDescription="曲库类型"
+            android:src="@drawable/ic_topbar_chevron"
+            android:tint="@color/topbar_icon" />
+
+        <View
+            android:id="@+id/vSearchBtnDivider"
+            android:layout_width="@dimen/search_divider_w"
+            android:layout_height="16dp"
+            android:layout_marginStart="4dp"
+            android:background="@color/topbar_divider" />
+
+        <!-- 搜索提交按钮（框内纯文字按钮） -->
+        <TextView
+            android:id="@+id/btnSearch"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_topbar_ghost"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:minWidth="40dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:singleLine="true"
+            android:text="搜索"
+            android:textColor="@color/topbar_text"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- 登录入口（保留）：无底色文字按钮 -->
+    <TextView
+        android:id="@+id/btnLogin"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/topbar_btn_h"
+        android:background="@drawable/bg_topbar_ghost"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:minWidth="36dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:singleLine="true"
+        android:text="登录"
+        android:textColor="@color/topbar_text_sub"
+        android:textSize="12sp" />
+
+    <!-- v4.3.4：GitHub 图标默认隐藏，音源管理入口已并入左侧「设置」菜单，为搜索框让出宽度 -->
+    <ImageView
+        android:id="@+id/btnGithub"
+        android:layout_width="@dimen/topbar_icon_btn"
+        android:layout_height="@dimen/topbar_icon_btn"
+        android:background="@drawable/bg_topbar_ghost"
+        android:clickable="true"
+        android:contentDescription="GitHub"
+        android:focusable="true"
+        android:padding="6dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_topbar_github"
+        android:tint="@color/topbar_icon"
+        android:visibility="gone" />
+</LinearLayout>

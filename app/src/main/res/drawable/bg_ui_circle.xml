@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.3.4 音乐页圆形（播放键 / 封面占位）：随音乐页主题切换 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/ui_surface" />
+    <stroke android:width="1dp" android:color="@color/ui_stroke" />
+</shape>

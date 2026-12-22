@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alger 大封面底：24dp 圆角 + 深绿渐变（无封面图时的底色，照截图主视觉） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="24dp" />
+    <gradient
+        android:angle="270"
+        android:startColor="@color/alg_green_light"
+        android:endColor="#FF132018"
+        android:type="linear" />
+    <stroke android:width="1dp" android:color="@color/alg_line_soft" />
+</shape>

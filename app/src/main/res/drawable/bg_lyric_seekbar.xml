@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 歌词页底部细线进度条（轨道 + 已播放 + 拇指白圆点） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 轨道（半透明白） -->
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="2dp" />
+            <solid android:color="#33FFFFFF" />
+            <size android:height="2dp" />
+        </shape>
+    </item>
+    <!-- 已播放（亮绿） -->
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="2dp" />
+                <solid android:color="@color/alg_green_bright" />
+                <size android:height="2dp" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

@@ -94,10 +94,13 @@
             android:contentDescription="下一首"
             android:src="@drawable/ic_skip_next" />
 
-        <View
+        <!-- v4.3.3 修复：RemoteViews 不支持 android.view.View，改为白名单内的 LinearLayout 占位，
+             否则前台服务通知 inflate 失败会抛 BadForegroundServiceNotificationException 使进程崩溃 -->
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:orientation="horizontal" />
 
         <ImageButton
             android:id="@+id/nStop"

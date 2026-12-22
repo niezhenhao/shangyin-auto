@@ -1,4 +1,4 @@
-import java.io.FileInputStream
+﻿import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -18,13 +18,19 @@ val hasReleaseKey = keystorePropsFile.exists() && keystoreProps.getProperty("sto
 android {
     namespace = "com.shangyin.auto"
     compileSdk = 34
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "com.shangyin.auto"
         minSdk = 26
         targetSdk = 34
-        versionCode = 60
-        versionName = "4.3.2"
+        versionCode = 63
+        versionName = "4.3.11"
+
+        // v4.3.11 加固壳：只产出这三种 ABI 的 native 校验库（x86_64 供模拟器验证）
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
     }
 
     signingConfigs {
@@ -43,8 +49,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             isDebuggable = false
             if (hasReleaseKey) {
                 signingConfig = signingConfigs.getByName("release")
@@ -70,6 +76,14 @@ android {
     packaging {
         resources.excludes += setOf("META-INF/*.kotlin_module")
     }
+
+    // v4.3.11 加固壳：native 校验库（口令哈希 / 反调试 / 注入检测）
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
 }
 
 dependencies {
@@ -77,6 +91,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    // v4.3.3：歌曲列表改为 RecyclerView 复用，显式锁定版本避免走 material 传递的旧版本
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
     implementation("androidx.lifecycle:lifecycle-service:2.8.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")

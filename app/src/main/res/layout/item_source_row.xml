@@ -23,7 +23,6 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="音源名称"
             android:textColor="@color/ink"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -37,7 +36,6 @@
             android:paddingTop="3dp"
             android:paddingEnd="8dp"
             android:paddingBottom="3dp"
-            android:text="内置"
             android:textColor="@color/accent"
             android:textSize="10sp" />
     </LinearLayout>
@@ -49,7 +47,6 @@
         android:layout_marginTop="3dp"
         android:ellipsize="end"
         android:maxLines="2"
-        android:text="v1.0.0 · 作者 · 已启用"
         android:textColor="@color/ink_tertiary"
         android:textSize="11sp" />
 
@@ -82,9 +79,40 @@
             android:paddingTop="5dp"
             android:paddingEnd="10dp"
             android:paddingBottom="5dp"
-            android:text="已启用 · 点击停用"
             android:textColor="@color/accent"
             android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/btnRowUp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_btn_soft"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingStart="9dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="5dp"
+            android:text="↑"
+            android:textColor="@color/ink"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/btnRowDown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_btn_soft"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingStart="9dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="5dp"
+            android:text="↓"
+            android:textColor="@color/ink"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/btnRowDelete"
@@ -98,7 +126,6 @@
             android:paddingTop="5dp"
             android:paddingEnd="10dp"
             android:paddingBottom="5dp"
-            android:text="删除"
             android:textColor="@color/bad"
             android:textSize="11sp" />
 

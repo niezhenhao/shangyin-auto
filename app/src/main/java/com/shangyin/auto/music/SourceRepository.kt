@@ -22,8 +22,20 @@ class SourceRepository(private val context: Context) {
         const val PREFS = "music_sources_v431"
         const val DIR_NAME = "music_sources"
         const val MAX_SCRIPT_BYTES = 2 * 1024 * 1024
+
+        /** v4.3.3：音源在轨道内的自定义顺序（id 数组） */
+        const val KEY_ORDER = "track_order_v433"
         private const val HEALTH_KEY = "health_json"
         private const val LEGACY_DEMO = "内置示例音源.js"
+
+        /** v4.3.3：随 App 内置的 lx 脚本音源（assets/lx/builtin-lx-source.js 解压到脚本目录） */
+        const val BUILTIN_SCRIPT = "lx 内置脚本.js"
+
+        /** 旧版本内置脚本文件名（升级后清理，避免被当成用户导入源重复出现） */
+        private val LEGACY_SCRIPTS = listOf("上音内置音源.js")
+        private const val BUILTIN_ASSET = "lx/builtin-lx-source.js"
+        private const val BUILTIN_STAMP = ".builtin_script_version"
+        private const val BUILTIN_SCRIPT_VERSION = "1.3.2"
     }
 
     private val appContext: Context = context.applicationContext ?: context
@@ -34,8 +46,7 @@ class SourceRepository(private val context: Context) {
     }
 
     private val builtinSources: List<MusicSource> = listOf(
-        BuiltinKuwoSource(),
-        BuiltinWyySource(),
+        BuiltinAggregateSource(appContext),
         BuiltinLocalSource(appContext)
     )
 
@@ -51,26 +62,139 @@ class SourceRepository(private val context: Context) {
     fun loadAll(): List<MusicSource> {
         customSources.forEach { runCatching { it.close() } }
         cleanupLegacyDemo()
+        ensureBuiltinScript()
         val files = runCatching {
             dir.listFiles { f -> f.isFile && f.name.endsWith(".js", true) }?.sortedBy { it.name.lowercase() }
                 ?: emptyList()
         }.getOrDefault(emptyList())
         customSources = files.map { f ->
             val key = f.nameWithoutExtension
+            val isBuiltin = f.name == BUILTIN_SCRIPT
             JsMusicSource(
                 context = appContext,
                 file = f,
-                origin = prefs.getString("origin_$key", null) ?: "本地文件",
-                sourceUrl = prefs.getString("url_$key", null) ?: ""
+                origin = if (isBuiltin) "内置" else (prefs.getString("origin_$key", null) ?: "本地文件"),
+                sourceUrl = prefs.getString("url_$key", null) ?: "",
+                builtin = isBuiltin
             )
         }
         loadedOnce = true
         return all()
     }
 
+    /**
+     * v4.3.3：把 assets 里的内置 lx 音源脚本释放到脚本目录。
+     * 版本号变化时覆盖，保证升级后用户拿到的是最新内置脚本。
+     */
+    private fun ensureBuiltinScript() {
+        runCatching {
+            LEGACY_SCRIPTS.forEach { legacy ->
+                val old = File(dir, legacy)
+                if (old.exists() && legacy != BUILTIN_SCRIPT) {
+                    if (runCatching { old.delete() }.getOrDefault(false)) {
+                        LogBus.info("已清理旧版内置脚本：$legacy")
+                    }
+                }
+            }
+            val target = File(dir, BUILTIN_SCRIPT)
+            val stamp = File(dir, BUILTIN_STAMP)
+            val current = if (stamp.exists()) runCatching { stamp.readText().trim() }.getOrDefault("") else ""
+            // v4.3.3 阶段二：除版本号外再比对脚本字节数，脚本内容微调后也能自动覆盖，避免旧脚本残留
+            val assetBytes = appContext.assets.open(BUILTIN_ASSET).use { it.readBytes() }
+            val upToDate = target.exists() &&
+                current == BUILTIN_SCRIPT_VERSION &&
+                target.length() == assetBytes.size.toLong()
+            if (upToDate) return
+            target.writeBytes(assetBytes)
+            stamp.writeText(BUILTIN_SCRIPT_VERSION)
+            LogBus.info("已释放内置 lx 音源脚本 v$BUILTIN_SCRIPT_VERSION（${target.length()} 字节）")
+        }.onFailure { LogBus.warn("释放内置音源脚本失败：${it.message}") }
+    }
+
     fun all(): List<MusicSource> {
         if (!loadedOnce) loadAll()
-        return builtinSources + customSources
+        return applyTrackOrder(builtinSources + customSources)
+    }
+
+    /** v4.3.3：按轨道分组（A → B → L），组内遵循用户自定义排序 */
+    fun grouped(): LinkedHashMap<String, List<MusicSource>> {
+        val list = all()
+        val map = LinkedHashMap<String, List<MusicSource>>()
+        map[MusicSource.TRACK_A] = list.filter { it.track == MusicSource.TRACK_A }
+        map[MusicSource.TRACK_B] = list.filter { it.track == MusicSource.TRACK_B }
+        val local = list.filter { it.track == MusicSource.TRACK_LOCAL }
+        if (local.isNotEmpty()) map[MusicSource.TRACK_LOCAL] = local
+        return map
+    }
+
+    /** 轨道A 当前实例（供端点配置、轨道级自检使用） */
+    fun aggregate(): BuiltinAggregateSource? =
+        all().firstOrNull { it is BuiltinAggregateSource } as? BuiltinAggregateSource
+
+    private fun orderIds(): List<String> = runCatching {
+        val raw = prefs.getString(KEY_ORDER, null) ?: return emptyList()
+        val arr = JSONArray(raw)
+        (0 until arr.length()).map { arr.optString(it, "") }.filter { it.isNotBlank() }
+    }.getOrDefault(emptyList())
+
+    fun saveOrder(ids: List<String>) {
+        prefs.edit().putString(KEY_ORDER, JSONArray(ids).toString()).apply()
+    }
+
+    private fun applyTrackOrder(list: List<MusicSource>): List<MusicSource> {
+        val order = orderIds()
+        if (order.isEmpty()) return list
+        val pos = HashMap<String, Int>()
+        order.forEachIndexed { i, id -> pos[id] = i }
+        return list.withIndex()
+            .sortedWith(compareBy({ pos[it.value.id] ?: Int.MAX_VALUE }, { it.index }))
+            .map { it.value }
+    }
+
+    /** 在同一轨道内上移/下移一个音源（delta = -1 上移，+1 下移） */
+    fun moveSourceWithinTrack(id: String, delta: Int) {
+        val src = find(id) ?: return
+        val trackIds = all().filter { it.track == src.track }.map { it.id }.toMutableList()
+        val pos = trackIds.indexOf(id)
+        if (pos < 0) return
+        val target = (pos + delta).coerceIn(0, trackIds.size - 1)
+        if (target == pos) return
+        val item = trackIds.removeAt(pos)
+        trackIds.add(target, item)
+        val full = all().map { it.id }.toMutableList()
+        val trackSet = trackIds.toHashSet()
+        var cursor = 0
+        for (i in full.indices) {
+            if (full[i] in trackSet) {
+                full[i] = trackIds[cursor]
+                cursor++
+            }
+        }
+        saveOrder(full)
+    }
+
+    /** 轨道整体上移/下移：把某轨道的全部音源在总顺序里前移/后移一位 */
+    fun moveTrack(track: String, delta: Int) {
+        val ids = all().map { it.id }.toMutableList()
+        val trackIds = all().filter { it.track == track }.map { it.id }
+        if (trackIds.size < 2) return
+        if (delta < 0) {
+            val first = ids.indexOf(trackIds.first())
+            val prev = (first - 1).coerceAtLeast(0)
+            if (prev == first) return
+            val block = trackIds.toMutableList()
+            ids.removeAll(block.toSet())
+            ids.addAll(prev, block)
+        } else {
+            val last = ids.indexOf(trackIds.last())
+            val next = (last + 1).coerceAtMost(ids.size - 1)
+            if (next == last) return
+            val block = trackIds.toMutableList()
+            ids.removeAll(block.toSet())
+            val insertAt = (ids.size).coerceAtMost(next - block.size + 1).coerceAtLeast(0)
+            ids.addAll(insertAt, block)
+        }
+        saveOrder(ids)
     }
 
     fun custom(): List<JsMusicSource> = customSources
@@ -251,7 +375,14 @@ class SourceRepository(private val context: Context) {
      * 结果按「曲名+歌手」去重，保留先出现的来源。
      */
     fun searchAll(keyword: String): SearchOutcome {
-        val sources = all().filter { it.searchable && isEnabled(it.id) }
+        // v4.3.5：音源总开关关闭时只保留本机音乐，在线音源全部不参与检索
+        val onlineOn = MusicStore.sourceEnabled
+        val sources = all().filter {
+            it.searchable && isEnabled(it.id) && (onlineOn || it.track == MusicSource.TRACK_LOCAL)
+        }
+        if (sources.isEmpty() && !onlineOn) {
+            return SearchOutcome(emptyList(), emptyList(), "在线音源已关闭，可在「设置 → 音源设置」重新开启")
+        }
         if (sources.isEmpty()) return SearchOutcome(emptyList(), emptyList(), "没有可用的音源，请先在「音源」里启用")
         val merged = LinkedHashMap<String, Song>()
         val used = mutableListOf<String>()
@@ -282,6 +413,32 @@ class SourceRepository(private val context: Context) {
         song.playUrl?.takeIf { it.isNotBlank() }?.let { return it }
         val source = find(song.sourceId) ?: return null
         return runCatching { source.resolvePlayUrl(song) }.getOrNull()
+    }
+
+    /**
+     * v4.3.3：按用户指定的音源解析（单曲选源）。
+     *
+     * 与 [resolve] 的区别：忽略 song.sourceId，强制走 [sourceId]，
+     * 并把 Song 的 sourceId/sourceName 改写为指定源，避免脚本侧拿到错误的平台。
+     */
+    fun resolveWith(song: Song, sourceId: String): String? {
+        val source = find(sourceId) ?: return null
+        val candidate = song.copy(sourceId = source.id, sourceName = source.displayName, playUrl = null)
+        return runCatching { source.resolvePlayUrl(candidate) }.getOrNull()
+    }
+
+    /**
+     * 取某个歌曲可用的歌词。
+     * 优先走 lx 脚本 lyric 动作；脚本拿不到时按「歌名 + 歌手」走公开接口兜底（LyricFetcher）。
+     * 本机音乐无歌词，返回 null 由界面显示占位文案。
+     */
+    fun lyricOf(song: Song): Pair<String, String>? {
+        val source = find(song.sourceId)
+        if (source is JsMusicSource) {
+            val scripted = runCatching { source.lyric(song) }.getOrNull()
+            if (scripted != null && scripted.first.isNotBlank()) return scripted
+        }
+        return runCatching { LyricFetcher.fetch(song) }.getOrNull()
     }
 
     // ------------------------------------------------------------------ 可用性状态
@@ -316,6 +473,68 @@ class SourceRepository(private val context: Context) {
         val map = loadHealth().toMutableMap()
         if (map.remove(sourceId) != null) saveHealth(map.values.toList())
     }
+
+    /** 单次解析尝试的记录，用于界面「解析记录」与自检面板 */
+    data class ResolveTrial(
+        val sourceId: String,
+        val sourceName: String,
+        val track: String,
+        val ok: Boolean,
+        val reason: String
+    ) {
+        fun label(): String = "${displayTrack()} · $sourceName ${if (ok) "成功" else "失败：$reason"}"
+
+        private fun displayTrack(): String = when (track) {
+            MusicSource.TRACK_A -> "A轨"
+            MusicSource.TRACK_B -> "B轨"
+            else -> "本机"
+        }
+    }
+
+    /**
+     * v4.3.3 跨轨自动降级解析。
+     *
+     * 顺序规则：指定音源（单曲手动选源）→ 歌曲原音源 → A/B 两轨按「轨道内自定义顺序」交替
+     * （A 轨第 1 个 → B 轨第 1 个 → A 轨第 2 个 → B 轨第 2 个 …），首个拿到可播直链的音源即返回。
+     * 每次尝试都会通过 [onTrial] 回传真实结果与失败原因。
+     */
+    fun resolveAcrossTracks(
+        song: Song,
+        preferredId: String? = null,
+        onTrial: ((ResolveTrial) -> Unit)? = null,
+        onSuccess: ((MusicSource) -> Unit)? = null
+    ): String? {
+        // v4.3.5：音源总开关关闭时只允许本机音乐解析（本地文件直读，不走在线脚本）
+        val onlineOn = MusicStore.sourceEnabled
+        val sources = enabledSources().filter {
+            onlineOn || it.track == MusicSource.TRACK_LOCAL || song.localUri?.isNotBlank() == true
+        }
+        if (sources.isEmpty()) return null
+        val ordered = ArrayList<MusicSource>()
+        preferredId?.let { pid -> sources.firstOrNull { it.id == pid }?.let { ordered.add(it) } }
+        sources.firstOrNull { it.id == song.sourceId }?.let { if (!ordered.contains(it)) ordered.add(it) }
+        val a = sources.filter { it.track == MusicSource.TRACK_A && !ordered.contains(it) }
+        val b = sources.filter { it.track == MusicSource.TRACK_B && !ordered.contains(it) }
+        // v4.3.3 双轨顺序：A 轨全部启用项按自定义顺序跑完，再进入 B 轨全部启用项
+        ordered.addAll(a)
+        ordered.addAll(b)
+        for (s in ordered) {
+            val candidate = song.copy(sourceId = s.id, sourceName = s.displayName, playUrl = null)
+            val url = runCatching { s.resolvePlayUrl(candidate) }.getOrNull()
+            if (!url.isNullOrBlank()) {
+                onTrial?.invoke(ResolveTrial(s.id, s.displayName, s.track, true, "ok"))
+                // v4.3.3 阶段二：把真正出流的音源回传，供播放页显示「实际解析音源」
+                onSuccess?.invoke(s)
+                return url
+            }
+            val why = runCatching { s.lastError }.getOrNull()?.takeIf { it.isNotBlank() } ?: "未取到可播直链"
+            onTrial?.invoke(ResolveTrial(s.id, s.displayName, s.track, false, why))
+        }
+        return null
+    }
+
+    /** 轨道级自检：逐轨给出真实状态（A 轨按通道、B 轨按脚本） */
+    data class TrackHealth(val track: String, val ok: Boolean, val sources: List<SourceHealth>)
 
     fun closeAll() {
         customSources.forEach { runCatching { it.close() } }

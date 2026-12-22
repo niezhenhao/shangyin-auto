@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.3.3 顶栏尺寸（参照 AlgerMusicPlayer 手机版规格清单） -->
+<resources>
+    <dimen name="topbar_height">56dp</dimen>
+    <dimen name="topbar_padding_h">16dp</dimen>
+    <dimen name="topbar_gap">18dp</dimen>
+    <dimen name="search_height">40dp</dimen>
+    <dimen name="search_radius">20dp</dimen>
+    <dimen name="search_stroke">1dp</dimen>
+    <dimen name="search_icon">18dp</dimen>
+    <dimen name="search_divider_w">1dp</dimen>
+    <dimen name="search_divider_h">18dp</dimen>
+    <dimen name="search_arrow">13dp</dimen>
+    <dimen name="login_pill_w">48dp</dimen>
+    <dimen name="login_pill_h">40dp</dimen>
+    <dimen name="login_pill_radius">20dp</dimen>
+    <dimen name="icon_github_w">42dp</dimen>
+    <dimen name="icon_github_h">40dp</dimen>
+    <dimen name="icon_github_size">22dp</dimen>
+    <dimen name="popup_width">88dp</dimen>
+    <dimen name="popup_radius">8dp</dimen>
+    <dimen name="popup_item_h">38dp</dimen>
+    <dimen name="popup_gap">6dp</dimen>
+    <dimen name="popup_padding_v">4dp</dimen>
+
+    <!-- v4.3.4 顶栏扁平化：左侧「设置」圆角按钮、搜索框内嵌下拉与搜索按钮 -->
+    <dimen name="topbar_btn_h">36dp</dimen>
+    <dimen name="topbar_radius">12dp</dimen>
+    <dimen name="topbar_gap_sm">8dp</dimen>
+    <dimen name="topbar_icon_btn">32dp</dimen>
+
+    <!-- v4.3.3 第①段：播放页 / 沉浸歌词页尺寸（沿用顶栏 56dp 行高与 16dp 边距） -->
+    <dimen name="player_topbar_h">56dp</dimen>
+    <dimen name="player_padding_h">20dp</dimen>
+    <dimen name="player_icon_btn">40dp</dimen>
+    <dimen name="player_icon_size">22dp</dimen>
+    <dimen name="player_cover_radius">24dp</dimen>
+    <dimen name="player_cover_elevation">14dp</dimen>
+    <dimen name="player_title_size">20sp</dimen>
+    <dimen name="player_artist_size">14sp</dimen>
+    <dimen name="player_chip_h">24dp</dimen>
+    <dimen name="player_chip_radius">12dp</dimen>
+    <dimen name="player_progress_h">20dp</dimen>
+    <dimen name="player_time_size">11sp</dimen>
+    <dimen name="player_ctrl_play">64dp</dimen>
+    <dimen name="player_ctrl_side">44dp</dimen>
+    <dimen name="player_ctrl_icon">26dp</dimen>
+    <dimen name="player_quick_icon">22dp</dimen>
+    <dimen name="player_quick_size">11sp</dimen>
+    <dimen name="lyric_line_gap">46dp</dimen>
+</resources>

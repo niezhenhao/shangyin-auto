@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.3.3 第①段：播放页圆形图标按钮水波纹底（无实心底色，符合顶栏"无分割线、克制"风格） -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/player_ripple">
+    <item android:id="@android:id/mask">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFFFF" />
+        </shape>
+    </item>
+</ripple>

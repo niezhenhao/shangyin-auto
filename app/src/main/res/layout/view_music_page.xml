@@ -2,102 +2,147 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="@color/ui_bg"
     android:orientation="vertical">
 
-    <!-- 顶部标题区 -->
+    <!-- v4.3.3 顶栏（参照 AlgerMusicPlayer 手机版）：搜索胶囊 + 曲库类型下拉 + 登录胶囊 + 图标按钮 -->
+    <include
+        android:id="@+id/rowSearch"
+        layout="@layout/view_topbar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/topbar_height" />
+
+    <!-- v4.3.3 内容区切换（推荐 / 每日 / 收藏 / 历史 / 下载 / 排行榜），按钮由 MusicExtras 动态填充 -->
+    <HorizontalScrollView
+        android:id="@+id/svTabsRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="16dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/llTabsRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <!-- v4.3.5：搜索结果类型切换栏（单曲/专辑/歌单/MV/B站）已移除，类型改由顶栏「单曲▼」下拉切换 -->
+    <!-- v4.3.3 第②段：右侧追加「清空历史」按钮，仅在历史 tab 下可见 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="14dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="2dp">
+        android:orientation="horizontal">
+
 
         <TextView
+            android:id="@+id/btnClearHistory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="音乐"
-            android:textColor="@color/ink"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_ui_pill"
+            android:contentDescription="清空播放历史"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:text="清空历史"
+            android:textColor="@color/ui_text_secondary"
+            android:textSize="11sp"
+            android:visibility="gone" />
 
+        <!-- v4.3.3 第②段第三批：歌单 tab 右侧「新建歌单」按钮，仅歌单列表页可见 -->
         <TextView
-            android:id="@+id/tvMusicSubtitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="搜索 · 音源 · 播放"
-            android:textColor="@color/ink_tertiary"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/btnSources"
+            android:id="@+id/btnNewPlaylist"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill"
-            android:clickable="true"
-            android:focusable="true"
-            android:maxWidth="150dp"
-            android:paddingStart="12dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="6dp"
-            android:text="音源"
-            android:textColor="@color/accent"
-            android:textSize="12sp" />
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_ui_pill"
+            android:contentDescription="新建歌单"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:text="新建歌单"
+            android:textColor="@color/ui_green_link"
+            android:textSize="11sp"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <!-- 搜索栏（v4.3.1 从首页整体移入音乐页） -->
+    <!--
+      v4.3.3 第②段第三批：歌单详情标题栏。
+      返回箭头 + 歌单名 + 曲目数 + 更多菜单（重命名 / 删除 / 播放全部 / 加入队列），
+      只在「我的歌单」详情下显示，歌单列表与其他 tab 一律 gone。
+    -->
     <LinearLayout
+        android:id="@+id/rowPlaylistHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="6dp">
+        android:paddingStart="10dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="2dp"
+        android:visibility="gone">
 
-        <EditText
-            android:id="@+id/etSearch"
+        <ImageView
+            android:id="@+id/ivPlaylistBack"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_ui_pill"
+            android:clickable="true"
+            android:contentDescription="返回歌单列表"
+            android:focusable="true"
+            android:padding="8dp"
+            android:src="@drawable/ic_back"
+            android:tint="@color/ui_text_primary" />
+
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_search"
-            android:hint="搜索歌曲 / 歌手"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:maxLines="1"
-            android:paddingStart="14dp"
-            android:paddingTop="9dp"
-            android:paddingEnd="14dp"
-            android:paddingBottom="9dp"
-            android:singleLine="true"
-            android:textColor="@color/ink"
-            android:textColorHint="@color/ink_tertiary"
-            android:textSize="14sp" />
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/btnSearch"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_btn_primary"
+            <TextView
+                android:id="@+id/tvPlaylistTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="我的歌单"
+                android:textColor="@color/ui_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPlaylistSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="共 0 首"
+                android:textColor="@color/ui_text_caption"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ivPlaylistMore"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_ui_pill"
             android:clickable="true"
+            android:contentDescription="歌单更多操作"
             android:focusable="true"
-            android:paddingStart="16dp"
-            android:paddingTop="9dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="9dp"
-            android:text="搜索"
-            android:textColor="#FFFFFFFF"
-            android:textSize="13sp" />
+            android:padding="8dp"
+            android:src="@drawable/ic_more"
+            android:tint="@color/ui_text_secondary" />
     </LinearLayout>
 
     <TextView
@@ -109,35 +154,39 @@
         android:paddingEnd="16dp"
         android:paddingBottom="4dp"
         android:text="输入关键词搜索，结果点一下即可播放"
-        android:textColor="@color/ink_secondary"
+        android:textColor="@color/ui_text_caption"
         android:textSize="12sp" />
 
-    <ScrollView
-        android:id="@+id/svSearchResult"
+    <!-- v4.3.3 结果列表：RecyclerView 视图复用 + 封面懒加载（替换原 ScrollView 全量 inflate） -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvSongs"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp"
+        android:scrollbars="vertical" />
 
-        <LinearLayout
-            android:id="@+id/llSearchResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp" />
-    </ScrollView>
+    <!-- v4.3.3 沉浸式歌词层（点播放器封面进入；内容由 MusicExtras 构建） -->
+    <FrameLayout
+        android:id="@+id/flLyricHost"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone" />
 
     <!-- 底部常驻播放器 -->
     <LinearLayout
+        android:id="@+id/rowPlayer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
         android:layout_marginBottom="10dp"
-        android:background="@drawable/bg_soft_card"
+        android:background="@drawable/bg_ui_card"
         android:orientation="vertical"
         android:paddingStart="14dp"
         android:paddingTop="10dp"
@@ -149,6 +198,18 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <!-- v4.3.3 播放器封面：点一下进入沉浸式歌词页 -->
+            <ImageView
+                android:id="@+id/ivCoverArt"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_ui_circle"
+                android:clickable="true"
+                android:contentDescription="封面"
+                android:focusable="true"
+                android:scaleType="centerCrop" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -163,7 +224,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="未在播放"
-                    android:textColor="@color/ink"
+                    android:textColor="@color/ui_text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -174,7 +235,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="搜索后点歌即可播放"
-                    android:textColor="@color/ink_tertiary"
+                    android:textColor="@color/ui_text_caption"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -182,7 +243,7 @@
                 android:id="@+id/tvMode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill"
+                android:background="@drawable/bg_ui_pill"
                 android:clickable="true"
                 android:focusable="true"
                 android:paddingStart="10dp"
@@ -190,7 +251,7 @@
                 android:paddingEnd="10dp"
                 android:paddingBottom="5dp"
                 android:text="顺序播放"
-                android:textColor="@color/accent"
+                android:textColor="@color/ui_green_link"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -206,7 +267,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="00:00"
-                android:textColor="@color/ink_tertiary"
+                android:textColor="@color/ui_text_caption"
                 android:textSize="10sp" />
 
             <SeekBar
@@ -224,7 +285,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="00:00"
-                android:textColor="@color/ink_tertiary"
+                android:textColor="@color/ui_text_caption"
                 android:textSize="10sp" />
         </LinearLayout>
 
@@ -241,7 +302,8 @@
                 android:background="@android:color/transparent"
                 android:contentDescription="上一首"
                 android:padding="5dp"
-                android:src="@drawable/ic_skip_prev" />
+                android:src="@drawable/ic_skip_prev"
+                android:tint="@color/ui_icon" />
 
             <FrameLayout
                 android:id="@+id/btnPlayDisc"
@@ -249,7 +311,7 @@
                 android:layout_height="62dp"
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
-                android:background="@drawable/bg_circle_play"
+                android:background="@drawable/bg_ui_circle"
                 android:clickable="true"
                 android:focusable="true">
 
@@ -259,7 +321,8 @@
                     android:layout_height="26dp"
                     android:layout_gravity="center"
                     android:contentDescription="播放"
-                    android:src="@drawable/ic_play" />
+                    android:src="@drawable/ic_play"
+                    android:tint="@color/ui_icon" />
             </FrameLayout>
 
             <ImageView
@@ -269,7 +332,8 @@
                 android:background="@android:color/transparent"
                 android:contentDescription="下一首"
                 android:padding="5dp"
-                android:src="@drawable/ic_skip_next" />
+                android:src="@drawable/ic_skip_next"
+                android:tint="@color/ui_icon" />
 
             <ImageView
                 android:id="@+id/ivVolume"
@@ -277,7 +341,8 @@
                 android:layout_height="26dp"
                 android:layout_marginStart="14dp"
                 android:contentDescription="音量"
-                android:src="@drawable/ic_volume" />
+                android:src="@drawable/ic_volume"
+                android:tint="@color/ui_icon" />
 
             <SeekBar
                 android:id="@+id/sbVolume"
@@ -287,5 +352,22 @@
                 android:max="100"
                 android:progress="100" />
         </LinearLayout>
+
+        <!-- v4.3.3 播放器功能行（封面入口 / 歌词 / 音质 / 选源 / 下载 / EQ / 定时 / 倍速 / 迷你），由 MusicExtras 动态填充 -->
+        <HorizontalScrollView
+            android:id="@+id/svPlayerActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/llPlayerActions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
     </LinearLayout>
+
 </LinearLayout>

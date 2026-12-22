@@ -3,10 +3,20 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_song_item"
+    android:background="@drawable/bg_ui_song_item"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:padding="10dp">
+
+    <!-- v4.3.3 列表封面：懒加载 + 磁盘缓存，占位为圆形底色 -->
+    <ImageView
+        android:id="@+id/ivSongCover"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/bg_ui_circle"
+        android:contentDescription="封面"
+        android:scaleType="centerCrop" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -20,7 +30,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/ink"
+            android:textColor="@color/ui_text_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -31,7 +41,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/ink_secondary"
+            android:textColor="@color/ui_text_caption"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -40,11 +50,22 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:background="@drawable/bg_pill"
+        android:background="@drawable/bg_ui_pill"
         android:paddingStart="8dp"
         android:paddingTop="3dp"
         android:paddingEnd="8dp"
         android:paddingBottom="3dp"
-        android:textColor="@color/brand_dark"
+        android:textColor="@color/ui_text_secondary"
         android:textSize="10sp" />
+
+    <!-- v4.3.3 第②段：列表行收藏标记（已收藏显示实心心形，与播放页/歌词页状态同步） -->
+    <ImageView
+        android:id="@+id/ivSongFav"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:layout_marginStart="6dp"
+        android:contentDescription="已收藏"
+        android:src="@drawable/ic_heart"
+        android:tint="@color/alg_green_bright"
+        android:visibility="gone" />
 </LinearLayout>

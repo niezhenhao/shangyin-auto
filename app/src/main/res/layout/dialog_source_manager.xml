@@ -10,9 +10,9 @@
     android:paddingBottom="14dp">
 
     <TextView
+        android:id="@+id/tvSourceTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="音源管理"
         android:textColor="@color/ink"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -22,7 +22,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
-        android:text="内置 3 个 · 已导入 0 个"
         android:textColor="@color/ink_tertiary"
         android:textSize="11sp" />
 
@@ -43,7 +42,6 @@
             android:gravity="center"
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
-            android:text="在线导入"
             android:textColor="#FFFFFFFF"
             android:textSize="12sp" />
 
@@ -59,7 +57,6 @@
             android:gravity="center"
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
-            android:text="可用性检测"
             android:textColor="@color/accent"
             android:textSize="12sp" />
 
@@ -75,10 +72,24 @@
             android:gravity="center"
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
-            android:text="本地导入"
             android:textColor="@color/ink"
             android:textSize="12sp" />
     </LinearLayout>
+
+    <!-- v4.3.5：内置音源库入口（assets/lx/presets 打包的可用音源，一键导入） -->
+    <TextView
+        android:id="@+id/btnPresetLibrary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_btn_soft"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:textColor="@color/ink"
+        android:textSize="12sp" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -104,7 +115,6 @@
         android:gravity="center"
         android:paddingTop="9dp"
         android:paddingBottom="9dp"
-        android:text="关闭"
         android:textColor="@color/ink"
         android:textSize="13sp" />
 </LinearLayout>

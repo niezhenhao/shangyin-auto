@@ -46,6 +46,13 @@ class FloatingPanel(
     private var lastLogText = ""
     private var lastStatusText = ""
 
+    companion object {
+        /** 自动化悬浮条是否可见，供桌面歌词悬浮窗做互斥判断 */
+        @Volatile
+        var visible: Boolean = false
+            private set
+    }
+
     fun isShowing(): Boolean = binding != null
 
     @SuppressLint("ClickableViewAccessibility")
@@ -145,6 +152,7 @@ class FloatingPanel(
             wm.addView(b.root, lp)
             binding = b
             params = lp
+            visible = true
         }
 
         logJob = scope.launch {
@@ -181,6 +189,7 @@ class FloatingPanel(
         runCatching { wm.removeView(b.root) }
         binding = null
         params = null
+        visible = false
         lastLogText = ""
         lastStatusText = ""
     }

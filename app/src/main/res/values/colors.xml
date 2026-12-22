@@ -17,4 +17,39 @@
     <color name="bad">#FFC0392B</color>
     <color name="stroke_soft">#26D35400</color>
     <color name="splash_bg">#FFFCEFD9</color>
+
+    <!-- v4.3.3 顶栏（参照 AlgerMusicPlayer 手机版） -->
+    <color name="ui_bg">#FFFFFFFF</color>
+    <color name="ui_surface">#FFFFFFFF</color>
+    <color name="ui_surface_low">#FFF6F6F6</color>
+    <color name="ui_accent_container">#FFF0F3FA</color>
+    <color name="ui_row_button_bg">#FFEDEDED</color>
+    <color name="ui_popup_bg">#FFFFFFFF</color>
+    <color name="ui_text_primary">#FF141414</color>
+    <color name="ui_text_secondary">#FF3A3A3A</color>
+    <color name="ui_text_menu">#FF2B2B2B</color>
+    <color name="ui_text_caption">#FF6B6B6B</color>
+    <color name="ui_text_hint">#FF9A9A9A</color>
+    <color name="ui_stroke">#FFE2E2E2</color>
+    <color name="ui_stroke_focused">#FFC0562B</color>
+    <color name="ui_green">#FF2E7D5B</color>
+    <color name="ui_green_link">#FF2E8B57</color>
+    <color name="ui_icon">#FF1A1A1A</color>
+    <color name="ui_popup_item_pressed">#14000000</color>
+
+    <!-- v4.3.4 顶栏扁平化配色（日间 / 浅色：白底 + 细灰描边 + 深色文字） -->
+    <color name="topbar_bg">#FFFFFFFF</color>
+    <color name="topbar_field_bg">#FFFFFFFF</color>
+    <color name="topbar_field_stroke">#FFE8E8E8</color>
+    <color name="topbar_field_stroke_focused">#FFC0562B</color>
+    <color name="topbar_text">#FF202020</color>
+    <color name="topbar_text_sub">#FF5F5F5F</color>
+    <color name="topbar_icon">#FF3A3A3A</color>
+    <color name="topbar_divider">#FFDCDCDC</color>
+    <color name="topbar_pressed">#14000000</color>
+
+    <!-- v4.3.4 语言左右滑动切换控件（参考图：青色胶囊 + 白色圆钮） -->
+    <color name="lang_toggle_track">#FF17BFA2</color>
+    <color name="lang_toggle_thumb">#FFFFFFFF</color>
+    <color name="lang_toggle_ink">#FF0E8A74</color>
 </resources>

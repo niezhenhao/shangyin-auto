@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.3.3 顶栏尺寸（夜间一致，保持与日间相同几何） -->
+<resources>
+    <dimen name="topbar_height">56dp</dimen>
+    <dimen name="topbar_padding_h">16dp</dimen>
+    <dimen name="topbar_gap">18dp</dimen>
+    <dimen name="search_height">40dp</dimen>
+    <dimen name="search_radius">20dp</dimen>
+    <dimen name="search_stroke">1dp</dimen>
+    <dimen name="search_icon">18dp</dimen>
+    <dimen name="search_divider_w">1dp</dimen>
+    <dimen name="search_divider_h">18dp</dimen>
+    <dimen name="search_arrow">13dp</dimen>
+    <dimen name="login_pill_w">48dp</dimen>
+    <dimen name="login_pill_h">40dp</dimen>
+    <dimen name="login_pill_radius">20dp</dimen>
+    <dimen name="icon_github_w">42dp</dimen>
+    <dimen name="icon_github_h">40dp</dimen>
+    <dimen name="icon_github_size">22dp</dimen>
+    <dimen name="popup_width">63dp</dimen>
+    <dimen name="popup_radius">8dp</dimen>
+    <dimen name="popup_item_h">38dp</dimen>
+    <dimen name="popup_gap">6dp</dimen>
+    <dimen name="popup_padding_v">4dp</dimen>
+</resources>

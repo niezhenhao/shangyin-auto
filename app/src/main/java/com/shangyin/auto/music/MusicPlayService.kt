@@ -7,11 +7,13 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.MediaMetadata
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Build
 import android.os.IBinder
-import android.widget.RemoteViews
-import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.shangyin.auto.MainActivity
 import com.shangyin.auto.R
@@ -32,6 +34,8 @@ class MusicPlayService : Service() {
         const val ACTION_PREV = "com.shangyin.auto.music.action.PREV"
         const val ACTION_STOP = "com.shangyin.auto.music.action.STOP"
         const val ACTION_OPEN = "com.shangyin.auto.music.action.OPEN"
+        const val ACTION_SEEK = "com.shangyin.auto.music.action.SEEK"
+        const val EXTRA_SEEK_POSITION = "extra_seek_position"
 
         /** 启动（或唤醒）前台服务；调用方应已在 Activity 前台 */
         fun start(context: Context, action: String? = null) {
@@ -53,10 +57,13 @@ class MusicPlayService : Service() {
 
     private val listener: (MusicPlayer.State) -> Unit = { state -> render(state) }
 
+    private var session: MediaSession? = null
+
     override fun onCreate() {
         super.onCreate()
         MusicPlayer.attach(this)
         createChannel()
+        setupSession()
         MusicPlayer.addListener(listener)
     }
 
@@ -65,12 +72,17 @@ class MusicPlayService : Service() {
             ACTION_TOGGLE -> MusicPlayer.toggle()
             ACTION_NEXT -> MusicPlayer.next()
             ACTION_PREV -> MusicPlayer.prev()
+            ACTION_SEEK -> {
+                val position = intent?.getIntExtra(EXTRA_SEEK_POSITION, -1) ?: -1
+                if (position >= 0) MusicPlayer.seekTo(position)
+            }
             ACTION_STOP -> {
                 MusicPlayer.pause()
                 stopSelf()
                 return START_NOT_STICKY
             }
         }
+        updateSession(MusicPlayer.state)
         pushForeground(MusicPlayer.state)
         return START_STICKY
     }
@@ -79,10 +91,89 @@ class MusicPlayService : Service() {
 
     override fun onDestroy() {
         MusicPlayer.removeListener(listener)
+        runCatching {
+            session?.isActive = false
+            session?.release()
+        }
+        session = null
         super.onDestroy()
     }
 
+    /** 建立系统媒体会话：锁屏/蓝牙/耳机线控与通知 MediaStyle 共用同一入口 */
+    private fun setupSession() {
+        if (session != null) return
+        val s = MediaSession(this, "ShangYinMusic")
+        s.setCallback(object : MediaSession.Callback() {
+            override fun onPlay() {
+                MusicPlayer.play()
+            }
+
+            override fun onPause() {
+                MusicPlayer.pause()
+            }
+
+            override fun onSkipToNext() {
+                MusicPlayer.next()
+            }
+
+            override fun onSkipToPrevious() {
+                MusicPlayer.prev()
+            }
+
+            override fun onStop() {
+                MusicPlayer.pause()
+                stopSelf()
+            }
+
+            override fun onSeekTo(pos: Long) {
+                if (pos >= 0) MusicPlayer.seekTo(pos.toInt())
+            }
+        })
+        s.setSessionActivity(openMusicIntent())
+        s.isActive = true
+        session = s
+        updateSession(MusicPlayer.state)
+    }
+
+    /** 把播放器状态同步给系统（进度、播放态、元数据） */
+    private fun updateSession(state: MusicPlayer.State) {
+        val s = session ?: return
+        val song = state.song
+        val actions = PlaybackState.ACTION_PLAY or
+            PlaybackState.ACTION_PAUSE or
+            PlaybackState.ACTION_PLAY_PAUSE or
+            PlaybackState.ACTION_STOP or
+            PlaybackState.ACTION_SKIP_TO_NEXT or
+            PlaybackState.ACTION_SKIP_TO_PREVIOUS or
+            PlaybackState.ACTION_SEEK_TO
+        val playbackState = when {
+            state.preparing -> PlaybackState.STATE_BUFFERING
+            state.playing -> PlaybackState.STATE_PLAYING
+            song != null -> PlaybackState.STATE_PAUSED
+            else -> PlaybackState.STATE_NONE
+        }
+        val builder = PlaybackState.Builder()
+            .setActions(actions)
+            .setState(playbackState, state.positionMs.toLong(), if (state.playing) 1f else 0f)
+        if (state.durationMs > 0) builder.setBufferedPosition(state.durationMs.toLong())
+        s.setPlaybackState(builder.build())
+
+        val metadata = MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_TITLE, song?.title ?: "上音音乐")
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, song?.artist ?: "")
+            .putString(MediaMetadata.METADATA_KEY_ALBUM, song?.album ?: "")
+            .putLong(MediaMetadata.METADATA_KEY_DURATION, state.durationMs.toLong())
+        val cover = coverUrlOf(song)
+        if (cover != null) metadata.putString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI, cover)
+        localCoverBitmap(song)?.let {
+            metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it)
+            metadata.putBitmap(MediaMetadata.METADATA_KEY_ART, it)
+        }
+        s.setMetadata(metadata.build())
+    }
+
     private fun render(state: MusicPlayer.State) {
+        updateSession(state)
         if (state.song == null) return
         pushForeground(state)
     }
@@ -100,54 +191,73 @@ class MusicPlayService : Service() {
         }
     }
 
+    private fun coverUrlOf(song: Song?): String? =
+        song?.extra?.get("pic")?.takeIf { it.isNotBlank() }
+            ?: song?.extra?.get("img")?.takeIf { it.isNotBlank() }
+
+    /** 仅本地文件封面可直接解码为大图；在线封面以 URI 形式交给系统 */
+    private fun localCoverBitmap(song: Song?): Bitmap? {
+        val raw = coverUrlOf(song) ?: return null
+        val path = when {
+            raw.startsWith("file://") -> raw.removePrefix("file://")
+            raw.startsWith("/") -> raw
+            else -> return null
+        }
+        return runCatching { BitmapFactory.decodeFile(path) }.getOrNull()
+    }
+
+    private fun openMusicIntent(): PendingIntent = PendingIntent.getActivity(
+        this, 21,
+        Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra("open_music_tab", true)
+        },
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
     private fun buildNotification(state: MusicPlayer.State): Notification {
         val song = state.song
         val title = song?.title ?: "上音音乐"
         val artist = song?.let { if (it.artist.isBlank()) it.sourceName else "${it.artist} · ${it.sourceName}" }
             ?: "点击进入音乐页"
 
-        val views = RemoteViews(packageName, R.layout.notification_music)
-        views.setTextViewText(R.id.nTitle, title)
-        views.setTextViewText(R.id.nArtist, artist)
-        views.setTextViewText(R.id.nTime, "${MusicPlayer.formatTime(state.positionMs)} / ${MusicPlayer.formatTime(state.durationMs)}")
-        views.setProgressBar(R.id.nProgress, 100, state.progressPercent, false)
-        views.setImageViewResource(
-            R.id.nPlay,
-            if (state.playing) R.drawable.ic_pause else R.drawable.ic_play
-        )
-        views.setOnClickPendingIntent(R.id.nPrev, serviceIntent(ACTION_PREV, 11))
-        views.setOnClickPendingIntent(R.id.nPlay, serviceIntent(ACTION_TOGGLE, 12))
-        views.setOnClickPendingIntent(R.id.nNext, serviceIntent(ACTION_NEXT, 13))
-        views.setOnClickPendingIntent(R.id.nStop, serviceIntent(ACTION_STOP, 14))
-
-        val openIntent = PendingIntent.getActivity(
-            this, 21,
-            Intent(this, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                putExtra("open_music_tab", true)
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+        val builder = Notification.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_music)
             .setContentTitle(title)
             .setContentText(artist)
-            .setContentIntent(openIntent)
+            .setContentIntent(openMusicIntent())
             .setOngoing(state.playing || state.preparing)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setCustomContentView(views)
-            .setCustomBigContentView(views)
-            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setCategory(Notification.CATEGORY_TRANSPORT)
+            .addAction(actionOf(R.drawable.ic_skip_prev, "上一首", ACTION_PREV, 11))
+            .addAction(
+                actionOf(
+                    if (state.playing) R.drawable.ic_pause else R.drawable.ic_play,
+                    if (state.playing) "暂停" else "播放",
+                    ACTION_TOGGLE, 12
+                )
+            )
+            .addAction(actionOf(R.drawable.ic_skip_next, "下一首", ACTION_NEXT, 13))
+            .addAction(actionOf(R.drawable.ic_close, "停止", ACTION_STOP, 14))
+            .setStyle(
+                Notification.MediaStyle()
+                    .setMediaSession(session?.sessionToken)
+                    .setShowActionsInCompactView(0, 1, 2)
+            )
 
-        runCatching {
-            BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)?.let { builder.setLargeIcon(it) }
+        if (state.durationMs > 0) {
+            val progress = (state.positionMs.toLong() * 1000 / state.durationMs).toInt().coerceIn(0, 1000)
+            builder.setProgress(1000, progress, false)
         }
+
+        localCoverBitmap(song)?.let { builder.setLargeIcon(it) }
         return builder.build()
     }
+
+    private fun actionOf(icon: Int, title: String, action: String, requestCode: Int): Notification.Action =
+        Notification.Action.Builder(icon, title, serviceIntent(action, requestCode)).build()
 
     private fun serviceIntent(action: String, requestCode: Int): PendingIntent =
         PendingIntent.getService(

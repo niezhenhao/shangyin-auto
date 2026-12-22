@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.3.3 第①段：歌词入口图标（封面左下角，进入沉浸歌词） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,5h18v2H3zM3,9.5h11v2H3zM3,14h8v2H3z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19,10.2v6.1a2.4,2.4 0 1,1 -1.6,-2.26V10.2z" />
+</vector>

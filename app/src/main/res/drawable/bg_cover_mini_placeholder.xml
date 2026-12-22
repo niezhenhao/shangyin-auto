@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.3.5 迷你条封面占位背景：深灰渐变圆形（QQ音乐风格） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:angle="135"
+        android:startColor="#FF444444"
+        android:endColor="#FF1C1C1C" />
+</shape>

@@ -1,6 +1,8 @@
 package com.shangyin.auto
 
 import android.app.Application
+import androidx.appcompat.app.AppCompatDelegate
+import com.shangyin.auto.music.MusicStore
 import com.tencent.bugly.crashreport.CrashReport
 
 /**
@@ -18,7 +20,25 @@ class ShangYinApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // v4.3.3：MusicStore 原先没有任何调用方执行 init，导致 SharedPreferences 始终为 null，
+        // 收藏 / 历史 / 主题 / 语言 / 音质 / 倍速全部退化为默认值且不落盘，此处统一初始化。
+        MusicStore.init(this)
+        applyNightMode()
         initBugly()
+    }
+
+    /**
+     * v4.3.4：全局固定浅色（MODE_NIGHT_NO），音乐页的黑白主题由「音乐页专属主题上下文」单独控制。
+     *
+     * 原来这里按 MusicStore.isLightTheme 设置全局夜间模式，会让首页跟着音乐页主题一起变黑，
+     * 与「首页配色完全不变」的要求冲突，故改为固定浅色，首页配色恒定不受音乐页开关影响。
+     */
+    private fun applyNightMode() {
+        try {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+        } catch (t: Throwable) {
+            // 主题不可用时按系统默认走，不影响启动
+        }
     }
 
     /** 崩溃监控初始化：任何异常都不得向上抛出 */

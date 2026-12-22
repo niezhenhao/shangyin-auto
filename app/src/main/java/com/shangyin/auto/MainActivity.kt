@@ -29,6 +29,9 @@ import com.shangyin.auto.core.SampleCollector
 import com.shangyin.auto.core.ScreenKeeper
 import com.shangyin.auto.databinding.ActivityMainBinding
 import com.shangyin.auto.music.MusicHub
+import com.shangyin.auto.security.GuardSession
+import com.shangyin.auto.security.LockActivity
+import com.shangyin.auto.security.SyGuard
 import com.shangyin.auto.service.AutoService
 import com.shangyin.auto.ui.GuideDialog
 import com.shangyin.auto.util.IntegrityGuard
@@ -161,6 +164,22 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // v4.3.11 加固壳：MainActivity 已不是桌面入口，任何来源（旧快捷方式、adb、第三方
+        // 应用）直接拉起本页时，若当前进程未通过口令锁，一律退回锁屏，避免绕过口令。
+        if (!GuardSession.isUnlocked()) {
+            runCatching { startActivity(Intent(this, LockActivity::class.java)) }
+            finish()
+            return
+        }
+        // 二次环境校验：进程内已解锁但运行环境被注入/调试时，同样退回锁屏
+        if (SyGuard.envMask() != 0) {
+            GuardSession.revoke()
+            runCatching { startActivity(Intent(this, LockActivity::class.java)) }
+            finish()
+            return
+        }
+
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
 
@@ -282,12 +301,22 @@ class MainActivity : AppCompatActivity() {
         // v4.3.0 新增层：底部导航（首页 / 音乐）、右上搜索、自定义音源。
         // 独立 try-catch，任何初始化失败只提示不影响既有四平台自动化链路。
         runCatching {
-            musicHub = MusicHub(this, b)
-            musicHub?.install()
+            val page = inflateMusicPage(com.shangyin.auto.music.MusicStore.isLightTheme)
+            musicHub = MusicHub(this, b, page)
+            // v4.3.11：优先读预设 defaultTab；主题重建时 lastTabMusic 仍强制回音乐
+            val startTab = when {
+                com.shangyin.auto.music.MusicStore.lastTabMusic -> "music"
+                com.shangyin.auto.music.MusicStore.defaultTab == "music" -> "music"
+                else -> null
+            }
+            musicHub?.install(startTab)
         }.onFailure {
             musicHub = null
-            LogBus.warn("音乐模块初始化失败：" + (it.message ?: it.javaClass.simpleName))
+            LogBus.warn("音乐模块初始化失败：" + (it.message ?: it.javaClass.simpleName)); android.util.Log.e("MusicTheme", "init fail", it)
         }
+
+        // v4.3.11：首页顶栏「预设」按钮 -> 圆润弹窗选择下次打开默认页
+        b.btnPreset.setOnClickListener { showPresetDialog() }
 
         // 日志增量渲染：只追加新增行，避免每来一条日志就整屏重建文本
         lifecycleScope.launch {
@@ -318,6 +347,42 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * v4.3.4：用「音乐页专属主题上下文」inflate 音乐页视图。
+     *
+     * 只覆盖 uiMode（night/notnight），不改 activity 自身主题与系统夜间模式，
+     * 因此音乐页可独立切换黑白（白底黑字 / 黑底白字），首页配色与系统栏保持原样。
+     */
+    private fun inflateMusicPage(light: Boolean): com.shangyin.auto.databinding.ViewMusicPageBinding {
+        val host = b.flMusicHost
+        host.removeAllViews()
+        val base = resources.configuration
+        val cfg = android.content.res.Configuration(base)
+        val nightMode = if (light) {
+            android.content.res.Configuration.UI_MODE_NIGHT_NO
+        } else {
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        }
+        cfg.uiMode = (base.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
+        val pageCtx = createConfigurationContext(cfg)
+        val inflater = android.view.LayoutInflater.from(pageCtx)
+        return com.shangyin.auto.databinding.ViewMusicPageBinding.inflate(inflater, host, true)
+    }
+
+    /**
+     * v4.3.4：音乐页黑白主题切换后原地重建音乐页（销毁旧控制器 + 新主题重新 inflate），
+     * 首页视图、首页配色、系统夜间模式均不受影响；[homeKey] 用于保持在切换前的列表页。
+     */
+    fun recreateMusicPage(homeKey: String? = null) {
+        if (isFinishing || isDestroyed) return
+        // v4.3.4：改为重建整个 Activity —— 原地 new MusicHub 会在 Activity 已 RESUMED 时
+        // 重复 registerForActivityResult，抛 IllegalStateException；recreate() 走 onCreate，
+        // 注册时机合法。首页配色来自固定浅色资源，重建后仍与切换前完全一致。
+        com.shangyin.auto.music.MusicStore.lastTabMusic = true
+        android.util.Log.i("MusicTheme", "recreate activity for theme switch")
+        recreate()
+    }
+
     override fun onStart() {
         super.onStart()
         if (ShizukuUtil.isBinderAlive()) {
@@ -339,11 +404,23 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
     }
 
+    /** v4.3.5 优先让音乐模块处理物理返回键（歌词页/播放页/迷你条） */
+    override fun onBackPressed() {
+        if (runCatching { musicHub?.handleBack() ?: false }.getOrDefault(false)) return
+        super.onBackPressed()
+    }
+
     override fun onDestroy() {
         // v4.3.0 音乐模块释放（MediaPlayer / 音源脚本运行环境），失败不影响退出
         runCatching { musicHub?.destroy() }
         musicHub = null
         super.onDestroy()
+    }
+
+    // v4.3.8 旋转歌词页横屏布局：configChanges 拦截重建后，这个回调是旋转完成的最佳时机
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        runCatching { musicHub?.onConfigurationChanged(newConfig) }
     }
 
     // ---------------- 状态 ----------------
@@ -845,5 +922,60 @@ class MainActivity : AppCompatActivity() {
         }.onFailure {
             Toast.makeText(this, IntegrityGuard.OFFICIAL_HOME, Toast.LENGTH_LONG).show()
         }
+    }
+
+    /**
+     * v4.3.11：预设打开页面的圆润弹窗。
+     * 左右滑动切换风格，绿色高亮表示选中；点击即保存并弹窗。
+     */
+    private fun showPresetDialog() {
+        if (isFinishing) return
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(R.layout.dialog_preset_tab)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+
+        val btnHome = dialog.findViewById<android.widget.TextView>(R.id.btnHome)
+        val btnMusic = dialog.findViewById<android.widget.TextView>(R.id.btnMusic)
+        val btnCancel = dialog.findViewById<android.widget.TextView>(R.id.btnCancel)
+
+        var selected = com.shangyin.auto.music.MusicStore.defaultTab // "home" or "music"
+
+        fun refresh() {
+            if (selected == "home") {
+                btnHome.setBackgroundResource(R.drawable.bg_preset_switch_active)
+                btnHome.setTextColor(0xFFFFFFFF.toInt())
+                btnMusic.setBackgroundResource(0)
+                btnMusic.setTextColor(0xFF888888.toInt())
+            } else {
+                btnMusic.setBackgroundResource(R.drawable.bg_preset_switch_active)
+                btnMusic.setTextColor(0xFFFFFFFF.toInt())
+                btnHome.setBackgroundResource(0)
+                btnHome.setTextColor(0xFF888888.toInt())
+            }
+        }
+        refresh()
+
+        btnHome.setOnClickListener { selected = "home"; refresh() }
+        btnMusic.setOnClickListener { selected = "music"; refresh() }
+        btnCancel.setOnClickListener { dialog.dismiss() }
+
+        dialog.setOnDismissListener {
+            // 只在 selected 与当前保存值不同时才存
+            val cur = com.shangyin.auto.music.MusicStore.defaultTab
+            if (selected != cur) {
+                com.shangyin.auto.music.MusicStore.defaultTab = selected
+                Toast.makeText(
+                    this,
+                    "已预设下次打开进入「${if (selected == "home") "首页" else "音乐"}」",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        dialog.show()
     }
 }

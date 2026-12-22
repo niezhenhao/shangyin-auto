@@ -55,6 +55,20 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/btnPreset"
+                style="@style/Pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:text="预设"
+                android:textColor="@color/ink_secondary"
+                android:textSize="13sp" />
+
+            <TextView
                 android:id="@+id/tvVersion"
                 style="@style/Pill"
                 android:layout_width="wrap_content"
@@ -971,11 +985,29 @@
     </LinearLayout>
 
     <!-- v4.3.0：「音乐」Tab 内容（新增层，不影响首页与既有自动化逻辑） -->
-    <include
-        android:id="@+id/musicPage"
-        layout="@layout/view_music_page"
+    <!-- v4.3.4：改为宿主容器，音乐页由 MainActivity 用「音乐页专属主题上下文」实时 inflate，
+         使黑白主题只覆盖音乐页（顶栏/搜索/列表/播放卡/弹窗），首页配色完全不受影响 -->
+    <FrameLayout
+        android:id="@+id/flMusicHost"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+
+    <!-- v4.3.3 阶段二-2：播放页（单曲页），整页覆盖在音乐页之上，默认隐藏 -->
+    <include
+        android:id="@+id/playerPage"
+        layout="@layout/view_player_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+        <!-- v4.3.3 迷你模式：全局常驻迷你播放条，layout_gravity="bottom" 自动贴在内容区底部（底部导航正上方） -->
+        <include
+            android:id="@+id/globalMiniBar"
+            layout="@layout/view_mini_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:visibility="gone" />
 
     </FrameLayout>
 

@@ -1,0 +1,1048 @@
+--------- beginning of main
+12-19 14:32:59.705 24990 24990 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda13@e91287b
+--------- beginning of system
+12-19 14:32:59.706   830  5537 D CoreBackPreview: Window{c654b0e u0 com.shangyin.auto/com.shangyin.auto.MainActivity}: Setting back callback null
+12-19 14:32:59.730   830   853 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-19 14:32:59.731 24990 24990 W InputEventReceiver: Attempted to finish an input event but the input event receiver has already been disposed.
+12-19 14:33:01.327 25434 25434 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 14:33:01.331 25434 25434 I AndroidRuntime: Using default boot image
+12-19 14:33:01.331 25434 25434 I AndroidRuntime: Leaving lock profiling enabled
+12-19 14:33:01.332 25434 25434 W app_process: ART APEX data files are untrusted.
+12-19 14:33:01.333 25434 25434 I app_process: Using CollectorTypeCMC GC.
+12-19 14:33:01.390 25434 25434 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so:libcallhost.so
+12-19 14:33:01.398 25434 25434 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:33:01.398 25434 25434 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 14:33:01.398 25434 25434 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 14:33:01.400 25434 25434 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:33:01.401 25434 25434 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:33:01.402 25434 25434 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 14:33:01.402 25434 25434 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-19 14:33:01.403 25434 25434 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2643221532]#PCL[/system/framework/android.test.mock.jar*4236284042]} | PCL[])
+12-19 14:33:01.404 25434 25434 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*760235463]#PCL[/system/framework/android.test.base.jar*2643221532]} | PCL[/system/framework/android.test.runner.jar*760235463])
+12-19 14:33:01.404 25434 25434 W app_process: Could not create mount namespace.
+12-19 14:33:01.404 25434 25434 W nativebridge: Failed to bind-mount /system/etc/cpuinfo.x86_64.txt as /proc/cpuinfo: Operation not permitted
+12-19 14:33:01.404 25434 25434 W nativebridge: Failed to bind-mount /system/lib64/x86_64/cpuinfo as /proc/cpuinfo: Operation not permitted
+12-19 14:33:01.404 25434 25434 W nativebridge: Cannot create code cache directory ./code_cache: Read-only file system.
+12-19 14:33:01.404 25434 25434 V libnb   : enter native_bridge2_initialize (null) x86_64
+12-19 14:33:01.404 25434 25434 E libnb   : The translator implementation library has not been set.
+12-19 14:33:01.400 25434 25434 I main    : type=1400 audit(0.0:2331): avc:  denied  { mounton } for  path="/proc/cpuinfo" dev="proc" ino=4026532022 scontext=u:r:shell:s0 tcontext=u:object_r:proc_cpuinfo:s0 tclass=file permissive=1
+12-19 14:33:01.411 25434 25434 E libnb   : get_callbacks native_handle 0x949f4d4950073d8d: 1 libnb:/system/lib64/libhoudini.so
+12-19 14:33:01.411 25434 25434 I libnb   : Found /system/lib64/libhoudini.so version 7
+12-19 14:33:01.427 25434 25434 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 14:33:01.427 25434 25434 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 14:33:01.430 25434 25434 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 14:33:01.430 25434 25434 I UiAutomation: Initialized for user 0 on display 0
+12-19 14:33:01.430 25434 25434 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 14:33:01.431   830  2545 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 14:33:01.431   830  2545 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 14:33:01.432   830  2545 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:33:01.433   830   830 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 14:33:01.434   830  2791 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:33:02.436 24990 24990 I m.shangyin.auto: type=1400 audit(0.0:2332): avc:  denied  { call } for  scontext=u:r:zygote:s0 tcontext=u:r:shell:s0 tclass=binder permissive=1 app=com.shangyin.auto
+12-19 14:33:02.436 25434 25434 I uiautomator: type=1400 audit(0.0:2333): avc:  denied  { read } for  name="u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:33:02.436 25434 25434 I uiautomator: type=1400 audit(0.0:2334): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:33:02.436 25434 25434 I uiautomator: type=1400 audit(0.0:2335): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:33:02.436 25434 25434 I uiautomator: type=1400 audit(0.0:2336): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:33:02.443 25434 25434 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@57758; boundsInParent: Rect(0, 0 - 834, 150); boundsInScreen: Rect(123, 1619 - 957, 1566); boundsInWindow: Rect(123, 1619 - 957, 1566); packageName: com.shangyin.auto; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:33:02.444 25434 25434 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@5865c; boundsInParent: Rect(0, 0 - 834, 287); boundsInScreen: Rect(123, 1769 - 957, 1566); boundsInWindow: Rect(123, 1769 - 957, 1566); packageName: com.shangyin.auto; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:33:02.444 25434 25434 W AccessibilityNodeInfoDumper: Fetch time: 4ms
+12-19 14:33:02.445   830  2791 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:33:02.445   830  2791 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 14:33:02.445   830   830 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 14:33:02.446 25434 25434 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+12-19 14:33:03.257 25434 25434 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x7e015fb25d80 in tid 25434 (Shutdown thread), pid 25434 (Shutdown thread)
+12-19 14:33:03.266 25449 25449 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-19 14:33:03.266   519   519 I tombstoned: received crash request for pid 25434
+12-19 14:33:03.266 25449 25449 I crash_dump64: performing dump of process 25434 (target tid = 25434)
+12-19 14:33:03.307 25449 25449 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-19 14:33:03.307 25449 25449 F DEBUG   : Build fingerprint: 'vivo/PD2364/PD2364:15/V417IR/1203:user/release-keys'
+12-19 14:33:03.307 25449 25449 F DEBUG   : Revision: '0'
+12-19 14:33:03.307 25449 25449 F DEBUG   : ABI: 'x86_64'
+12-19 14:33:03.307 25449 25449 F DEBUG   : Timestamp: 2026-12-19 14:33:03.268867351+0800
+12-19 14:33:03.307 25449 25449 F DEBUG   : Process uptime: 3s
+12-19 14:33:03.307 25449 25449 F DEBUG   : Cmdline: uiautomator
+12-19 14:33:03.307 25449 25449 F DEBUG   : pid: 25434, tid: 25434, name: Shutdown thread  >>> uiautomator <<<
+12-19 14:33:03.307 25449 25449 F DEBUG   : uid: 2000
+12-19 14:33:03.307 25449 25449 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x00007e015fb25d80
+12-19 14:33:03.307 25449 25449 F DEBUG   :     rax 0000000000000000  rbx 00007e04313f189c  rcx 0000000000000001  rdx 0000000000000002
+12-19 14:33:03.307 25449 25449 F DEBUG   :     r8  0000000000000020  r9  0000000000020002  r10 0000000000000001  r11 0000000000000206
+12-19 14:33:03.307 25449 25449 F DEBUG   :     r12 0000000000001000  r13 00000000000005b4  r14 00007e015fb25d80  r15 00000000000088e0
+12-19 14:33:03.307 25449 25449 F DEBUG   :     rdi 00007e015feecc08  rsi 0000000000001000
+12-19 14:33:03.307 25449 25449 F DEBUG   :     rbp 00007fff2d7f98d0  rsp 00007fff2d7f9868  rip 00007e015fb25d80
+12-19 14:33:03.307 25449 25449 F DEBUG   : 4 total frames
+12-19 14:33:03.307 25449 25449 F DEBUG   : backtrace:
+12-19 14:33:03.307 25449 25449 F DEBUG   :       #00 pc 00007e015fb25d80  <unknown>
+12-19 14:33:03.307 25449 25449 F DEBUG   :       #01 pc 000000000005846f  /apex/com.android.runtime/lib64/bionic/libc.so (__cxa_finalize+287) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:33:03.307 25449 25449 F DEBUG   :       #02 pc 000000000005c83f  /apex/com.android.runtime/lib64/bionic/libc.so (exit+31) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:33:03.307 25449 25449 F DEBUG   :       #03 pc 00000000000520dc  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:33:03.310   830  1101 W NativeCrashListener: Couldn't find ProcessRecord for pid 25434
+12-19 14:33:03.310   519   519 E tombstoned: Tombstone written to: tombstone_13
+12-19 14:33:03.310   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:33:03.311   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:33:15.806  1547  1557 I NemuSysOpt: Start compat memory
+12-19 14:33:15.834  1547  1557 I NemuSysOpt: Compat memory done
+12-19 14:33:37.706   830  5354 D TelephonyManager: requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=16142029 mSleepTimeMs=0 mIdleTimeMs=16141958 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+12-19 14:33:44.468   830  5354 D WifiNl80211Manager: Scan result ready event
+12-19 14:33:44.468   830  5354 D WifiNative: Scan result ready event
+12-19 14:33:49.230 25464 25464 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 14:33:49.233 25464 25464 I AndroidRuntime: Using default boot image
+12-19 14:33:49.234 25464 25464 I AndroidRuntime: Leaving lock profiling enabled
+12-19 14:33:49.236 25464 25464 W app_process: ART APEX data files are untrusted.
+12-19 14:33:49.236 25464 25464 I app_process: Using CollectorTypeCMC GC.
+12-19 14:33:49.298 25464 25464 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so:libcallhost.so
+12-19 14:33:49.307 25464 25464 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:33:49.307 25464 25464 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 14:33:49.307 25464 25464 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 14:33:49.308 25464 25464 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:33:49.308 25464 25464 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:33:49.310 25464 25464 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 14:33:49.310 25464 25464 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-19 14:33:49.311 25464 25464 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2643221532]#PCL[/system/framework/android.test.mock.jar*4236284042]} | PCL[])
+12-19 14:33:49.312 25464 25464 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*760235463]#PCL[/system/framework/android.test.base.jar*2643221532]} | PCL[/system/framework/android.test.runner.jar*760235463])
+12-19 14:33:49.312 25464 25464 W app_process: Could not create mount namespace.
+12-19 14:33:49.312 25464 25464 W nativebridge: Failed to bind-mount /system/etc/cpuinfo.x86_64.txt as /proc/cpuinfo: Operation not permitted
+12-19 14:33:49.312 25464 25464 W nativebridge: Failed to bind-mount /system/lib64/x86_64/cpuinfo as /proc/cpuinfo: Operation not permitted
+12-19 14:33:49.312 25464 25464 W nativebridge: Cannot create code cache directory ./code_cache: Read-only file system.
+12-19 14:33:49.312 25464 25464 V libnb   : enter native_bridge2_initialize (null) x86_64
+12-19 14:33:49.312 25464 25464 E libnb   : The translator implementation library has not been set.
+12-19 14:33:49.319 25464 25464 E libnb   : get_callbacks native_handle 0x71d53211d7fcc51f: 1 libnb:/system/lib64/libhoudini.so
+12-19 14:33:49.319 25464 25464 I libnb   : Found /system/lib64/libhoudini.so version 7
+12-19 14:33:49.336 25464 25464 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 14:33:49.336 25464 25464 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 14:33:49.339 25464 25464 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 14:33:49.339 25464 25464 I UiAutomation: Initialized for user 0 on display 0
+12-19 14:33:49.339 25464 25464 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 14:33:49.340   830  1862 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 14:33:49.340   830  1862 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 14:33:49.340   830  1862 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:33:49.341   830   830 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 14:33:49.343   830  1275 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:33:50.350 25464 25464 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@5775d; boundsInParent: Rect(0, 0 - 834, 150); boundsInScreen: Rect(123, 1619 - 957, 1566); boundsInWindow: Rect(123, 1619 - 957, 1566); packageName: com.shangyin.auto; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:33:50.350 25464 25464 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@58661; boundsInParent: Rect(0, 0 - 834, 287); boundsInScreen: Rect(123, 1769 - 957, 1566); boundsInWindow: Rect(123, 1769 - 957, 1566); packageName: com.shangyin.auto; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:33:50.350 25464 25464 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-19 14:33:50.352   830  1275 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:33:50.352   830  1275 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 14:33:50.352   830   830 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 14:33:50.352 25464 25464 D AndroidRuntime: Shutting down VM
+12-19 14:33:51.161 25464 25464 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x78edb2f1bd80 in tid 25464 (Shutdown thread), pid 25464 (Shutdown thread)
+12-19 14:33:51.169 25479 25479 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-19 14:33:51.169   519   519 I tombstoned: received crash request for pid 25464
+12-19 14:33:51.170 25479 25479 I crash_dump64: performing dump of process 25464 (target tid = 25464)
+12-19 14:33:51.204 25479 25479 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-19 14:33:51.204 25479 25479 F DEBUG   : Build fingerprint: 'vivo/PD2364/PD2364:15/V417IR/1203:user/release-keys'
+12-19 14:33:51.204 25479 25479 F DEBUG   : Revision: '0'
+12-19 14:33:51.204 25479 25479 F DEBUG   : ABI: 'x86_64'
+12-19 14:33:51.204 25479 25479 F DEBUG   : Timestamp: 2026-12-19 14:33:51.172096022+0800
+12-19 14:33:51.204 25479 25479 F DEBUG   : Process uptime: 3s
+12-19 14:33:51.204 25479 25479 F DEBUG   : Cmdline: uiautomator
+12-19 14:33:51.204 25479 25479 F DEBUG   : pid: 25464, tid: 25464, name: Shutdown thread  >>> uiautomator <<<
+12-19 14:33:51.204 25479 25479 F DEBUG   : uid: 2000
+12-19 14:33:51.204 25479 25479 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x000078edb2f1bd80
+12-19 14:33:51.204 25479 25479 F DEBUG   :     rax 0000000000000000  rbx 000078f0905b089c  rcx 0000000000000001  rdx 0000000000000002
+12-19 14:33:51.204 25479 25479 F DEBUG   :     r8  0000000000000020  r9  0000000000020002  r10 0000000000000001  r11 0000000000000206
+12-19 14:33:51.204 25479 25479 F DEBUG   :     r12 0000000000001000  r13 00000000000005b4  r14 000078edb2f1bd80  r15 00000000000088e0
+12-19 14:33:51.205 25479 25479 F DEBUG   :     rdi 000078edb32e2c08  rsi 0000000000001000
+12-19 14:33:51.205 25479 25479 F DEBUG   :     rbp 00007ffdc7764830  rsp 00007ffdc77647c8  rip 000078edb2f1bd80
+12-19 14:33:51.205 25479 25479 F DEBUG   : 4 total frames
+12-19 14:33:51.205 25479 25479 F DEBUG   : backtrace:
+12-19 14:33:51.205 25479 25479 F DEBUG   :       #00 pc 000078edb2f1bd80  <unknown>
+12-19 14:33:51.205 25479 25479 F DEBUG   :       #01 pc 000000000005846f  /apex/com.android.runtime/lib64/bionic/libc.so (__cxa_finalize+287) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:33:51.205 25479 25479 F DEBUG   :       #02 pc 000000000005c83f  /apex/com.android.runtime/lib64/bionic/libc.so (exit+31) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:33:51.205 25479 25479 F DEBUG   :       #03 pc 00000000000520dc  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:33:51.207   830  1101 W NativeCrashListener: Couldn't find ProcessRecord for pid 25464
+12-19 14:33:51.207 25479 25479 E crash_dump64: AM data write failed: Broken pipe
+12-19 14:33:51.207   519   519 E tombstoned: Tombstone written to: tombstone_14
+12-19 14:33:51.208   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:33:51.208   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:33:51.283   830  2545 W ActivityTaskManager: callingPackage for (uid=2000, pid=25486) has no WPC
+12-19 14:33:51.287   830  2545 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@e32455e does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-19 14:33:51.289   830  2545 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-19 14:33:51.289   830  2545 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-19 14:33:51.290   830  2545 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found
+12-19 14:33:51.294   830  2545 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.shangyin.auto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-19 14:33:51.298  1093  1171 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{com.shangyin.auto/com.shangyin.auto.MainActivity}, wasVisible=true
+12-19 14:33:51.301  1093  2261 D KeyguardService: setOccluded(false)
+12-19 14:33:51.302  1093  2261 D KeyguardViewMediator: setOccluded(false)
+12-19 14:33:51.305  1093  1093 D KeyguardViewMediator: handleSetOccluded(false)
+12-19 14:33:51.307  1093  1093 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:51.313   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:33:54.080 25489 25489 I init    : type=1400 audit(0.0:2337): avc:  denied  { transition } for  path="/system/xbin/serial_console" dev="sda6" ino=3983 scontext=u:r:init:s0 tcontext=u:r:su:s0 tclass=process permissive=1
+12-19 14:33:54.080 25489 25489 I init    : type=1400 audit(0.0:2338): avc:  denied  { noatsecure } for  scontext=u:r:init:s0 tcontext=u:r:su:s0 tclass=process permissive=1
+12-19 14:33:54.080 25489 25489 I serial_console: type=1400 audit(0.0:2339): avc:  denied  { rlimitinh } for  scontext=u:r:init:s0 tcontext=u:r:su:s0 tclass=process permissive=1
+12-19 14:33:54.080 25489 25489 I serial_console: type=1400 audit(0.0:2340): avc:  denied  { siginh } for  scontext=u:r:init:s0 tcontext=u:r:su:s0 tclass=process permissive=1
+12-19 14:33:59.387 25491 25491 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 14:33:59.389 25491 25491 I AndroidRuntime: Using default boot image
+12-19 14:33:59.389 25491 25491 I AndroidRuntime: Leaving lock profiling enabled
+12-19 14:33:59.391 25491 25491 W app_process: ART APEX data files are untrusted.
+12-19 14:33:59.391 25491 25491 I app_process: Using CollectorTypeCMC GC.
+12-19 14:33:59.445 25491 25491 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so:libcallhost.so
+12-19 14:33:59.452 25491 25491 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:33:59.452 25491 25491 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 14:33:59.452 25491 25491 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 14:33:59.452 25491 25491 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:33:59.454 25491 25491 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:33:59.455 25491 25491 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 14:33:59.455 25491 25491 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-19 14:33:59.456 25491 25491 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2643221532]#PCL[/system/framework/android.test.mock.jar*4236284042]} | PCL[])
+12-19 14:33:59.457 25491 25491 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*760235463]#PCL[/system/framework/android.test.base.jar*2643221532]} | PCL[/system/framework/android.test.runner.jar*760235463])
+12-19 14:33:59.457 25491 25491 W app_process: Could not create mount namespace.
+12-19 14:33:59.457 25491 25491 W nativebridge: Failed to bind-mount /system/etc/cpuinfo.x86_64.txt as /proc/cpuinfo: Operation not permitted
+12-19 14:33:59.457 25491 25491 W nativebridge: Failed to bind-mount /system/lib64/x86_64/cpuinfo as /proc/cpuinfo: Operation not permitted
+12-19 14:33:59.457 25491 25491 W nativebridge: Cannot create code cache directory ./code_cache: Read-only file system.
+12-19 14:33:59.457 25491 25491 V libnb   : enter native_bridge2_initialize (null) x86_64
+12-19 14:33:59.457 25491 25491 E libnb   : The translator implementation library has not been set.
+12-19 14:33:59.463 25491 25491 E libnb   : get_callbacks native_handle 0x9421514bc56231ad: 1 libnb:/system/lib64/libhoudini.so
+12-19 14:33:59.463 25491 25491 I libnb   : Found /system/lib64/libhoudini.so version 7
+12-19 14:33:59.481 25491 25491 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 14:33:59.481 25491 25491 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 14:33:59.484 25491 25491 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 14:33:59.484 25491 25491 I UiAutomation: Initialized for user 0 on display 0
+12-19 14:33:59.484 25491 25491 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 14:33:59.485   830  2791 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 14:33:59.485   830  2791 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 14:33:59.486   830  2791 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:33:59.489   830   830 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 14:33:59.490   830  1862 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:00.500 25491 25491 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@57766; boundsInParent: Rect(0, 0 - 834, 150); boundsInScreen: Rect(123, 1619 - 957, 1566); boundsInWindow: Rect(123, 1619 - 957, 1566); packageName: com.shangyin.auto; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:00.501 25491 25491 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@5866a; boundsInParent: Rect(0, 0 - 834, 287); boundsInScreen: Rect(123, 1769 - 957, 1566); boundsInWindow: Rect(123, 1769 - 957, 1566); packageName: com.shangyin.auto; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:00.546 25491 25491 W AccessibilityNodeInfoDumper: Fetch time: 46ms
+12-19 14:34:00.547   830  5354 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:00.547   830  5354 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 14:34:00.548 25491 25491 D AndroidRuntime: Shutting down VM
+12-19 14:34:00.548   830   830 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 14:34:01.356 25491 25491 F libc    : Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x7020e6f16d80 in tid 25491 (Shutdown thread), pid 25491 (Shutdown thread)
+12-19 14:34:01.365 25506 25506 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-19 14:34:01.365   519   519 I tombstoned: received crash request for pid 25491
+12-19 14:34:01.365 25506 25506 I crash_dump64: performing dump of process 25491 (target tid = 25491)
+12-19 14:34:01.402 25506 25506 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-19 14:34:01.402 25506 25506 F DEBUG   : Build fingerprint: 'vivo/PD2364/PD2364:15/V417IR/1203:user/release-keys'
+12-19 14:34:01.402 25506 25506 F DEBUG   : Revision: '0'
+12-19 14:34:01.402 25506 25506 F DEBUG   : ABI: 'x86_64'
+12-19 14:34:01.402 25506 25506 F DEBUG   : Timestamp: 2026-12-19 14:34:01.367697716+0800
+12-19 14:34:01.402 25506 25506 F DEBUG   : Process uptime: 3s
+12-19 14:34:01.402 25506 25506 F DEBUG   : Cmdline: uiautomator
+12-19 14:34:01.402 25506 25506 F DEBUG   : pid: 25491, tid: 25491, name: Shutdown thread  >>> uiautomator <<<
+12-19 14:34:01.402 25506 25506 F DEBUG   : uid: 2000
+12-19 14:34:01.402 25506 25506 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x00007020e6f16d80
+12-19 14:34:01.402 25506 25506 F DEBUG   : Cause: trying to execute non-executable memory.
+12-19 14:34:01.402 25506 25506 F DEBUG   :     rax 0000000000000000  rbx 00007023cfaf689c  rcx 0000000000000001  rdx 0000000000000002
+12-19 14:34:01.402 25506 25506 F DEBUG   :     r8  0000000000000020  r9  0000000000020002  r10 0000000000000001  r11 0000000000000206
+12-19 14:34:01.402 25506 25506 F DEBUG   :     r12 0000000000001000  r13 00000000000005b4  r14 00007020e6f16d80  r15 00000000000088e0
+12-19 14:34:01.402 25506 25506 F DEBUG   :     rdi 00007020e72ddc08  rsi 0000000000001000
+12-19 14:34:01.402 25506 25506 F DEBUG   :     rbp 00007fffe36c4e60  rsp 00007fffe36c4df8  rip 00007020e6f16d80
+12-19 14:34:01.402 25506 25506 F DEBUG   : 4 total frames
+12-19 14:34:01.402 25506 25506 F DEBUG   : backtrace:
+12-19 14:34:01.402 25506 25506 F DEBUG   :       #00 pc 0000000000b16d80  <anonymous:7020e6400000>
+12-19 14:34:01.402 25506 25506 F DEBUG   :       #01 pc 000000000005846f  /apex/com.android.runtime/lib64/bionic/libc.so (__cxa_finalize+287) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:01.402 25506 25506 F DEBUG   :       #02 pc 000000000005c83f  /apex/com.android.runtime/lib64/bionic/libc.so (exit+31) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:01.402 25506 25506 F DEBUG   :       #03 pc 00000000000520dc  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:01.405   830  1101 W NativeCrashListener: Couldn't find ProcessRecord for pid 25491
+12-19 14:34:01.405   519   519 E tombstoned: Tombstone written to: tombstone_15
+12-19 14:34:01.408   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:34:01.408   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:34:01.517 25511 25511 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 14:34:01.520 25511 25511 I AndroidRuntime: Using default boot image
+12-19 14:34:01.520 25511 25511 I AndroidRuntime: Leaving lock profiling enabled
+12-19 14:34:01.521 25511 25511 W app_process: ART APEX data files are untrusted.
+12-19 14:34:01.521 25511 25511 I app_process: Using CollectorTypeCMC GC.
+12-19 14:34:01.586 25511 25511 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so:libcallhost.so
+12-19 14:34:01.594 25511 25511 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:34:01.594 25511 25511 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 14:34:01.594 25511 25511 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 14:34:01.594 25511 25511 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:34:01.595 25511 25511 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:34:01.596 25511 25511 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 14:34:01.596 25511 25511 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-19 14:34:01.597 25511 25511 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2643221532]#PCL[/system/framework/android.test.mock.jar*4236284042]} | PCL[])
+12-19 14:34:01.597 25511 25511 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*760235463]#PCL[/system/framework/android.test.base.jar*2643221532]} | PCL[/system/framework/android.test.runner.jar*760235463])
+12-19 14:34:01.598 25511 25511 W app_process: Could not create mount namespace.
+12-19 14:34:01.598 25511 25511 W nativebridge: Failed to bind-mount /system/etc/cpuinfo.x86_64.txt as /proc/cpuinfo: Operation not permitted
+12-19 14:34:01.598 25511 25511 W nativebridge: Failed to bind-mount /system/lib64/x86_64/cpuinfo as /proc/cpuinfo: Operation not permitted
+12-19 14:34:01.598 25511 25511 W nativebridge: Cannot create code cache directory ./code_cache: Read-only file system.
+12-19 14:34:01.598 25511 25511 V libnb   : enter native_bridge2_initialize (null) x86_64
+12-19 14:34:01.598 25511 25511 E libnb   : The translator implementation library has not been set.
+12-19 14:34:01.605 25511 25511 E libnb   : get_callbacks native_handle 0xf393fd1fef98d01f: 1 libnb:/system/lib64/libhoudini.so
+12-19 14:34:01.605 25511 25511 I libnb   : Found /system/lib64/libhoudini.so version 7
+12-19 14:34:01.619 25511 25511 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 14:34:01.619 25511 25511 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 14:34:01.622 25511 25511 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 14:34:01.622 25511 25511 I UiAutomation: Initialized for user 0 on display 0
+12-19 14:34:01.622 25511 25511 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 14:34:01.622   830  5354 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 14:34:01.622   830  5354 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 14:34:01.623   830  5354 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:01.625   830  2791 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:01.625   830   830 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 14:34:02.632 25511 25511 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@57772; boundsInParent: Rect(0, 0 - 834, 150); boundsInScreen: Rect(123, 1619 - 957, 1566); boundsInWindow: Rect(123, 1619 - 957, 1566); packageName: com.shangyin.auto; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:02.632 25511 25511 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@58676; boundsInParent: Rect(0, 0 - 834, 287); boundsInScreen: Rect(123, 1769 - 957, 1566); boundsInWindow: Rect(123, 1769 - 957, 1566); packageName: com.shangyin.auto; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:02.682 25511 25511 W AccessibilityNodeInfoDumper: Fetch time: 51ms
+12-19 14:34:02.683   830  1862 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:02.683   830  1862 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 14:34:02.685   830   830 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 14:34:02.685 25511 25511 D AndroidRuntime: Shutting down VM
+12-19 14:34:03.497 25511 25511 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x7bc2ac4cad80 in tid 25511 (Shutdown thread), pid 25511 (Shutdown thread)
+12-19 14:34:03.504 25526 25526 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-19 14:34:03.504   519   519 I tombstoned: received crash request for pid 25511
+12-19 14:34:03.505 25526 25526 I crash_dump64: performing dump of process 25511 (target tid = 25511)
+12-19 14:34:03.538 25526 25526 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-19 14:34:03.538 25526 25526 F DEBUG   : Build fingerprint: 'vivo/PD2364/PD2364:15/V417IR/1203:user/release-keys'
+12-19 14:34:03.538 25526 25526 F DEBUG   : Revision: '0'
+12-19 14:34:03.538 25526 25526 F DEBUG   : ABI: 'x86_64'
+12-19 14:34:03.538 25526 25526 F DEBUG   : Timestamp: 2026-12-19 14:34:03.506758585+0800
+12-19 14:34:03.538 25526 25526 F DEBUG   : Process uptime: 3s
+12-19 14:34:03.538 25526 25526 F DEBUG   : Cmdline: uiautomator
+12-19 14:34:03.538 25526 25526 F DEBUG   : pid: 25511, tid: 25511, name: Shutdown thread  >>> uiautomator <<<
+12-19 14:34:03.539 25526 25526 F DEBUG   : uid: 2000
+12-19 14:34:03.539 25526 25526 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x00007bc2ac4cad80
+12-19 14:34:03.539 25526 25526 F DEBUG   :     rax 0000000000000000  rbx 00007bc57db3589c  rcx 0000000000000001  rdx 0000000000000002
+12-19 14:34:03.539 25526 25526 F DEBUG   :     r8  0000000000000020  r9  0000000000020002  r10 0000000000000001  r11 0000000000000206
+12-19 14:34:03.539 25526 25526 F DEBUG   :     r12 0000000000001000  r13 00000000000005b4  r14 00007bc2ac4cad80  r15 00000000000088e0
+12-19 14:34:03.539 25526 25526 F DEBUG   :     rdi 00007bc2ac891c08  rsi 0000000000001000
+12-19 14:34:03.539 25526 25526 F DEBUG   :     rbp 00007fffe143e470  rsp 00007fffe143e408  rip 00007bc2ac4cad80
+12-19 14:34:03.539 25526 25526 F DEBUG   : 4 total frames
+12-19 14:34:03.539 25526 25526 F DEBUG   : backtrace:
+12-19 14:34:03.539 25526 25526 F DEBUG   :       #00 pc 00007bc2ac4cad80  <unknown>
+12-19 14:34:03.539 25526 25526 F DEBUG   :       #01 pc 000000000005846f  /apex/com.android.runtime/lib64/bionic/libc.so (__cxa_finalize+287) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:03.539 25526 25526 F DEBUG   :       #02 pc 000000000005c83f  /apex/com.android.runtime/lib64/bionic/libc.so (exit+31) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:03.539 25526 25526 F DEBUG   :       #03 pc 00000000000520dc  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:03.541   830  1101 W NativeCrashListener: Couldn't find ProcessRecord for pid 25511
+12-19 14:34:03.541 25526 25526 E crash_dump64: AM data write failed: Broken pipe
+12-19 14:34:03.541   519   519 E tombstoned: Tombstone written to: tombstone_16
+12-19 14:34:03.542   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:34:03.542   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:34:23.255   830   919 D SntpClient: request time failed: java.net.SocketTimeoutException: Poll timed out
+12-19 14:34:27.578   830  5354 D CoreBackPreview: Window{93aa275 u0 com.shangyin.auto/com.shangyin.auto.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e9ff0f1, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-19 14:34:27.584 24990 25016 D gralloc_kona: gralloc_alloc: Creating ashmem region of size 6901760
+12-19 14:34:27.596 24990 25550 D gralloc_kona: gralloc_alloc: Creating ashmem region of size 6901760
+12-19 14:34:27.599 24990 25550 D gralloc_kona: gralloc_alloc: Creating ashmem region of size 6901760
+12-19 14:34:28.258   830   919 D SntpClient: request time failed: java.net.SocketTimeoutException: Poll timed out
+12-19 14:34:28.484   830   919 D SntpClient: round trip: 224ms, clock offset: -505ms
+12-19 14:34:29.309 24990 24990 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda13@e0faf7d
+12-19 14:34:29.309   830   919 D CoreBackPreview: Window{93aa275 u0 com.shangyin.auto/com.shangyin.auto.MainActivity}: Setting back callback null
+12-19 14:34:29.334   830   853 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-19 14:34:35.697   830   873 D KernelCpuUidUserSysTimeReader: Removing uids 99016-99016
+12-19 14:34:37.667  1093  3171 D PowerUI : can't show warning due to - plugged: true status unknown: false
+12-19 14:34:39.148 25553 25553 I init    : type=1400 audit(0.0:2341): avc:  denied  { entrypoint } for  path="/system/xbin/serial_console" dev="sda6" ino=3983 scontext=u:r:su:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+12-19 14:34:39.148 25553 25553 I serial_console: type=1400 audit(0.0:2342): avc:  denied  { map } for  path="/system/xbin/serial_console" dev="sda6" ino=3983 scontext=u:r:su:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+12-19 14:34:39.148 25553 25553 I serial_console: type=1400 audit(0.0:2343): avc:  denied  { read execute } for  path="/system/xbin/serial_console" dev="sda6" ino=3983 scontext=u:r:su:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+12-19 14:34:49.101 25555 25555 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 14:34:49.104 25555 25555 I AndroidRuntime: Using default boot image
+12-19 14:34:49.104 25555 25555 I AndroidRuntime: Leaving lock profiling enabled
+12-19 14:34:49.105 25555 25555 W app_process: ART APEX data files are untrusted.
+12-19 14:34:49.105 25555 25555 I app_process: Using CollectorTypeCMC GC.
+12-19 14:34:49.165 25555 25555 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so:libcallhost.so
+12-19 14:34:49.164 25557 25557 I serial_console: type=1400 audit(0.0:2344): avc:  denied  { read write } for  name="ttyS1" dev="tmpfs" ino=678 scontext=u:r:su:s0 tcontext=u:object_r:serial_device:s0 tclass=chr_file permissive=1
+12-19 14:34:49.164 25557 25557 I serial_console: type=1400 audit(0.0:2345): avc:  denied  { open } for  path="/dev/ttyS1" dev="tmpfs" ino=678 scontext=u:r:su:s0 tcontext=u:object_r:serial_device:s0 tclass=chr_file permissive=1
+12-19 14:34:49.173 25555 25555 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:34:49.173 25555 25555 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 14:34:49.173 25555 25555 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 14:34:49.174 25555 25555 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:34:49.175 25555 25555 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:34:49.176 25555 25555 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 14:34:49.176 25555 25555 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-19 14:34:49.177 25555 25555 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2643221532]#PCL[/system/framework/android.test.mock.jar*4236284042]} | PCL[])
+12-19 14:34:49.178 25555 25555 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*760235463]#PCL[/system/framework/android.test.base.jar*2643221532]} | PCL[/system/framework/android.test.runner.jar*760235463])
+12-19 14:34:49.178 25555 25555 W app_process: Could not create mount namespace.
+12-19 14:34:49.178 25555 25555 W nativebridge: Failed to bind-mount /system/etc/cpuinfo.x86_64.txt as /proc/cpuinfo: Operation not permitted
+12-19 14:34:49.178 25555 25555 W nativebridge: Failed to bind-mount /system/lib64/x86_64/cpuinfo as /proc/cpuinfo: Operation not permitted
+12-19 14:34:49.178 25555 25555 W nativebridge: Cannot create code cache directory ./code_cache: Read-only file system.
+12-19 14:34:49.178 25555 25555 V libnb   : enter native_bridge2_initialize (null) x86_64
+12-19 14:34:49.178 25555 25555 E libnb   : The translator implementation library has not been set.
+12-19 14:34:49.176 25555 25555 I main    : type=1400 audit(0.0:2346): avc:  denied  { mounton } for  path="/proc/cpuinfo" dev="proc" ino=4026532022 scontext=u:r:shell:s0 tcontext=u:object_r:proc_cpuinfo:s0 tclass=file permissive=1
+12-19 14:34:49.185 25555 25555 E libnb   : get_callbacks native_handle 0x34dcb93569c4c105: 1 libnb:/system/lib64/libhoudini.so
+12-19 14:34:49.185 25555 25555 I libnb   : Found /system/lib64/libhoudini.so version 7
+12-19 14:34:49.203 25555 25555 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 14:34:49.203 25555 25555 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 14:34:49.206 25555 25555 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 14:34:49.206 25555 25555 I UiAutomation: Initialized for user 0 on display 0
+12-19 14:34:49.206 25555 25555 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 14:34:49.206   830  5354 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 14:34:49.206   830  5354 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 14:34:49.207   830  5354 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:49.208   830   830 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 14:34:49.210   830  1862 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:50.216 24990 24990 I m.shangyin.auto: type=1400 audit(0.0:2347): avc:  denied  { call } for  scontext=u:r:zygote:s0 tcontext=u:r:shell:s0 tclass=binder permissive=1 app=com.shangyin.auto
+12-19 14:34:50.220 25555 25555 I uiautomator: type=1400 audit(0.0:2348): avc:  denied  { read } for  name="u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:34:50.220 25555 25555 I uiautomator: type=1400 audit(0.0:2349): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:34:50.220 25555 25555 I uiautomator: type=1400 audit(0.0:2350): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:34:50.220 25555 25555 I uiautomator: type=1400 audit(0.0:2351): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:34:50.228 25555 25555 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@5777b; boundsInParent: Rect(0, 0 - 834, 150); boundsInScreen: Rect(123, 1619 - 957, 1566); boundsInWindow: Rect(123, 1619 - 957, 1566); packageName: com.shangyin.auto; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:50.228 25555 25555 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@5867f; boundsInParent: Rect(0, 0 - 834, 287); boundsInScreen: Rect(123, 1769 - 957, 1566); boundsInWindow: Rect(123, 1769 - 957, 1566); packageName: com.shangyin.auto; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:50.228 25555 25555 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-19 14:34:50.229   830  5537 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:50.229   830  5537 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 14:34:50.230 25555 25555 D AndroidRuntime: Shutting down VM
+12-19 14:34:50.231   830   830 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 14:34:51.039 25555 25555 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x70ad8831ed80 in tid 25555 (Shutdown thread), pid 25555 (Shutdown thread)
+12-19 14:34:51.047 25571 25571 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-19 14:34:51.047   519   519 I tombstoned: received crash request for pid 25555
+12-19 14:34:51.048 25571 25571 I crash_dump64: performing dump of process 25555 (target tid = 25555)
+12-19 14:34:51.082 25571 25571 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-19 14:34:51.082 25571 25571 F DEBUG   : Build fingerprint: 'vivo/PD2364/PD2364:15/V417IR/1203:user/release-keys'
+12-19 14:34:51.082 25571 25571 F DEBUG   : Revision: '0'
+12-19 14:34:51.082 25571 25571 F DEBUG   : ABI: 'x86_64'
+12-19 14:34:51.082 25571 25571 F DEBUG   : Timestamp: 2026-12-19 14:34:51.050042713+0800
+12-19 14:34:51.082 25571 25571 F DEBUG   : Process uptime: 3s
+12-19 14:34:51.082 25571 25571 F DEBUG   : Cmdline: uiautomator
+12-19 14:34:51.082 25571 25571 F DEBUG   : pid: 25555, tid: 25555, name: Shutdown thread  >>> uiautomator <<<
+12-19 14:34:51.082 25571 25571 F DEBUG   : uid: 2000
+12-19 14:34:51.082 25571 25571 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x000070ad8831ed80
+12-19 14:34:51.082 25571 25571 F DEBUG   :     rax 0000000000000000  rbx 000070b0671b489c  rcx 0000000000000001  rdx 0000000000000002
+12-19 14:34:51.082 25571 25571 F DEBUG   :     r8  0000000000000020  r9  0000000000020002  r10 0000000000000001  r11 0000000000000206
+12-19 14:34:51.082 25571 25571 F DEBUG   :     r12 0000000000001000  r13 00000000000005b4  r14 000070ad8831ed80  r15 00000000000088e0
+12-19 14:34:51.082 25571 25571 F DEBUG   :     rdi 000070ad886e5c08  rsi 0000000000001000
+12-19 14:34:51.082 25571 25571 F DEBUG   :     rbp 00007fffbfdfb980  rsp 00007fffbfdfb918  rip 000070ad8831ed80
+12-19 14:34:51.082 25571 25571 F DEBUG   : 4 total frames
+12-19 14:34:51.082 25571 25571 F DEBUG   : backtrace:
+12-19 14:34:51.082 25571 25571 F DEBUG   :       #00 pc 000070ad8831ed80  <unknown>
+12-19 14:34:51.082 25571 25571 F DEBUG   :       #01 pc 000000000005846f  /apex/com.android.runtime/lib64/bionic/libc.so (__cxa_finalize+287) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:51.082 25571 25571 F DEBUG   :       #02 pc 000000000005c83f  /apex/com.android.runtime/lib64/bionic/libc.so (exit+31) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:51.082 25571 25571 F DEBUG   :       #03 pc 00000000000520dc  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:51.085   830  1101 W NativeCrashListener: Couldn't find ProcessRecord for pid 25555
+12-19 14:34:51.085   519   519 E tombstoned: Tombstone written to: tombstone_17
+12-19 14:34:51.085   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:34:51.085   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:34:51.154 24990 24990 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda13@5c059d7
+12-19 14:34:51.154   830  2791 D CoreBackPreview: Window{b6fc27c u0 com.shangyin.auto/com.shangyin.auto.MainActivity}: Setting back callback null
+12-19 14:34:51.157 24990 24990 W InputEventReceiver: Attempted to finish an input event but the input event receiver has already been disposed.
+12-19 14:34:51.158   830   853 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-19 14:34:51.178   830   957 I ImeTracker: com.shangyin.auto:92e11a71: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-19 14:34:51.178 24990 24990 D InsetsController: hide(ime(), fromIme=false)
+12-19 14:34:51.178 24990 24990 I ImeTracker: com.shangyin.auto:92e11a71: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 14:34:52.732 25581 25581 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 14:34:52.734 25581 25581 I AndroidRuntime: Using default boot image
+12-19 14:34:52.734 25581 25581 I AndroidRuntime: Leaving lock profiling enabled
+12-19 14:34:52.735 25581 25581 W app_process: ART APEX data files are untrusted.
+12-19 14:34:52.735 25581 25581 I app_process: Using CollectorTypeCMC GC.
+12-19 14:34:52.784 25581 25581 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so:libcallhost.so
+12-19 14:34:52.791 25581 25581 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:34:52.791 25581 25581 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 14:34:52.791 25581 25581 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 14:34:52.792 25581 25581 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:34:52.792 25581 25581 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:34:52.793 25581 25581 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 14:34:52.793 25581 25581 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-19 14:34:52.794 25581 25581 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2643221532]#PCL[/system/framework/android.test.mock.jar*4236284042]} | PCL[])
+12-19 14:34:52.795 25581 25581 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*760235463]#PCL[/system/framework/android.test.base.jar*2643221532]} | PCL[/system/framework/android.test.runner.jar*760235463])
+12-19 14:34:52.795 25581 25581 W app_process: Could not create mount namespace.
+12-19 14:34:52.795 25581 25581 W nativebridge: Failed to bind-mount /system/etc/cpuinfo.x86_64.txt as /proc/cpuinfo: Operation not permitted
+12-19 14:34:52.795 25581 25581 W nativebridge: Failed to bind-mount /system/lib64/x86_64/cpuinfo as /proc/cpuinfo: Operation not permitted
+12-19 14:34:52.795 25581 25581 W nativebridge: Cannot create code cache directory ./code_cache: Read-only file system.
+12-19 14:34:52.795 25581 25581 V libnb   : enter native_bridge2_initialize (null) x86_64
+12-19 14:34:52.795 25581 25581 E libnb   : The translator implementation library has not been set.
+12-19 14:34:52.801 25581 25581 E libnb   : get_callbacks native_handle 0x8511916ee3d56dd: 1 libnb:/system/lib64/libhoudini.so
+12-19 14:34:52.801 25581 25581 I libnb   : Found /system/lib64/libhoudini.so version 7
+12-19 14:34:52.814 25581 25581 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 14:34:52.814 25581 25581 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 14:34:52.817 25581 25581 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 14:34:52.817 25581 25581 I UiAutomation: Initialized for user 0 on display 0
+12-19 14:34:52.817 25581 25581 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 14:34:52.818   830   919 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 14:34:52.818   830   919 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 14:34:52.818   830   919 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:52.819   830   830 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 14:34:52.821   830  1862 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:53.826 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2632d; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1092, 381 - 1080, 470); boundsInWindow: Rect(1092, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 浅色; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.826 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@266ee; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1248, 381 - 1080, 470); boundsInWindow: Rect(1248, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 中文; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.826 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26aaf; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1404, 381 - 1080, 470); boundsInWindow: Rect(1404, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 迷你; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.826 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26e70; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1560, 381 - 1080, 470); boundsInWindow: Rect(1560, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 账号; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.829 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3ad85; boundsInParent: Rect(0, 0 - 636, 53); boundsInScreen: Rect(234, 1126 - 870, 1109); boundsInWindow: Rect(234, 1126 - 870, 1109); packageName: com.shangyin.auto; className: android.widget.TextView; text: 成龙; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.shangyin.auto:id/tvSongArtist; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.836 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@30fdb; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1136, 1553 - 1002, 1642); boundsInWindow: Rect(1136, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 下载; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.836 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3139c; boundsInParent: Rect(0, 0 - 174, 89); boundsInScreen: Rect(1292, 1553 - 1002, 1642); boundsInWindow: Rect(1292, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 均衡器; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.836 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3175d; boundsInParent: Rect(0, 0 - 210, 89); boundsInScreen: Rect(1484, 1553 - 1002, 1642); boundsInWindow: Rect(1484, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 定时关闭; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.836 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@31b1e; boundsInParent: Rect(0, 0 - 215, 89); boundsInScreen: Rect(1712, 1553 - 1002, 1642); boundsInWindow: Rect(1712, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 倍速 1.0x; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.836 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@31edf; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1945, 1553 - 1002, 1642); boundsInWindow: Rect(1945, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 浅色; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.836 25581 25581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@322a0; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(2101, 1553 - 1002, 1642); boundsInWindow: Rect(2101, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 中文; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:34:53.914 25581 25581 W AccessibilityNodeInfoDumper: Fetch time: 89ms
+12-19 14:34:53.915   830  2791 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:34:53.915   830  2791 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 14:34:53.916 25581 25581 D AndroidRuntime: Shutting down VM
+12-19 14:34:53.917   830   830 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 14:34:54.725 25581 25581 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x7a7a79874d80 in tid 25581 (Shutdown thread), pid 25581 (Shutdown thread)
+12-19 14:34:54.733 25599 25599 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-19 14:34:54.733   519   519 I tombstoned: received crash request for pid 25581
+12-19 14:34:54.733 25599 25599 I crash_dump64: performing dump of process 25581 (target tid = 25581)
+12-19 14:34:54.772 25599 25599 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-19 14:34:54.772 25599 25599 F DEBUG   : Build fingerprint: 'vivo/PD2364/PD2364:15/V417IR/1203:user/release-keys'
+12-19 14:34:54.772 25599 25599 F DEBUG   : Revision: '0'
+12-19 14:34:54.772 25599 25599 F DEBUG   : ABI: 'x86_64'
+12-19 14:34:54.772 25599 25599 F DEBUG   : Timestamp: 2026-12-19 14:34:54.735737209+0800
+12-19 14:34:54.772 25599 25599 F DEBUG   : Process uptime: 3s
+12-19 14:34:54.772 25599 25599 F DEBUG   : Cmdline: uiautomator
+12-19 14:34:54.772 25599 25599 F DEBUG   : pid: 25581, tid: 25581, name: Shutdown thread  >>> uiautomator <<<
+12-19 14:34:54.772 25599 25599 F DEBUG   : uid: 2000
+12-19 14:34:54.772 25599 25599 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x00007a7a79874d80
+12-19 14:34:54.772 25599 25599 F DEBUG   :     rax 0000000000000000  rbx 00007a7dc017f89c  rcx 0000000000000001  rdx 0000000000000002
+12-19 14:34:54.772 25599 25599 F DEBUG   :     r8  0000000000000020  r9  0000000000020002  r10 0000000000000001  r11 0000000000000206
+12-19 14:34:54.772 25599 25599 F DEBUG   :     r12 0000000000001000  r13 00000000000005b4  r14 00007a7a79874d80  r15 00000000000088e0
+12-19 14:34:54.772 25599 25599 F DEBUG   :     rdi 00007a7a79c3bc08  rsi 0000000000001000
+12-19 14:34:54.772 25599 25599 F DEBUG   :     rbp 00007ffd43525190  rsp 00007ffd43525128  rip 00007a7a79874d80
+12-19 14:34:54.772 25599 25599 F DEBUG   : 4 total frames
+12-19 14:34:54.772 25599 25599 F DEBUG   : backtrace:
+12-19 14:34:54.772 25599 25599 F DEBUG   :       #00 pc 00007a7a79874d80  <unknown>
+12-19 14:34:54.772 25599 25599 F DEBUG   :       #01 pc 000000000005846f  /apex/com.android.runtime/lib64/bionic/libc.so (__cxa_finalize+287) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:54.772 25599 25599 F DEBUG   :       #02 pc 000000000005c83f  /apex/com.android.runtime/lib64/bionic/libc.so (exit+31) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:54.772 25599 25599 F DEBUG   :       #03 pc 00000000000520dc  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:34:54.775   830  1101 W NativeCrashListener: Couldn't find ProcessRecord for pid 25581
+12-19 14:34:54.775 25599 25599 E crash_dump64: AM data write failed: Broken pipe
+12-19 14:34:54.775   519   519 E tombstoned: Tombstone written to: tombstone_18
+12-19 14:34:54.775   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:34:54.775   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:34:54.860   830   919 D CoreBackPreview: Window{5bf3a3b u0 Toast}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4caa796, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-19 14:34:54.862  1093  1218 D gralloc_kona: gralloc_alloc: Creating ashmem region of size 356352
+12-19 14:34:54.863  1093  1218 D HWUI    : HOOK FAILED! Expected 3 got = 2
+12-19 14:34:54.871  1093 25609 D gralloc_kona: gralloc_alloc: Creating ashmem region of size 356352
+12-19 14:34:57.342  1093  1093 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda13@d0dd396
+12-19 14:34:57.343   830   919 D CoreBackPreview: Window{5bf3a3b u0 Toast}: Setting back callback null
+12-19 14:34:57.346   830   919 W NotificationService: Toast already killed. pkg=com.shangyin.auto token=android.os.BinderProxy@19ccced
+12-19 14:35:10.925 25613 25613 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 14:35:10.928 25613 25613 I AndroidRuntime: Using default boot image
+12-19 14:35:10.928 25613 25613 I AndroidRuntime: Leaving lock profiling enabled
+12-19 14:35:10.929 25613 25613 W app_process: ART APEX data files are untrusted.
+12-19 14:35:10.929 25613 25613 I app_process: Using CollectorTypeCMC GC.
+12-19 14:35:10.978 25613 25613 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so:libcallhost.so
+12-19 14:35:10.985 25613 25613 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:35:10.985 25613 25613 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 14:35:10.985 25613 25613 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 14:35:10.985 25613 25613 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:35:10.986 25613 25613 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:35:10.987 25613 25613 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 14:35:10.987 25613 25613 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-19 14:35:10.988 25613 25613 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2643221532]#PCL[/system/framework/android.test.mock.jar*4236284042]} | PCL[])
+12-19 14:35:10.988 25613 25613 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*760235463]#PCL[/system/framework/android.test.base.jar*2643221532]} | PCL[/system/framework/android.test.runner.jar*760235463])
+12-19 14:35:10.989 25613 25613 W app_process: Could not create mount namespace.
+12-19 14:35:10.989 25613 25613 W nativebridge: Failed to bind-mount /system/etc/cpuinfo.x86_64.txt as /proc/cpuinfo: Operation not permitted
+12-19 14:35:10.989 25613 25613 W nativebridge: Failed to bind-mount /system/lib64/x86_64/cpuinfo as /proc/cpuinfo: Operation not permitted
+12-19 14:35:10.989 25613 25613 W nativebridge: Cannot create code cache directory ./code_cache: Read-only file system.
+12-19 14:35:10.989 25613 25613 V libnb   : enter native_bridge2_initialize (null) x86_64
+12-19 14:35:10.989 25613 25613 E libnb   : The translator implementation library has not been set.
+12-19 14:35:10.996 25613 25613 E libnb   : get_callbacks native_handle 0x1040ac0c3f0a9a8d: 1 libnb:/system/lib64/libhoudini.so
+12-19 14:35:10.996 25613 25613 I libnb   : Found /system/lib64/libhoudini.so version 7
+12-19 14:35:11.016 25613 25613 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 14:35:11.016 25613 25613 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 14:35:11.018 25613 25613 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 14:35:11.018 25613 25613 I UiAutomation: Initialized for user 0 on display 0
+12-19 14:35:11.018 25613 25613 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 14:35:11.019   830  2791 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 14:35:11.019   830  2791 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 14:35:11.019   830  2791 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:35:11.021   830   830 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 14:35:11.022   830  2791 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:35:12.030 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26337; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1092, 381 - 1080, 470); boundsInWindow: Rect(1092, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 浅色; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.030 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@266f8; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1248, 381 - 1080, 470); boundsInWindow: Rect(1248, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 中文; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.030 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26ab9; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1404, 381 - 1080, 470); boundsInWindow: Rect(1404, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 迷你; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.030 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26e7a; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1560, 381 - 1080, 470); boundsInWindow: Rect(1560, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 账号; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.033 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3ad8f; boundsInParent: Rect(0, 0 - 636, 53); boundsInScreen: Rect(234, 1126 - 870, 1109); boundsInWindow: Rect(234, 1126 - 870, 1109); packageName: com.shangyin.auto; className: android.widget.TextView; text: 成龙; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.shangyin.auto:id/tvSongArtist; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.038 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@30fe5; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1136, 1553 - 1002, 1642); boundsInWindow: Rect(1136, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 下载; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.038 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@313a6; boundsInParent: Rect(0, 0 - 174, 89); boundsInScreen: Rect(1292, 1553 - 1002, 1642); boundsInWindow: Rect(1292, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 均衡器; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.039 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@31767; boundsInParent: Rect(0, 0 - 210, 89); boundsInScreen: Rect(1484, 1553 - 1002, 1642); boundsInWindow: Rect(1484, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 定时关闭; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.039 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@31b28; boundsInParent: Rect(0, 0 - 215, 89); boundsInScreen: Rect(1712, 1553 - 1002, 1642); boundsInWindow: Rect(1712, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 倍速 1.0x; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.039 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@31ee9; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1945, 1553 - 1002, 1642); boundsInWindow: Rect(1945, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 浅色; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.039 25613 25613 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@322aa; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(2101, 1553 - 1002, 1642); boundsInWindow: Rect(2101, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 中文; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:12.106 25613 25613 W AccessibilityNodeInfoDumper: Fetch time: 77ms
+12-19 14:35:12.108   830  5537 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:35:12.108   830  5537 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 14:35:12.110 25613 25613 D AndroidRuntime: Shutting down VM
+12-19 14:35:12.115   830   830 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 14:35:12.926 25613 25613 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x7838f1cf8d80 in tid 25613 (Shutdown thread), pid 25613 (Shutdown thread)
+12-19 14:35:12.934 25628 25628 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-19 14:35:12.934   519   519 I tombstoned: received crash request for pid 25613
+12-19 14:35:12.934 25628 25628 I crash_dump64: performing dump of process 25613 (target tid = 25613)
+12-19 14:35:12.973 25628 25628 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-19 14:35:12.973 25628 25628 F DEBUG   : Build fingerprint: 'vivo/PD2364/PD2364:15/V417IR/1203:user/release-keys'
+12-19 14:35:12.973 25628 25628 F DEBUG   : Revision: '0'
+12-19 14:35:12.973 25628 25628 F DEBUG   : ABI: 'x86_64'
+12-19 14:35:12.974 25628 25628 F DEBUG   : Timestamp: 2026-12-19 14:35:12.936542700+0800
+12-19 14:35:12.974 25628 25628 F DEBUG   : Process uptime: 3s
+12-19 14:35:12.974 25628 25628 F DEBUG   : Cmdline: uiautomator
+12-19 14:35:12.974 25628 25628 F DEBUG   : pid: 25613, tid: 25613, name: Shutdown thread  >>> uiautomator <<<
+12-19 14:35:12.974 25628 25628 F DEBUG   : uid: 2000
+12-19 14:35:12.974 25628 25628 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x00007838f1cf8d80
+12-19 14:35:12.974 25628 25628 F DEBUG   :     rax 0000000000000000  rbx 0000783bbedb189c  rcx 0000000000000001  rdx 0000000000000002
+12-19 14:35:12.974 25628 25628 F DEBUG   :     r8  0000000000000020  r9  0000000000020002  r10 0000000000000001  r11 0000000000000206
+12-19 14:35:12.974 25628 25628 F DEBUG   :     r12 0000000000001000  r13 00000000000005b4  r14 00007838f1cf8d80  r15 00000000000088e0
+12-19 14:35:12.974 25628 25628 F DEBUG   :     rdi 00007838f20bfc08  rsi 0000000000001000
+12-19 14:35:12.974 25628 25628 F DEBUG   :     rbp 00007fff14eb3210  rsp 00007fff14eb31a8  rip 00007838f1cf8d80
+12-19 14:35:12.974 25628 25628 F DEBUG   : 4 total frames
+12-19 14:35:12.974 25628 25628 F DEBUG   : backtrace:
+12-19 14:35:12.974 25628 25628 F DEBUG   :       #00 pc 00007838f1cf8d80  <unknown>
+12-19 14:35:12.974 25628 25628 F DEBUG   :       #01 pc 000000000005846f  /apex/com.android.runtime/lib64/bionic/libc.so (__cxa_finalize+287) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:35:12.974 25628 25628 F DEBUG   :       #02 pc 000000000005c83f  /apex/com.android.runtime/lib64/bionic/libc.so (exit+31) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:35:12.974 25628 25628 F DEBUG   :       #03 pc 00000000000520dc  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:35:12.976   830  1101 W NativeCrashListener: Couldn't find ProcessRecord for pid 25613
+12-19 14:35:12.976   519   519 E tombstoned: Tombstone written to: tombstone_19
+12-19 14:35:12.977   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:35:12.977   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:35:13.061   830  5537 I ActivityManager: Background started FGS: Allowed [callingPackage: com.shangyin.auto; callingUid: 10058; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.shangyin.auto/.music.MusicPlayService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-19 14:35:13.071 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:13.074   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:35:13.076 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:13.294   830  1050 D BackgroundInstallControlService: Package event received: 0
+12-19 14:35:13.294   830   830 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-19 14:35:13.345  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:13.353  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:13.355  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:13.361  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:13.362  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:13.684 24990 24990 D AudioSystem: onNewServiceWithAdapter: media.audio_flinger service obtained 0x703c31fba5a0
+12-19 14:35:13.685 24990 24990 D AudioSystem: getService: checking for service media.audio_flinger: 0x703be1fbc270
+12-19 14:35:13.689 24990 24990 V MediaHTTPService: MediaHTTPService(android.media.MediaHTTPService@7fe2685): Cookies: null
+12-19 14:35:13.699   766   766 D NuPlayerDriver: NuPlayerDriver(0xf4e42b30) created, clientPid(24990)
+12-19 14:35:13.700   766   766 E HidlServiceManagement: getService: Potential race detected, descriptor: android.hardware.media.omx@1.0::IOmx instance: default
+12-19 14:35:13.702   766   766 E HidlServiceManagement: getService: Potential race detected, descriptor: android.hardware.media.c2@1.0::IComponentStore instance: software
+12-19 14:35:13.706   766   766 E HidlServiceManagement: getService: Potential race detected, descriptor: android.hardware.media.c2@1.0::IComponentStore instance: default
+12-19 14:35:13.713 24990 25080 V MediaHTTPService: makeHTTPConnection: CookieManager created: java.net.CookieManager@6d11cda
+12-19 14:35:13.713 24990 25080 V MediaHTTPService: makeHTTPConnection(android.media.MediaHTTPService@7fe2685): cookieHandler: java.net.CookieManager@6d11cda Cookies: null
+12-19 14:35:13.785   766 25647 I GenericSource: start
+12-19 14:35:13.804   766 25653 D CCodec  : allocate(c2.android.aac.decoder)
+12-19 14:35:13.805   766 25653 E HidlServiceManagement: getService: Potential race detected, descriptor: android.hardware.media.c2@1.0::IComponentStore instance: default
+12-19 14:35:13.805   766 25653 I CCodec  : setting up 'default' as default (vendor) store
+12-19 14:35:13.817   766  5581 D BufferPoolAccessor2.0: bufferpool2 0xf04518a8 : 0(0 size) total buffers - 0(0 size) used buffers - 1096/1104 (recycle/alloc) - 8/2206 (fetch/transfer)
+12-19 14:35:13.817   766 24960 D BufferPoolAccessor2.0: bufferpool2 0xf0451248 : 0(0 size) total buffers - 0(0 size) used buffers - 6474/6482 (recycle/alloc) - 8/12962 (fetch/transfer)
+12-19 14:35:13.817   766 24960 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf0451248 cached: 0/0M, 0/0% in use; allocs: 6482, 100% recycled; transfers: 12962, 100% unfetched
+12-19 14:35:13.817   766  5581 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf04518a8 cached: 0/0M, 0/0% in use; allocs: 1104, 99% recycled; transfers: 2206, 100% unfetched
+12-19 14:35:13.817   766 25653 I CCodec  : Created component [c2.android.aac.decoder]
+12-19 14:35:13.817   766 25653 D CCodecConfig: read media type: audio/mp4a-latm
+12-19 14:35:13.819   766 25653 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-19 14:35:13.820   766 25653 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-19 14:35:13.820   766 25653 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-19 14:35:13.820   766 25653 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-19 14:35:13.820   766 25653 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-19 14:35:13.820   766 25653 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-19 14:35:13.820   766 25653 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-19 14:35:13.824   766 25653 I CCodecConfig: query failed after returning 21 values (BAD_INDEX)
+12-19 14:35:13.825   766 25653 D CCodecConfig: c2 config diff is Dict {
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 coded.aac-packaging.value = 0
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 coded.pl.level = 0
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 coded.pl.profile = 8192
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::i32 coding.drc.album-mode.value = 0
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::float coding.drc.attenuation-factor.value = 1
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::float coding.drc.boost-factor.value = 1
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::i32 coding.drc.compression-mode.value = 3
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::i32 coding.drc.effect-type.value = 3
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::float coding.drc.encoded-level.value = 0.25
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::float coding.drc.reference-level.value = -16
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 8192
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-19 14:35:13.825   766 25653 D CCodecConfig:   string input.media-type.value = "audio/mp4a-latm"
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 output.delay.value = 2
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::float output.drc.output-loudness.value = 0.25
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 output.large-frame.max-size = 0
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 output.large-frame.threshold-size = 0
+12-19 14:35:13.825   766 25653 D CCodecConfig:   string output.media-type.value = "audio/raw"
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 raw.channel-mask.value = 0
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 raw.max-channel-count.value = 8
+12-19 14:35:13.825   766 25653 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+12-19 14:35:13.825   766 25653 D CCodecConfig: }
+12-19 14:35:13.826 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:13.827   766 25653 D CCodec  : [c2.android.aac.decoder] buffers are bound to CCodec for this session
+12-19 14:35:13.827   766 25653 D CCodecConfig: no c2 equivalents for durationUs
+12-19 14:35:13.827   766 25653 D CCodecConfig: no c2 equivalents for track-id
+12-19 14:35:13.827   766 25653 D CCodecConfig: no c2 equivalents for language
+12-19 14:35:13.827   766 25653 D CCodecConfig: no c2 equivalents for encoder-delay
+12-19 14:35:13.827   766 25653 D CCodecConfig: no c2 equivalents for encoder-padding
+12-19 14:35:13.827   766 25653 D CCodecConfig: no c2 equivalents for flags
+12-19 14:35:13.827   774   828 E Codec2-ComponentInterface: We have a failed config
+12-19 14:35:13.831   766 25653 D CCodecConfig: config failed => CORRUPTED
+12-19 14:35:13.832   766 25653 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 191376
+12-19 14:35:13.832   766 25653 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+12-19 14:35:13.832   766 25653 W Codec2Client: query -- param skipped: index = 1107298332.
+12-19 14:35:13.832   766 25653 D CCodec  : client requested max input size 831, which is smaller than what component recommended (8192); overriding with component recommendation.
+12-19 14:35:13.832   766 25653 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+12-19 14:35:13.832   766 25653 D CCodec  : encoding statistics level = 0
+12-19 14:35:13.832   766 25653 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-drc-album-mode = 0
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-drc-boost-level = 127
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-drc-cut-level = 127
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-drc-effect-type = 3
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-encoded-target-level = -1
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-max-output-channel_count = 8
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-target-ref-level = 64
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t bitrate = 191376
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t channel-count = 2
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t channel-mask = 0
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t level = 0
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t max-input-size = 8192
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t max-output-channel-count = 8
+12-19 14:35:13.832   766 25653 D CCodec  :   string mime = "audio/mp4a-latm"
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t profile = 2
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t sample-rate = 44100
+12-19 14:35:13.832   766 25653 D CCodec  : }
+12-19 14:35:13.832   766 25653 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-drc-album-mode = 0
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-drc-boost-level = 127
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-drc-cut-level = 127
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-drc-effect-type = 3
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-drc-output-loudness = -1
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-encoded-target-level = -1
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-max-output-channel_count = 8
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t aac-target-ref-level = 64
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t buffer-batch-max-output-size = 0
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t buffer-batch-threshold-output-size = 0
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t channel-count = 2
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t channel-mask = 0
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t max-output-channel-count = 8
+12-19 14:35:13.832   766 25653 D CCodec  :   string mime = "audio/raw"
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t sample-rate = 44100
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t encoder-delay = 2624
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t encoder-padding = 880
+12-19 14:35:13.832   766 25653 D CCodec  :   int32_t android._config-pcm-encoding = 2
+12-19 14:35:13.832   766 25653 D CCodec  : }
+12-19 14:35:13.832   766 25653 I CCodecConfig: query failed after returning 21 values (BAD_INDEX)
+12-19 14:35:13.833   766 25653 I MediaCodec: MediaCodec will operate in async mode
+12-19 14:35:13.833   766 25652 D MediaCodec: keep callback message for reclaim
+12-19 14:35:13.841   766 25653 W Codec2Client: query -- param skipped: index = 1342179345.
+12-19 14:35:13.841   766 25653 W Codec2Client: query -- param skipped: index = 2415921170.
+12-19 14:35:13.841   766 25653 W Codec2Client: query -- param skipped: index = 1610614798.
+12-19 14:35:13.842   774   828 D BufferPoolAccessor2.0: bufferpool2 0x73e19c5688a8 : 0(0 size) total buffers - 0(0 size) used buffers - 6477/6481 (recycle/alloc) - 27/6481 (fetch/transfer)
+12-19 14:35:13.842   774   828 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x73e19c5688a8 cached: 0/0M, 0/0% in use; allocs: 6481, 100% recycled; transfers: 6481, 100% unfetched
+12-19 14:35:13.842   774  1187 D BufferPoolAccessor2.0: bufferpool2 0x73e19c563568 : 0(0 size) total buffers - 0(0 size) used buffers - 1099/1103 (recycle/alloc) - 8/1103 (fetch/transfer)
+12-19 14:35:13.842   766 25653 D CCodecBufferChannel: [c2.android.aac.decoder#841] Created input block pool with allocatorID 16 => poolID 93 - OK (0)
+12-19 14:35:13.842   774 15906 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x73e19c563568 cached: 0/0M, 0/0% in use; allocs: 1103, 100% recycled; transfers: 1103, 99% unfetched
+12-19 14:35:13.843   766 25653 I CCodecBufferChannel: [c2.android.aac.decoder#841] Created output block pool with allocatorID 16 => poolID 192 - OK
+12-19 14:35:13.843   766 25653 D CCodecBufferChannel: [c2.android.aac.decoder#841] Configured output block pool ids 192 => OK
+12-19 14:35:13.843   774 15906 E Codec2-ComponentInterface: We have a failed config
+12-19 14:35:13.845   774 25654 D SimpleC2Component: Using output block pool with poolID 192 => got 192 - 0
+12-19 14:35:13.846   774 25654 I C2SoftAacDec: Reconfiguring decoder: 0->44100 Hz, 0->2 channels
+12-19 14:35:13.850   766 25653 D CCodecConfig: c2 config diff is   c2::u32 raw.channel-mask.value = 12
+12-19 14:35:13.851   766 25653 D CCodecBuffers: [c2.android.aac.decoder#841:Output[N]] popFromStashAndRegister: at 0us, output format changed to AMessage(what = 0x00000000) = {
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t aac-drc-album-mode = 0
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t aac-drc-boost-level = 127
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t aac-drc-cut-level = 127
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t aac-drc-effect-type = 3
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t aac-drc-output-loudness = -1
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t aac-encoded-target-level = -1
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t aac-max-output-channel_count = 8
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t aac-target-ref-level = 64
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t buffer-batch-max-output-size = 0
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t buffer-batch-threshold-output-size = 0
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t channel-count = 2
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t channel-mask = 12
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t max-output-channel-count = 8
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   string mime = "audio/raw"
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t sample-rate = 44100
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t encoder-delay = 2624
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t encoder-padding = 880
+12-19 14:35:13.851   766 25653 D CCodecBuffers:   int32_t android._config-pcm-encoding = 2
+12-19 14:35:13.851   766 25653 D CCodecBuffers: }
+12-19 14:35:13.856   701  2998 E ServiceUtilities: Request requires android.permission.MODIFY_PHONE_STATE or android.permission.WRITE_SECURE_SETTINGS
+12-19 14:35:13.856   701  2998 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-19 14:35:13.856   701  2998 D AudioFlinger: Client defaulted notificationFrames to 11280 for frameCount 22560
+12-19 14:35:13.869   701  2998 I APM::AudioPolicyEngine: getDevicesForStrategyInt no device found for strategy 7
+12-19 14:35:13.871   701  2998 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-19 14:35:13.877   766   766 D MediaPlayerService: onAudioDeviceUpdate deviceIds: 2
+12-19 14:35:13.879 24990 24990 D AudioSystem: onNewService: media.audio_policy service obtained 0x703be1fbac40
+12-19 14:35:13.880 24990 24990 D AudioSystem: getService: checking for service media.audio_policy: 0x703be1fbac40
+12-19 14:35:13.889   663  5147 D audio_hw_primary: tunnel_pcm_open called!
+12-19 14:35:13.936   766 25649 I NuCachedSource2: caching reached eos.
+12-19 14:35:14.060  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:14.064  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:14.073  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:14.075  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:14.092  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:14.196 25656 25656 I init    : type=1400 audit(0.0:2352): avc:  denied  { transition } for  path="/system/xbin/serial_console" dev="sda6" ino=3983 scontext=u:r:init:s0 tcontext=u:r:su:s0 tclass=process permissive=1
+12-19 14:35:14.196 25656 25656 I init    : type=1400 audit(0.0:2353): avc:  denied  { noatsecure } for  scontext=u:r:init:s0 tcontext=u:r:su:s0 tclass=process permissive=1
+12-19 14:35:14.196 25656 25656 I serial_console: type=1400 audit(0.0:2354): avc:  denied  { rlimitinh } for  scontext=u:r:init:s0 tcontext=u:r:su:s0 tclass=process permissive=1
+12-19 14:35:14.196 25656 25656 I serial_console: type=1400 audit(0.0:2355): avc:  denied  { siginh } for  scontext=u:r:init:s0 tcontext=u:r:su:s0 tclass=process permissive=1
+12-19 14:35:14.308 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:14.525  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:14.527  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:14.530  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:14.532  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:14.543  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:14.808 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:15.025  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:15.028  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:15.031  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:15.032  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:15.043  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:15.310 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:15.526  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:15.529  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:15.532  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:15.533  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:15.542  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:15.814 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:16.025  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:16.027  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:16.030  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:16.031  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:16.042  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:16.315 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:16.526  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:16.529  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:16.532  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:16.534  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:16.542  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:16.821 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:17.042  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:17.044  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:17.047  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:17.049  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:17.060  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:17.321 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:17.542  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:17.544  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:17.547  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:17.549  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:17.558  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:17.821 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:18.043  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:18.045  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:18.048  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:18.050  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:18.059  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:18.323 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:18.542  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:18.544  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:18.547  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:18.549  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:18.558  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:18.819   774  1106 D BufferPoolAccessor2.0: bufferpool2 0x73e19c56bdd8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/0 (recycle/alloc) - 0/0 (fetch/transfer)
+12-19 14:35:18.819   774  1106 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-19 14:35:18.822   766  5140 D BufferPoolAccessor2.0: evictor expired: 2, evicted: 0
+12-19 14:35:18.824 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:19.042  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:19.045  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:19.048  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:19.050  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:19.059  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:19.116   766 25653 D BufferPoolAccessor2.0: bufferpool2 0xf0451358 : 8(65536 size) total buffers - 5(40960 size) used buffers - 241/249 (recycle/alloc) - 8/248 (fetch/transfer)
+12-19 14:35:19.117   774 25654 D BufferPoolAccessor2.0: bufferpool2 0x73e19c563568 : 4(16384 size) total buffers - 1(4096 size) used buffers - 241/245 (recycle/alloc) - 5/244 (fetch/transfer)
+12-19 14:35:19.326 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:19.542  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:19.545  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:19.548  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:19.550  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:19.559  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:19.821   774  1106 D BufferPoolAccessor2.0: evictor expired: 2, evicted: 0
+12-19 14:35:19.826 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:20.042  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:20.045  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:20.047  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:20.048  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:20.059  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:20.328 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:20.542  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:20.544  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:20.547  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:20.548  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:20.559  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:20.830 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:21.042  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:21.045  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:21.047  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:21.049  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:21.059  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:21.112  1093  1113 W System  : A resource failed to call release. 
+12-19 14:35:21.112  1093  1113 W System  : A resource failed to call release. 
+12-19 14:35:21.330 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:21.542  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:21.547  1093  1321 W HWUI    : Image decoding logging dropped!
+12-19 14:35:21.550  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:21.553  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:21.554  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:21.559  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:21.832 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:22.044  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:22.047  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:22.049  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:22.051  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:22.060  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:22.334 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:22.541  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:22.544  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:22.547  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:22.548  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:22.559  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:22.834 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:23.043  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:23.045  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:23.048  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:23.049  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:23.059  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:23.335 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:23.541  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:23.544  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:23.546  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:23.552  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:23.559  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:23.851 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:24.058  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:24.060  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:24.063  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:24.065  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:24.075  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:24.330   766 25653 D BufferPoolAccessor2.0: bufferpool2 0xf0451358 : 8(65536 size) total buffers - 5(40960 size) used buffers - 466/474 (recycle/alloc) - 8/473 (fetch/transfer)
+12-19 14:35:24.330   774 25654 D BufferPoolAccessor2.0: bufferpool2 0x73e19c563568 : 4(16384 size) total buffers - 1(4096 size) used buffers - 466/470 (recycle/alloc) - 7/469 (fetch/transfer)
+12-19 14:35:24.336 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:24.541  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:24.544  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:24.547  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:24.548  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:24.560  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:24.837 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:25.058  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:25.061  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:25.063  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:25.065  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:25.076  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:25.337 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:25.559  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:25.561  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:25.564  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:25.566  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:25.575  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:25.837 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:26.060  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:26.062  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:26.065  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:26.066  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:26.075  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:26.140 25659 25659 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 14:35:26.146 25659 25659 I AndroidRuntime: Using default boot image
+12-19 14:35:26.146 25659 25659 I AndroidRuntime: Leaving lock profiling enabled
+12-19 14:35:26.148 25659 25659 W app_process: ART APEX data files are untrusted.
+12-19 14:35:26.148 25659 25659 I app_process: Using CollectorTypeCMC GC.
+12-19 14:35:26.209 25659 25659 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so:libcallhost.so
+12-19 14:35:26.217 25659 25659 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:35:26.217 25659 25659 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-19 14:35:26.217 25659 25659 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-19 14:35:26.218 25659 25659 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:35:26.218 25659 25659 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 14:35:26.220 25659 25659 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 14:35:26.220 25659 25659 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-19 14:35:26.221 25659 25659 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*2643221532]#PCL[/system/framework/android.test.mock.jar*4236284042]} | PCL[])
+12-19 14:35:26.222 25659 25659 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*760235463]#PCL[/system/framework/android.test.base.jar*2643221532]} | PCL[/system/framework/android.test.runner.jar*760235463])
+12-19 14:35:26.222 25659 25659 W app_process: Could not create mount namespace.
+12-19 14:35:26.222 25659 25659 W nativebridge: Failed to bind-mount /system/etc/cpuinfo.x86_64.txt as /proc/cpuinfo: Operation not permitted
+12-19 14:35:26.222 25659 25659 W nativebridge: Failed to bind-mount /system/lib64/x86_64/cpuinfo as /proc/cpuinfo: Operation not permitted
+12-19 14:35:26.222 25659 25659 W nativebridge: Cannot create code cache directory ./code_cache: Read-only file system.
+12-19 14:35:26.222 25659 25659 V libnb   : enter native_bridge2_initialize (null) x86_64
+12-19 14:35:26.222 25659 25659 E libnb   : The translator implementation library has not been set.
+12-19 14:35:26.229 25659 25659 E libnb   : get_callbacks native_handle 0x7df6426b01b1a6e7: 1 libnb:/system/lib64/libhoudini.so
+12-19 14:35:26.229 25659 25659 I libnb   : Found /system/lib64/libhoudini.so version 7
+12-19 14:35:26.255 25659 25659 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 14:35:26.255 25659 25659 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 14:35:26.259 25659 25659 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 14:35:26.259 25659 25659 I UiAutomation: Initialized for user 0 on display 0
+12-19 14:35:26.259 25659 25659 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-19 14:35:26.262   830   919 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 14:35:26.262   830   919 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 14:35:26.264   830   919 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:35:26.267   830   830 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 14:35:26.268   830  1275 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:35:26.338 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:26.558  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:26.560  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:26.563  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:26.564  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:26.576  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:26.839 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:27.058  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:27.061  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:27.063  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:27.065  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:27.075  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:27.341 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:27.560  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:27.563  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:27.565  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:27.566  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:27.576  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:27.842 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:28.060  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:28.063  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:28.065  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:28.067  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:28.077  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:28.343 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:28.360 25659 25659 I uiautomator: type=1400 audit(0.0:2356): avc:  denied  { read } for  name="u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:35:28.360 25659 25659 I uiautomator: type=1400 audit(0.0:2357): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:35:28.360 25659 25659 I uiautomator: type=1400 audit(0.0:2358): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:35:28.360 25659 25659 I uiautomator: type=1400 audit(0.0:2359): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:qemu_sf_lcd_density_prop:s0" dev="tmpfs" ino=506 scontext=u:r:shell:s0 tcontext=u:object_r:qemu_sf_lcd_density_prop:s0 tclass=file permissive=1
+12-19 14:35:28.366 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@2633c; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1092, 381 - 1080, 470); boundsInWindow: Rect(1092, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 浅色; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.366 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@266fd; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1248, 381 - 1080, 470); boundsInWindow: Rect(1248, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 中文; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.366 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26abe; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1404, 381 - 1080, 470); boundsInWindow: Rect(1404, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 迷你; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.366 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@26e7f; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1560, 381 - 1080, 470); boundsInWindow: Rect(1560, 381 - 1080, 470); packageName: com.shangyin.auto; className: android.widget.TextView; text: 账号; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.369 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3ad94; boundsInParent: Rect(0, 0 - 636, 53); boundsInScreen: Rect(234, 1126 - 870, 1109); boundsInWindow: Rect(234, 1126 - 870, 1109); packageName: com.shangyin.auto; className: android.widget.TextView; text: 成龙; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.shangyin.auto:id/tvSongArtist; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.377 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@30fea; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1136, 1553 - 1002, 1642); boundsInWindow: Rect(1136, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 下载; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.378 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@313ab; boundsInParent: Rect(0, 0 - 174, 89); boundsInScreen: Rect(1292, 1553 - 1002, 1642); boundsInWindow: Rect(1292, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 均衡器; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.378 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3176c; boundsInParent: Rect(0, 0 - 210, 89); boundsInScreen: Rect(1484, 1553 - 1002, 1642); boundsInWindow: Rect(1484, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 定时关闭; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.378 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@31b2d; boundsInParent: Rect(0, 0 - 215, 89); boundsInScreen: Rect(1712, 1553 - 1002, 1642); boundsInWindow: Rect(1712, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 倍速 1.0x; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.379 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@31eee; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(1945, 1553 - 1002, 1642); boundsInWindow: Rect(1945, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 浅色; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.379 25659 25659 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@322af; boundsInParent: Rect(0, 0 - 138, 89); boundsInScreen: Rect(2101, 1553 - 1002, 1642); boundsInWindow: Rect(2101, 1553 - 1002, 1642); packageName: com.shangyin.auto; className: android.widget.TextView; text: 中文; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 14:35:28.420 25659 25659 W AccessibilityNodeInfoDumper: Fetch time: 55ms
+12-19 14:35:28.422   830  2791 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 14:35:28.422   830  2791 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 14:35:28.423 25659 25659 D AndroidRuntime: Shutting down VM
+12-19 14:35:28.426   830   830 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 14:35:28.559  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:28.562  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:28.565  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:28.566  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:28.578  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:28.843 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:29.059  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:29.061  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:29.064  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:29.066  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:29.075  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:29.234 25659 25659 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x78b812ce2d80 in tid 25659 (Shutdown thread), pid 25659 (Shutdown thread)
+12-19 14:35:29.243 25676 25676 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-19 14:35:29.243   519   519 I tombstoned: received crash request for pid 25659
+12-19 14:35:29.243 25676 25676 I crash_dump64: performing dump of process 25659 (target tid = 25659)
+12-19 14:35:29.282 25676 25676 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-19 14:35:29.282 25676 25676 F DEBUG   : Build fingerprint: 'vivo/PD2364/PD2364:15/V417IR/1203:user/release-keys'
+12-19 14:35:29.282 25676 25676 F DEBUG   : Revision: '0'
+12-19 14:35:29.282 25676 25676 F DEBUG   : ABI: 'x86_64'
+12-19 14:35:29.282 25676 25676 F DEBUG   : Timestamp: 2026-12-19 14:35:29.245644811+0800
+12-19 14:35:29.282 25676 25676 F DEBUG   : Process uptime: 4s
+12-19 14:35:29.282 25676 25676 F DEBUG   : Cmdline: uiautomator
+12-19 14:35:29.282 25676 25676 F DEBUG   : pid: 25659, tid: 25659, name: Shutdown thread  >>> uiautomator <<<
+12-19 14:35:29.282 25676 25676 F DEBUG   : uid: 2000
+12-19 14:35:29.282 25676 25676 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x000078b812ce2d80
+12-19 14:35:29.282 25676 25676 F DEBUG   :     rax 0000000000000000  rbx 000078baf3f3489c  rcx 0000000000000001  rdx 0000000000000002
+12-19 14:35:29.282 25676 25676 F DEBUG   :     r8  0000000000000020  r9  0000000000020002  r10 0000000000000001  r11 0000000000000206
+12-19 14:35:29.282 25676 25676 F DEBUG   :     r12 0000000000001000  r13 00000000000005b4  r14 000078b812ce2d80  r15 00000000000088e0
+12-19 14:35:29.282 25676 25676 F DEBUG   :     rdi 000078b8130a9c08  rsi 0000000000001000
+12-19 14:35:29.282 25676 25676 F DEBUG   :     rbp 00007ffe9badba10  rsp 00007ffe9badb9a8  rip 000078b812ce2d80
+12-19 14:35:29.282 25676 25676 F DEBUG   : 4 total frames
+12-19 14:35:29.282 25676 25676 F DEBUG   : backtrace:
+12-19 14:35:29.282 25676 25676 F DEBUG   :       #00 pc 000078b812ce2d80  <unknown>
+12-19 14:35:29.282 25676 25676 F DEBUG   :       #01 pc 000000000005846f  /apex/com.android.runtime/lib64/bionic/libc.so (__cxa_finalize+287) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:35:29.282 25676 25676 F DEBUG   :       #02 pc 000000000005c83f  /apex/com.android.runtime/lib64/bionic/libc.so (exit+31) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:35:29.282 25676 25676 F DEBUG   :       #03 pc 00000000000520dc  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 52bc34193ef6f6311bbb44f2305d1b1d)
+12-19 14:35:29.285   830  1101 W NativeCrashListener: Couldn't find ProcessRecord for pid 25659
+12-19 14:35:29.286   519   519 E tombstoned: Tombstone written to: tombstone_20
+12-19 14:35:29.286   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:35:29.286   830   936 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-19 14:35:29.343 24990 24990 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-19 14:35:29.399 25683 25683 W screencap: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-19 14:35:29.399 25683 25683 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-19 14:35:29.399 25683 25683 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-19 14:35:29.399   718  1644 D gralloc_kona: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 14:35:29.403 25683 25684 E HidlServiceManagement: getService: Potential race detected, descriptor: android.hardware.graphics.mapper@2.0::IMapper instance: default
+12-19 14:35:29.405 25683 25684 W screencap: Cannot open renderer configuration file (nemuhotd pid=503)
+12-19 14:35:29.532   766 25653 D BufferPoolAccessor2.0: bufferpool2 0xf0451358 : 8(65536 size) total buffers - 5(40960 size) used buffers - 690/698 (recycle/alloc) - 8/697 (fetch/transfer)
+12-19 14:35:29.535   774 25654 D BufferPoolAccessor2.0: bufferpool2 0x73e19c563568 : 4(16384 size) total buffers - 1(4096 size) used buffers - 690/694 (recycle/alloc) - 9/693 (fetch/transfer)
+12-19 14:35:29.559  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:29.565  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:29.569  1093  1321 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-19 14:35:29.572  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto
+12-19 14:35:29.576  1093  1093 W ExpandableNotifRow: ignore set Color filter for com.shangyin.auto

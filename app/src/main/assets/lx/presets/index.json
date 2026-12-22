@@ -1,0 +1,1027 @@
+{
+    "version":  1,
+    "count":  75,
+    "items":  [
+                  {
+                      "id":  "p002",
+                      "file":  "p002.js",
+                      "name":  "星海音乐源 v3.2.13",
+                      "sources":  [
+                                      "wy",
+                                      "tx",
+                                      "kg",
+                                      "kw",
+                                      "mg"
+                                  ],
+                      "kb":  19,
+                      "group":  0
+                  },
+                  {
+                      "id":  "p003",
+                      "file":  "p003.js",
+                      "name":  "(new URL)ikun音源[公益] v24",
+                      "sources":  [
+                                      "git",
+                                      "kw",
+                                      "wy"
+                                  ],
+                      "kb":  5,
+                      "group":  1
+                  },
+                  {
+                      "id":  "p004",
+                      "file":  "p004.js",
+                      "name":  "[不稳定]LX(非官方)公众号音源 v4",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg",
+                                      "local"
+                                  ],
+                      "kb":  112,
+                      "group":  1
+                  },
+                  {
+                      "id":  "p005",
+                      "file":  "p005.js",
+                      "name":  "聆澜音源-兼容端(公益版) v2",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  3,
+                      "group":  1
+                  },
+                  {
+                      "id":  "p006",
+                      "file":  "p006.js",
+                      "name":  "收集の聚合接口(LX版) v1.0.0-beta",
+                      "sources":  [
+                                      "tx",
+                                      "wy",
+                                      "kw"
+                                  ],
+                      "kb":  3,
+                      "group":  1
+                  },
+                  {
+                      "id":  "p007",
+                      "file":  "p007.js",
+                      "name":  "星空源 v1.1",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  62,
+                      "group":  1
+                  },
+                  {
+                      "id":  "p008",
+                      "file":  "p008.js",
+                      "name":  "fish音源 v1.0.1",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg",
+                                      "local"
+                                  ],
+                      "kb":  10,
+                      "group":  1
+                  },
+                  {
+                      "id":  "p010",
+                      "file":  "p010.js",
+                      "name":  "独家音源 v4 解密版 by 玥然OvO",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  12,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p011",
+                      "file":  "p011.js",
+                      "name":  "独家音源 v4 解密版v2 by 玥然OvO",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  12,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p012",
+                      "file":  "p012.js",
+                      "name":  "lx-music-source V1.0",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg",
+                                      "local"
+                                  ],
+                      "kb":  10,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p013",
+                      "file":  "p013.js",
+                      "name":  "[更换URL]星海音乐源 v2.2.4",
+                      "sources":  [
+                                      "wy",
+                                      "tx",
+                                      "kw",
+                                      "kg",
+                                      "mg"
+                                  ],
+                      "kb":  10,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p014",
+                      "file":  "p014.js",
+                      "name":  "星海音乐源 v2.1.3",
+                      "sources":  [
+                                      "wy",
+                                      "tx",
+                                      "kw",
+                                      "kg",
+                                      "mg"
+                                  ],
+                      "kb":  10,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p015",
+                      "file":  "p015.js",
+                      "name":  "星海音乐源 v2.2.1",
+                      "sources":  [
+                                      "wy",
+                                      "tx",
+                                      "kw",
+                                      "kg",
+                                      "mg"
+                                  ],
+                      "kb":  8,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p016",
+                      "file":  "p016.js",
+                      "name":  "星海音乐源 v2.2.2",
+                      "sources":  [
+                                      "wy",
+                                      "tx",
+                                      "kw",
+                                      "kg",
+                                      "mg"
+                                  ],
+                      "kb":  10,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p017",
+                      "file":  "p017.js",
+                      "name":  "星海音乐源 v2.2.3",
+                      "sources":  [
+                                      "wy",
+                                      "tx",
+                                      "kw",
+                                      "kg",
+                                      "mg"
+                                  ],
+                      "kb":  11,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p018",
+                      "file":  "p018.js",
+                      "name":  "星海音乐源 v2.2.4",
+                      "sources":  [
+                                      "wy",
+                                      "tx",
+                                      "kw",
+                                      "kg",
+                                      "mg"
+                                  ],
+                      "kb":  10,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p019",
+                      "file":  "p019.js",
+                      "name":  "星海音乐源 v2.2.6",
+                      "sources":  [
+                                      "wy",
+                                      "tx",
+                                      "kw",
+                                      "kg",
+                                      "mg"
+                                  ],
+                      "kb":  14,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p020",
+                      "file":  "p020.js",
+                      "name":  "ikun公益音源 1.1.3",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg",
+                                      "local"
+                                  ],
+                      "kb":  10,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p021",
+                      "file":  "p021.js",
+                      "name":  "ikun公益音源 v103",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg",
+                                      "local"
+                                  ],
+                      "kb":  9,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p023",
+                      "file":  "p023.js",
+                      "name":  "ikun音源 v513",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  6,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p024",
+                      "file":  "p024.js",
+                      "name":  "ikun音源 v7",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p025",
+                      "file":  "p025.js",
+                      "name":  "ikun音源 v7(优化版)",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p026",
+                      "file":  "p026.js",
+                      "name":  "ikun音源（中国香港服务器）v1.0.1",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  8,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p027",
+                      "file":  "p027.js",
+                      "name":  "[旧版，但能导入]KuwoDES v1.0.0(同作者)",
+                      "sources":  [
+                                      "kw"
+                                  ],
+                      "kb":  3,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p028",
+                      "file":  "p028.js",
+                      "name":  "[新版，但不能导入来着]KuwoDES_1.0.0(酷我破解版用的接口)",
+                      "sources":  [
+                                      "kw"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p029",
+                      "file":  "p029.js",
+                      "name":  "ikun音源 v12 付费公用版(别贴脸作者，自己用就行了)",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p030",
+                      "file":  "p030.js",
+                      "name":  "ikun音源 v12 公益版",
+                      "sources":  [
+                                      "kw",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p031",
+                      "file":  "p031.js",
+                      "name":  "ikun音源 v13 付费公用版(别贴脸作者自己用就行了)",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p032",
+                      "file":  "p032.js",
+                      "name":  "ikun音源 v13 公益版",
+                      "sources":  [
+                                      "kw",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p033",
+                      "file":  "p033.js",
+                      "name":  "ikun音源 v14 付费公用版 v2优化版(别贴脸作者自己用就行了)",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p035",
+                      "file":  "p035.js",
+                      "name":  "ikun音源 v14 公益版 v2优化版",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p036",
+                      "file":  "p036.js",
+                      "name":  "ikun音源 v14 公益版",
+                      "sources":  [
+                                      "kw",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p037",
+                      "file":  "p037.js",
+                      "name":  "ikun音源(公益版) v15",
+                      "sources":  [
+                                      "kw",
+                                      "wy",
+                                      "mg",
+                                      "git"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p038",
+                      "file":  "p038.js",
+                      "name":  "ikun音源(赞助版) v15 公用版 别贴脸作者",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p040",
+                      "file":  "p040.js",
+                      "name":  "ikun音源(公益版) v16",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p042",
+                      "file":  "p042.js",
+                      "name":  "ikun音源(公益版) v17",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p043",
+                      "file":  "p043.js",
+                      "name":  "ikun音源(公益版) v18",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p044",
+                      "file":  "p044.js",
+                      "name":  "ikun音源(公益版) v19",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  6,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p045",
+                      "file":  "p045.js",
+                      "name":  "ikun音源[公益版] v20",
+                      "sources":  [
+                                      "kw",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  8,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p046",
+                      "file":  "p046.js",
+                      "name":  "ikun音源[公益版] v21",
+                      "sources":  [
+                                      "kw",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  8,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p047",
+                      "file":  "p047.js",
+                      "name":  "ikun音源[公益版] v22",
+                      "sources":  [
+                                      "kw",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p048",
+                      "file":  "p048.js",
+                      "name":  "ikun音源[公益版] v23",
+                      "sources":  [
+                                      "kw",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p049",
+                      "file":  "p049.js",
+                      "name":  "ikun音源[公益] v24",
+                      "sources":  [
+                                      "kw",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p050",
+                      "file":  "p050.js",
+                      "name":  "聆澜音源-极速版(公益版) v2",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  3,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p051",
+                      "file":  "p051.js",
+                      "name":  "聆澜音源(公益版) v1.0.0",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  3,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p052",
+                      "file":  "p052.js",
+                      "name":  "聆澜音源(公益版) v1.1.0",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  3,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p053",
+                      "file":  "p053.js",
+                      "name":  "聆澜音源(公益版) v1.2.0",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  3,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p055",
+                      "file":  "p055.js",
+                      "name":  "聆川(公益版) v12",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p057",
+                      "file":  "p057.js",
+                      "name":  "聆川音源(公益版) v14",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  5,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p065",
+                      "file":  "p065.js",
+                      "name":  "[新]聆川音源(公益版) v6（换了URL的）",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p068",
+                      "file":  "p068.js",
+                      "name":  "聆川音源(公益版) v8.0.1",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p069",
+                      "file":  "p069.js",
+                      "name":  "聆川音源(公益版) v8",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p076",
+                      "file":  "p076.js",
+                      "name":  "新澜音源(公益版) v3.0.0",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p077",
+                      "file":  "p077.js",
+                      "name":  "新澜音源(公益版) v4.0.0",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy"
+                                  ],
+                      "kb":  4,
+                      "group":  2
+                  },
+                  {
+                      "id":  "p082",
+                      "file":  "p082.js",
+                      "name":  "六音 v1.0.7 梓澄改版",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  1366,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p083",
+                      "file":  "p083.js",
+                      "name":  "晴天v1.1.2",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  19,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p084",
+                      "file":  "p084.js",
+                      "name":  "音乐下载器 v4",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg",
+                                      "local"
+                                  ],
+                      "kb":  10,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p085",
+                      "file":  "p085.js",
+                      "name":  "音乐下载器 v5",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg",
+                                      "local"
+                                  ],
+                      "kb":  10,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p088",
+                      "file":  "p088.js",
+                      "name":  "netease v1",
+                      "sources":  [
+                                      "wy"
+                                  ],
+                      "kb":  25,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p089",
+                      "file":  "p089.js",
+                      "name":  "落月 v1.0.3",
+                      "sources":  [
+                                      "tx",
+                                      "wy",
+                                      "local"
+                                  ],
+                      "kb":  10,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p090",
+                      "file":  "p090.js",
+                      "name":  "月落音源 v1",
+                      "sources":  [
+                                      "tx"
+                                  ],
+                      "kb":  2,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p091",
+                      "file":  "p091.js",
+                      "name":  "云端音源(免费版) v2.1.0",
+                      "sources":  [
+                                      "kw",
+                                      "mg",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "git"
+                                  ],
+                      "kb":  10,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p095",
+                      "file":  "p095.js",
+                      "name":  "無名 v0.0.1",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  6,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p097",
+                      "file":  "p097.js",
+                      "name":  "废材公社(三改FL，二改小熊猫)",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  18,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p098",
+                      "file":  "p098.js",
+                      "name":  "(二改公众号音源)微信公众号：极客会 内部源2",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg",
+                                      "local"
+                                  ],
+                      "kb":  10,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p099",
+                      "file":  "p099.js",
+                      "name":  "(二改FL)微信公众号：极客会 内部源1",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  19,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p100",
+                      "file":  "p100.js",
+                      "name":  "小熊猫音源 v1.1.1",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  18,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p101",
+                      "file":  "p101.js",
+                      "name":  "小熊猫音源 v1.1.2",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  19,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p102",
+                      "file":  "p102.js",
+                      "name":  "小熊猫音源 v1.1.4",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg",
+                                      "local"
+                                  ],
+                      "kb":  24,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p103",
+                      "file":  "p103.js",
+                      "name":  "Free Listen_v1.1.1",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  18,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p104",
+                      "file":  "p104.js",
+                      "name":  "Free Listen_v1.1.2",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  18,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p105",
+                      "file":  "p105.js",
+                      "name":  "monster v1.5.5",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "kb":  11,
+                      "group":  7
+                  },
+                  {
+                      "id":  "p109",
+                      "name":  "全豆要-聚合音源 v4.1",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "group":  1,
+                      "kb":  32,
+                      "file":  "p109.js"
+                  },
+                  {
+                      "id":  "p110",
+                      "name":  "长青SVIP音源(二改修复版) v1.2.0",
+                      "sources":  [
+                                      "kw",
+                                      "kg",
+                                      "tx",
+                                      "wy",
+                                      "mg"
+                                  ],
+                      "group":  1,
+                      "kb":  44,
+                      "file":  "p110.js"
+                  },
+                  {
+                      "id":  "p111",
+                      "name":  "(new)Ciallo v0721 v2优化版",
+                      "sources":  [
+                                      "wy"
+                                  ],
+                      "group":  1,
+                      "kb":  5,
+                      "file":  "p111.js"
+                  }
+              ]
+}

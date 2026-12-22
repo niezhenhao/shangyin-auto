@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.3.4 语言切换控件：白色圆钮滑块（参考图样式） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/lang_toggle_thumb" />
+</shape>

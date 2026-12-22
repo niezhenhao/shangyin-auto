@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.3.4 顶栏搜索框（扁平化）：圆角 @dimen/topbar_radius，浅灰底 + 细描边；聚焦/选中态描边转强调色 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/topbar_radius" />
+            <solid android:color="@color/topbar_field_bg" />
+            <stroke android:width="@dimen/search_stroke" android:color="@color/topbar_field_stroke_focused" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/topbar_radius" />
+            <solid android:color="@color/topbar_field_bg" />
+            <stroke android:width="@dimen/search_stroke" android:color="@color/topbar_field_stroke" />
+        </shape>
+    </item>
+</selector>

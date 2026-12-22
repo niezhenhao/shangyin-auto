@@ -50,6 +50,10 @@ object IntegrityGuard {
 
     /** 执行全部校验，返回是否可信及不可信原因 */
     fun check(ctx: Context): Verdict {
+        // v4.3.5：debug 包跳过完整性校验，方便开发测试
+        val debuggable = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (debuggable) return Verdict(true, "")
+
         if (ctx.packageName != OFFICIAL_PACKAGE) {
             return Verdict(false, "安装包已被改名（当前包名 " + ctx.packageName + "），非官方发布版本")
         }
