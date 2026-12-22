@@ -24,6 +24,11 @@ static const unsigned char kH[] = {
     168,101,77,89,13,93,143,84
 };
 
+// 持久授权令牌的派生标签（"|persist-grant|v2|" 的 XOR 混淆形态）
+static const unsigned char kP[] = {
+    23,4,48,68,100,153,162,198,190,27,47,95,113,140,165,204,169,24
+};
+
 static const unsigned char K = 0x6BU;
 
 static void unx(const unsigned char* d, int n, unsigned char* out) {
@@ -197,6 +202,31 @@ Java_com_shangyin_auto_security_SyGuard_c(JNIEnv*, jclass) {
     unsigned char d[32];
     sha256(saltBuf, (size_t) sl, d);
     return (int)(((unsigned int)d[0] << 24) ^ ((unsigned int)d[7] << 16) ^ ((unsigned int)d[13] << 8) ^ (unsigned int)d[29]);
+}
+
+// d: 持久授权令牌。由内置口令哈希 + 混淆标签派生，返回 64 位十六进制串。
+// Java 层只把该串写入私有存储，用于「一次输入长期免输」的比对；
+// 令牌不含口令明文，且只有与 so 派生值完全一致时才视为已授权。
+JNIEXPORT jstring JNICALL
+Java_com_shangyin_auto_security_SyGuard_d(JNIEnv* env, jclass) {
+    unsigned char expect[32];
+    unx(kH, 32, expect);
+    unsigned char tagBuf[32];
+    int tl = (int) sizeof(kP);
+    unx(kP, tl, tagBuf);
+    unsigned char buf[96];
+    memcpy(buf, expect, 32);
+    memcpy(buf + 32, tagBuf, (size_t) tl);
+    unsigned char d[32];
+    sha256(buf, (size_t)(32 + tl), d);
+    char hex[65];
+    const char* tbl = "0123456789abcdef";
+    for (int i = 0; i < 32; i++) {
+        hex[i * 2] = tbl[(d[i] >> 4) & 0x0F];
+        hex[i * 2 + 1] = tbl[d[i] & 0x0F];
+    }
+    hex[64] = 0;
+    return env->NewStringUTF(hex);
 }
 
 } // extern "C"

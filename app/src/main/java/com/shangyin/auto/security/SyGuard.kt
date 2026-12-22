@@ -23,7 +23,21 @@ internal object SyGuard {
     /** c：so 自身指纹派生值，用于确认校验层未被替换 */
     external fun c(): Int
 
+    /** d：持久授权令牌，由 so 内口令哈希派生，仅用于本地免输授权的比对 */
+    external fun d(): String?
+
     fun available(): Boolean = loaded
+
+    /** 持久授权令牌；so 不可用或返回值异常时返回 null，一律按未授权处理 */
+    fun token(): String? {
+        if (!loaded) return null
+        val t = runCatching { d() }.getOrNull() ?: return null
+        if (t.length != 64) return null
+        for (ch in t) {
+            if (ch !in '0'..'9' && ch !in 'a'..'f') return null
+        }
+        return t
+    }
 
     fun verify(input: String): Boolean {
         if (!loaded) return false

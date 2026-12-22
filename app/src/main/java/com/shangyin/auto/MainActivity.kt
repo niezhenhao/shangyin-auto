@@ -165,9 +165,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // v4.3.11 加固壳：MainActivity 已不是桌面入口，任何来源（旧快捷方式、adb、第三方
-        // 应用）直接拉起本页时，若当前进程未通过口令锁，一律退回锁屏，避免绕过口令。
-        if (!GuardSession.isUnlocked()) {
+        // v4.3.12 加固壳：MainActivity 不是桌面入口，任何来源（旧快捷方式、adb、第三方
+        // 应用）直接拉起本页时，未持有有效授权（本机未曾校验口令）一律退回锁屏。
+        // 已授权则直接进入，不再要求重复输入口令。
+        if (!GuardSession.isUnlocked(this)) {
             runCatching { startActivity(Intent(this, LockActivity::class.java)) }
             finish()
             return

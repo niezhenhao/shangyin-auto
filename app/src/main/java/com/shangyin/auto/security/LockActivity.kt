@@ -22,7 +22,8 @@ import com.shangyin.auto.R
  * 2. 口令为 8 位数字，比对在 libsyg.so 内进行，明文与哈希均不在 APK 中；
  * 3. 设置 FLAG_SECURE，禁止截屏 / 录屏抓取口令界面；
  * 4. 连续输错按指数退避延时（0/2/5/10/30/60 秒），压制脚本化暴力尝试；
- * 5. 解锁状态仅存内存（GuardSession），冷启动必须重新输入；
+ * 5. 解锁成功后把派生授权令牌写入私有存储，之后冷启动直接进入主界面、不再要求输入，
+ *    仅当从未授权、清除数据或运行环境异常时才要求重新输入；
  * 6. 检测到调试器或注入框架时直接拒绝解锁。
  */
 class LockActivity : AppCompatActivity() {
@@ -62,8 +63,8 @@ class LockActivity : AppCompatActivity() {
             return
         }
 
-        // 已解锁（同一进程内 Activity 被重建）时直接放行，避免重复输入
-        if (GuardSession.isUnlocked()) {
+        // 已授权（本机曾成功校验过口令）时直接放行，不再要求重复输入
+        if (GuardSession.isUnlocked(this)) {
             enterMain()
             return
         }
@@ -97,7 +98,7 @@ class LockActivity : AppCompatActivity() {
 
         if (SyGuard.verify(input)) {
             finishing = true
-            GuardSession.markUnlocked()
+            GuardSession.markUnlocked(this)
             etPassword.setText("")
             enterMain()
         } else {
