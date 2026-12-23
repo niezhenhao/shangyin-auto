@@ -15,8 +15,8 @@ Android 端本地自动看广告工具：通过 ADB + 离线 OCR 识别「领取
 
 ## 下载
 
-- Gitee（国内推荐）：<https://gitee.com/hejncdjd/shangyin-auto/raw/main/dist/ShangYin-v4.3.16-release.apk>
-- GitHub：<https://github.com/niezhenhao/shangyin-auto/raw/main/dist/ShangYin-v4.3.16-release.apk>
+- GitHub（直链）：<https://github.com/niezhenhao/shangyin-auto/raw/main/dist/ShangYin-v4.3.16-release.apk>
+- Gitee（国内）：<https://gitee.com/hejncdjd/shangyin-auto/blob/main/dist/ShangYin-v4.3.16-release.apk>（文件较大，需登录 Gitee 后点击下载）
 
 ## 说明
 
