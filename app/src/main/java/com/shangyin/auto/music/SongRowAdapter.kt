@@ -17,7 +17,9 @@ data class SongRow(
     val onClick: () -> Unit,
     val onLongClick: (() -> Boolean)? = null,
     /** v4.3.3 第②段：是否已收藏，true 时行尾显示实心心形 */
-    val favorited: Boolean = false
+    val favorited: Boolean = false,
+    /** v4.3.12：点击爱心切换收藏，null 表示爱心不可点 */
+    val onFavClick: (() -> Unit)? = null
 )
 
 /**
@@ -58,16 +60,21 @@ class SongRowAdapter : RecyclerView.Adapter<SongRowAdapter.Holder>() {
         val b = holder.binding
         b.tvSongTitle.text = row.title
         b.tvSongArtist.text = row.subtitle
-        b.tvSongTag.text = row.tag
-        b.tvSongTag.visibility = if (row.tag.isBlank()) {
-            android.view.View.GONE
+        // v4.3.12：行尾爱心——大的（专辑/歌单/MV/B站列表行）显示爱心可收藏；
+        // 里面小的（单曲列表）不显示爱心，避免重复收藏
+        b.tvSongTag.visibility = android.view.View.GONE
+        val favClick = row.onFavClick
+        if (favClick != null) {
+            b.ivSongFav.visibility = android.view.View.VISIBLE
+            b.ivSongFav.setImageResource(
+                if (row.favorited) R.drawable.ic_heart else R.drawable.ic_heart_outline
+            )
+            b.ivSongFav.isClickable = true
+            b.ivSongFav.setOnClickListener { favClick() }
         } else {
-            android.view.View.VISIBLE
-        }
-        b.ivSongFav.visibility = if (row.favorited) {
-            android.view.View.VISIBLE
-        } else {
-            android.view.View.GONE
+            b.ivSongFav.visibility = android.view.View.GONE
+            b.ivSongFav.isClickable = false
+            b.ivSongFav.setOnClickListener(null)
         }
         CoverLoader.load(
             b.root.context,

@@ -1,4 +1,4 @@
-import java.io.FileInputStream
+ï»¿import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// release Ç©ÃûĞÅÏ¢´Ó keystore.properties ¶ÁÈ¡£¨¸ÃÎÄ¼şÓë jks ²»Èë¿â£©
+// release ç­¾åä¿¡æ¯ä» keystore.properties è¯»å–ï¼ˆè¯¥æ–‡ä»¶ä¸ jks ä¸å…¥åº“ï¼‰
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) {
@@ -24,10 +24,10 @@ android {
         applicationId = "com.shangyin.auto"
         minSdk = 26
         targetSdk = 34
-        versionCode = 64
-        versionName = "4.3.12"
+        versionCode = 65
+        versionName = "4.3.16"
 
-        // v4.3.11 ¼Ó¹Ì¿Ç£ºÖ»²ú³öÕâÈıÖÖ ABI µÄ native Ğ£Ñé¿â£¨x86_64 ¹©Ä£ÄâÆ÷ÑéÖ¤£©
+        // v4.3.11 åŠ å›ºå£³ï¼šåªäº§å‡ºè¿™ä¸‰ç§ ABI çš„ native æ ¡éªŒåº“ï¼ˆx86_64 ä¾›æ¨¡æ‹Ÿå™¨éªŒè¯ï¼‰
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
@@ -77,7 +77,7 @@ android {
         resources.excludes += setOf("META-INF/*.kotlin_module")
     }
 
-    // v4.3.11 ¼Ó¹Ì¿Ç£ºnative Ğ£Ñé¿â£¨¿ÚÁî¹şÏ£ / ·´µ÷ÊÔ / ×¢Èë¼ì²â£©
+    // v4.3.11 åŠ å›ºå£³ï¼šnative æ ¡éªŒåº“ï¼ˆå£ä»¤å“ˆå¸Œ / åè°ƒè¯• / æ³¨å…¥æ£€æµ‹ï¼‰
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
@@ -91,22 +91,22 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
-    // v4.3.3£º¸èÇúÁĞ±í¸ÄÎª RecyclerView ¸´ÓÃ£¬ÏÔÊ½Ëø¶¨°æ±¾±ÜÃâ×ß material ´«µİµÄ¾É°æ±¾
+    // v4.3.3ï¼šæ­Œæ›²åˆ—è¡¨æ”¹ä¸º RecyclerView å¤ç”¨ï¼Œæ˜¾å¼é”å®šç‰ˆæœ¬é¿å…èµ° material ä¼ é€’çš„æ—§ç‰ˆæœ¬
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
     implementation("androidx.lifecycle:lifecycle-service:2.8.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
-    // ÀëÏßÖĞÎÄ OCR
+    // ç¦»çº¿ä¸­æ–‡ OCR
     implementation("com.google.mlkit:text-recognition-chinese:16.0.0")
 
     // Shizuku
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
 
-    // v4.2.2 ±ÀÀ£¼à¿Ø£ºÌÚÑ¶ Bugly£¨4.x µ¥°üÒÑÄÚÖÃ native so£¬ÎŞĞè¶îÍâ lib °üÒÀÀµ£©
+    // v4.2.2 å´©æºƒç›‘æ§ï¼šè…¾è®¯ Buglyï¼ˆ4.x å•åŒ…å·²å†…ç½® native soï¼Œæ— éœ€é¢å¤– lib åŒ…ä¾èµ–ï¼‰
     implementation("com.tencent.bugly:crashreport:4.1.9.3")
 
-    // v4.3.0 ×Ô¶¨ÒåÒôÔ´£ºÓÃ Rhino ÔÚ¶ÀÁ¢ try-catch ÖĞÖ´ĞĞÂåÑ©ÒôÀÖ .js ×Ô¶¨ÒåÔ´½Å±¾
+    // v4.3.0 è‡ªå®šä¹‰éŸ³æºï¼šç”¨ Rhino åœ¨ç‹¬ç«‹ try-catch ä¸­æ‰§è¡Œæ´›é›ªéŸ³ä¹ .js è‡ªå®šä¹‰æºè„šæœ¬
     implementation("org.mozilla:rhino:1.7.14")
 }

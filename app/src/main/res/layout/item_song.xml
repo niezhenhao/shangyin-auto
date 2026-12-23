@@ -58,14 +58,14 @@
         android:textColor="@color/ui_text_secondary"
         android:textSize="10sp" />
 
-    <!-- v4.3.3 第②段：列表行收藏标记（已收藏显示实心心形，与播放页/歌词页状态同步） -->
+    <!-- v4.3.12：行尾爱心图标（空心=未收藏，实心=已收藏），增大点击区域 -->
     <ImageView
         android:id="@+id/ivSongFav"
-        android:layout_width="14dp"
-        android:layout_height="14dp"
-        android:layout_marginStart="6dp"
-        android:contentDescription="已收藏"
-        android:src="@drawable/ic_heart"
-        android:tint="@color/alg_green_bright"
-        android:visibility="gone" />
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="4dp"
+        android:padding="9dp"
+        android:contentDescription="收藏"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_heart_outline" />
 </LinearLayout>

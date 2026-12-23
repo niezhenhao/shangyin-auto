@@ -36,6 +36,16 @@ class SourceRepository(private val context: Context) {
         private const val BUILTIN_ASSET = "lx/builtin-lx-source.js"
         private const val BUILTIN_STAMP = ".builtin_script_version"
         private const val BUILTIN_SCRIPT_VERSION = "1.3.2"
+
+        /**
+         * v4.3.6：随 App 内置的「默认聚合音源」——开源合并版 lx 脚本（kw/kg/tx/wy/mg/qs）。
+         * 与 [BUILTIN_SCRIPT] 不同，它在首次启动时就释放并**默认启用**，直接参与解析链，
+         * 用于覆盖酷狗 / 酷我 / 咪咕等内置脚本未声明的平台。
+         */
+        const val DEFAULT_PRESET_SCRIPT = "聚合音源脚本.js"
+        private const val DEFAULT_PRESET_ASSET = "lx/presets/p112.js"
+        private const val DEFAULT_PRESET_STAMP = ".default_preset_version"
+        private const val DEFAULT_PRESET_VERSION = "1.0.5"
     }
 
     private val appContext: Context = context.applicationContext ?: context
@@ -63,6 +73,7 @@ class SourceRepository(private val context: Context) {
         customSources.forEach { runCatching { it.close() } }
         cleanupLegacyDemo()
         ensureBuiltinScript()
+        ensureDefaultPreset()
         val files = runCatching {
             dir.listFiles { f -> f.isFile && f.name.endsWith(".js", true) }?.sortedBy { it.name.lowercase() }
                 ?: emptyList()
@@ -109,6 +120,36 @@ class SourceRepository(private val context: Context) {
             stamp.writeText(BUILTIN_SCRIPT_VERSION)
             LogBus.info("已释放内置 lx 音源脚本 v$BUILTIN_SCRIPT_VERSION（${target.length()} 字节）")
         }.onFailure { LogBus.warn("释放内置音源脚本失败：${it.message}") }
+    }
+
+    /**
+     * v4.3.6：释放「默认聚合音源脚本」到脚本目录，并默认启用。
+     *
+     * 解决「导入歌单后只有 QQ 音乐能播」的根因：内置 lx 脚本只声明 kw/wy/tx 三平台，
+     * 酷狗 / 酷我 / 咪咕 / 汽水的曲目没有可用的 musicUrl handler。这里把覆盖六平台的开源
+     * 合并版脚本内置进来，首次启动即参与解析链，无需用户手动导入。
+     * 已存在且字节数一致时不覆盖，避免每次启动重置用户对该音源的启停设置。
+     */
+    private fun ensureDefaultPreset() {
+        runCatching {
+            val target = File(dir, DEFAULT_PRESET_SCRIPT)
+            val stamp = File(dir, DEFAULT_PRESET_STAMP)
+            val current = if (stamp.exists()) runCatching { stamp.readText().trim() }.getOrDefault("") else ""
+            val assetBytes = appContext.assets.open(DEFAULT_PRESET_ASSET).use { it.readBytes() }
+            val upToDate = target.exists() &&
+                current == DEFAULT_PRESET_VERSION &&
+                target.length() == assetBytes.size.toLong()
+            if (upToDate) return
+            target.writeBytes(assetBytes)
+            val key = target.nameWithoutExtension
+            prefs.edit()
+                .putString("origin_$key", "内置")
+                .putString("url_$key", "")
+                .putBoolean("enabled_$key", true)
+                .apply()
+            stamp.writeText(DEFAULT_PRESET_VERSION)
+            LogBus.info("已释放默认聚合音源脚本 v$DEFAULT_PRESET_VERSION（${target.length()} 字节，已启用）")
+        }.onFailure { LogBus.warn("释放默认聚合音源脚本失败：${it.message}") }
     }
 
     fun all(): List<MusicSource> {

@@ -30,20 +30,33 @@
     </HorizontalScrollView>
 
     <!-- v4.3.5：搜索结果类型切换栏（单曲/专辑/歌单/MV/B站）已移除，类型改由顶栏「单曲▼」下拉切换 -->
-    <!-- v4.3.3 第②段：右侧追加「清空历史」按钮，仅在历史 tab 下可见 -->
+    <!-- v4.3.12：状态文字 + 清空历史/新建歌单按钮 同一排 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
 
+        <TextView
+            android:id="@+id/tvMusicStatus"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingTop="2dp"
+            android:paddingBottom="4dp"
+            android:text="输入关键词搜索，结果点一下即可播放"
+            android:textColor="@color/ui_text_caption"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/btnClearHistory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginEnd="16dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_ui_pill"
             android:contentDescription="清空播放历史"
             android:paddingStart="10dp"
@@ -55,13 +68,27 @@
             android:textSize="11sp"
             android:visibility="gone" />
 
-        <!-- v4.3.3 第②段第三批：歌单 tab 右侧「新建歌单」按钮，仅歌单列表页可见 -->
+        <TextView
+            android:id="@+id/btnImportPlaylist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_ui_pill"
+            android:contentDescription="导入歌单"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:text="导入歌单"
+            android:textColor="@color/ui_green_link"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/btnNewPlaylist"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginEnd="16dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_ui_pill"
             android:contentDescription="新建歌单"
             android:paddingStart="10dp"
@@ -144,18 +171,6 @@
             android:src="@drawable/ic_more"
             android:tint="@color/ui_text_secondary" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/tvMusicStatus"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="16dp"
-        android:paddingTop="2dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="4dp"
-        android:text="输入关键词搜索，结果点一下即可播放"
-        android:textColor="@color/ui_text_caption"
-        android:textSize="12sp" />
 
     <!-- v4.3.3 结果列表：RecyclerView 视图复用 + 封面懒加载（替换原 ScrollView 全量 inflate） -->
     <androidx.recyclerview.widget.RecyclerView

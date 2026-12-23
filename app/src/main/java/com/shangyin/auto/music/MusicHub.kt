@@ -131,6 +131,23 @@ class MusicHub(
                 pendingImagePick = cb
                 runCatching { imagePickLauncher.launch(arrayOf("image/*")) }
             },
+            { msg -> toast(msg) },
+            // v4.3.14：设置页「歌词界面自定义」入口
+            { runCatching { lyricsStylePage.show() } }
+        )
+    }
+
+    /** v4.3.14：歌词界面自定义独立页（竖屏 / 横屏各三项设置） */
+    private val lyricsStylePage: LyricsStylePage by lazy {
+        LyricsStylePage(
+            activity,
+            page,
+            { cb ->
+                pendingImagePick = cb
+                runCatching { imagePickLauncher.launch(arrayOf("image/*")) }
+            },
+            // 样式变更 / 页面关闭后立即刷新歌词视图
+            { runCatching { extras.refreshLyricStyle() } },
             { msg -> toast(msg) }
         )
     }
@@ -204,6 +221,15 @@ class MusicHub(
 
     /** v4.3.5：应用用户自定义的音乐页背景（颜色渐变 / 本地图片）；无自定义则保持主题纯色 */
     fun applyMusicBackground() {
+        // v4.3.15：顶部导航栏与状态栏跟随整页背景——渐变生效时顶栏透明、状态栏取渐变起始色
+        runCatching {
+            MusicBackground.applyTopBar(page.rowSearch.root)
+            val topColor = MusicBackground.gradientTopColor()
+            if (topColor != 0) activity.window.statusBarColor = topColor
+            else topBar.applyStatusBar(!MusicStore.isLightTheme)
+        }.onFailure {
+            LogBus.warn("顶栏背景同步失败：" + (it.message ?: it.javaClass.simpleName))
+        }
         if (!MusicBackground.hasCustom()) return
         runCatching {
             MusicBackground.applyTo(page.root.context, page.root)

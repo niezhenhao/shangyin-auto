@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Outline
 import android.graphics.PixelFormat
 import android.graphics.RenderEffect
@@ -160,6 +161,9 @@ class MusicExtras(
     private var lyricPlayView: ImageView? = null
     private var lyricPlayBox: FrameLayout? = null
     private var lyricPlayRing: ImageView? = null
+    // v4.3.20：歌词页底部控制栏（横屏移到右下角 + 爱心收藏键）与顶栏同步显隐
+    private var lyricCtrlBar: LinearLayout? = null
+    private var lyricFavBtn: ImageView? = null
     private var lyricPulseAnim: Animation? = null
     private var lyricRingAlphaAnim: Animation? = null
     private var lyricRaw: Pair<String, String>? = null
@@ -172,6 +176,9 @@ class MusicExtras(
     private var lyricBgView: ImageView? = null
     private var lyricScrimView: View? = null
     private var lyricCoverKey: String? = null
+    // v4.3.15 歌词界面自定义的本地图片：整屏背景图层（铺满全屏，竖/横屏各一套）
+    private var lyricUserBgView: ImageView? = null
+    private var lyricUserBgUri: String = ""
     private var miniMode = true  // v4.3.5：默认开启迷你条，大播放器已废弃
 
     // v4.3.3 阶段二-2：播放页（单曲页）与迷你条
@@ -197,6 +204,7 @@ class MusicExtras(
 
     private val playerListener: (MusicPlayer.State) -> Unit = { state ->
         if (lyricVisible) {
+            lyricView?.setPlaying(state.playing)
             lyricView?.updatePosition(state.positionMs.toLong())
             lyricPlayView?.setImageResource(
                 if (state.playing) R.drawable.ic_pause_v2 else R.drawable.ic_play_v2
@@ -328,10 +336,41 @@ class MusicExtras(
         subtitle: String,
         tag: String,
         coverUrl: String? = null,
+        // v4.3.12：大列表收藏支持（type="album"/"playlist"/"mv"/"bili"，id=对应ID）
+        favType: String? = null,
+        favId: String? = null,
+        // v4.3.12：歌单收藏时的回调（异步拉取歌曲后创建本地歌单）
+        onFavPlaylist: ((String, String, String) -> Unit)? = null,
         // v4.3.3 第③段第三批：下载页需要长按「删除本地文件」，其余页面保持不传
         onLongClick: (() -> Boolean)? = null,
         onClick: () -> Unit
-    ): SongRow = SongRow(title, subtitle, tag, coverUrl, onClick, onLongClick)
+    ): SongRow {
+        val favorited = if (favType != null && favId != null) {
+            MusicStore.isFavBig(favType, favId)
+        } else false
+        val favClick: (() -> Unit)? = if (favType != null && favId != null) {
+            {
+                if (favType == "playlist" && onFavPlaylist != null) {
+                    // 歌单收藏：创建本地歌单 + 拉取歌曲
+                    if (MusicStore.isFavBig(favType, favId)) {
+                        // 已收藏→取消：从 favBigKeys 移除（本地歌单保留）
+                        MusicStore.toggleFavBig(favType, favId)
+                        onToast("已取消收藏歌单")
+                    } else {
+                        onFavPlaylist(title, coverUrl ?: "", favId)
+                    }
+                } else {
+                    val added = MusicStore.toggleFavBig(favType, favId)
+                    onToast(if (added) "已收藏" else "已取消收藏")
+                }
+                refreshRowFavMarks()
+            }
+        } else null
+        return SongRow(title, subtitle, tag, coverUrl, onClick, onLongClick,
+            favorited = favorited,
+            onFavClick = favClick
+        )
+    }
 
     /** v4.3.3 统一提交到 RecyclerView，并回到顶部 */
     private fun showRows(rows: List<SongRow>) {
@@ -1195,7 +1234,10 @@ class MusicExtras(
                         album.name,
                         if (album.artist.isBlank()) I18n.t("list_track_count", album.count)
                         else "${album.artist} · " + I18n.t("list_track_count", album.count),
-                        I18n.t("tab_album")
+                        I18n.t("tab_album"),
+                        coverUrl = album.cover,
+                        favType = "album",
+                        favId = album.id.toString()
                     ) {
                         loadSongs("tab_album") { CatalogApi.albumSongs(album.id) }
                     }
@@ -1225,7 +1267,34 @@ class MusicExtras(
             showRows(
                 list.map { pl ->
                     val sub = if (pl.creator.isBlank()) "${pl.count}" else "${pl.creator} · ${pl.count}"
-                    rowOf(pl.name, sub, I18n.t("tab_playlist")) {
+                    rowOf(pl.name, sub, I18n.t("tab_playlist"),
+                        coverUrl = pl.cover,
+                        favType = "playlist",
+                        favId = pl.id.toString(),
+                        // v4.3.12：收藏歌单→创建本地歌单+拉取歌曲
+                        onFavPlaylist = { title, cover, remoteId ->
+                            onToast("正在收藏歌单…")
+                            scope.launch {
+                                // v4.3.13：拉取 + 建单 + 批量写入统一在 IO 线程完成。
+                                // 此前逐首 addSongToPlaylist（每次都全量解析并回写整个歌单 JSON）
+                                // 在几百首以上时是平方级开销，直接卡死主线程。
+                                val added = withContext(Dispatchers.IO) {
+                                    runCatching {
+                                        val songs = CatalogApi.playlistSongs(pl.id)
+                                        if (songs.isEmpty()) {
+                                            0
+                                        } else {
+                                            val local = MusicStore.createPlaylist(title, cover)
+                                            MusicStore.addSongsToPlaylist(local.id, songs)
+                                        }
+                                    }.getOrDefault(0)
+                                }
+                                withContext(Dispatchers.IO) { MusicStore.toggleFavBig("playlist", remoteId) }
+                                onToast("已收藏歌单：$title（$added 首）")
+                                refreshRowFavMarks()
+                            }
+                        }
+                    ) {
                         loadSongs("tab_playlist") { CatalogApi.playlistSongs(pl.id) }
                     }
                 }
@@ -1253,7 +1322,11 @@ class MusicExtras(
             onStatus(I18n.t("list_mv_sub", list.size))
             showRows(
                 list.map { mv ->
-                    rowOf(mv.name, mv.artist, "MV") { playMv(mv.id, mv.name) }
+                    rowOf(mv.name, mv.artist, "MV",
+                        coverUrl = mv.cover,
+                        favType = "mv",
+                        favId = mv.id.toString()
+                    ) { playMv(mv.id, mv.name) }
                 }
             )
         }
@@ -1279,7 +1352,11 @@ class MusicExtras(
             onStatus(I18n.t("list_bili_sub", list.size))
             showRows(
                 list.map { v ->
-                    rowOf(v.title, "${v.author} · ${formatSec(v.durationSec)}", I18n.t("tab_bili")) {
+                    rowOf(v.title, "${v.author} · ${formatSec(v.durationSec)}", I18n.t("tab_bili"),
+                        coverUrl = v.cover,
+                        favType = "bili",
+                        favId = v.bvid
+                    ) {
                         playBili(v.bvid, v.title)
                     }
                 }
@@ -1292,7 +1369,11 @@ class MusicExtras(
     /** v4.3.3 歌曲封面地址：lx 脚本回传 img/pic 二选一，其余音源为空 */
     fun coverOf(song: Song?): String? {
         val s = song ?: return null
-        val u = s.extra["pic"]?.takeIf { it.isNotBlank() } ?: s.extra["img"]?.takeIf { it.isNotBlank() }
+        val u = s.extra["pic"]?.takeIf { it.isNotBlank() }
+            ?: s.extra["img"]?.takeIf { it.isNotBlank() }
+            ?: s.extra["coverUrl"]?.takeIf { it.isNotBlank() }
+            ?: s.extra["cover"]?.takeIf { it.isNotBlank() }
+            ?: s.extra["albumPic"]?.takeIf { it.isNotBlank() }
         return u
     }
 
@@ -1334,6 +1415,20 @@ class MusicExtras(
         val lists = runCatching { MusicStore.playlists() }.getOrDefault(emptyList())
         if (lists.isEmpty()) {
             songAdapter().clear()
+            // v4.3.16：旧版把全部歌单塞在一个键里，升级后首次进入需后台迁移到文件存储，
+            // 迁移期间先提示并轮询，完成后自动刷新，避免误显示「还没有歌单」
+            if (MusicStore.isPlaylistMigrating()) {
+                onStatus("正在整理本地歌单数据…")
+                scope.launch {
+                    var waited = 0
+                    while (MusicStore.isPlaylistMigrating() && waited < 30000) {
+                        delay(200)
+                        waited += 200
+                    }
+                    showMyPlaylists()
+                }
+                return
+            }
             onStatus(I18n.t("playlist_empty"))
             return
         }
@@ -1378,12 +1473,58 @@ class MusicExtras(
             .show()
     }
 
+    /** v4.3.12：导入歌单——粘贴分享链接，自动识别 QQ音乐/网易云/酷狗 并拉取歌曲 */
+    private fun promptImportPlaylist() {
+        val input = EditText(activity).apply {
+            hint = "粘贴歌单分享链接"
+            setSingleLine(true)
+            setTextColor(color(R.color.ui_text_primary))
+            setHintTextColor(color(R.color.ui_text_caption))
+            setPadding(dp(18), dp(10), dp(18), dp(10))
+        }
+        AlertDialog.Builder(activity)
+            .setTitle("导入歌单")
+            .setMessage("支持 QQ音乐 / 网易云 / 酷狗 分享链接")
+            .setView(input)
+            .setNegativeButton("取消", null)
+            .setPositiveButton("导入") { _, _ ->
+                val link = input.text?.toString()?.trim().orEmpty()
+                if (link.isBlank()) {
+                    onToast("请输入链接")
+                    return@setPositiveButton
+                }
+                onToast("正在解析歌单…")
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) {
+                        runCatching { CatalogApi.importPlaylistFromUrl(link) }.getOrNull()
+                    }
+                    if (result == null || result.songs.isEmpty()) {
+                        onToast("解析失败，请检查链接")
+                        return@launch
+                    }
+                    val total = result.songs.size
+                    if (total > 300) onToast("正在写入歌单（$total 首），请稍候…")
+                    // v4.3.13：建单 + 批量写入一次性放到 IO 线程，避免主线程长时间阻塞造成 ANR
+                    val added = withContext(Dispatchers.IO) {
+                        runCatching {
+                            val pl = MusicStore.createPlaylist(result.title, result.cover)
+                            MusicStore.addSongsToPlaylist(pl.id, result.songs)
+                        }.getOrDefault(0)
+                    }
+                    onToast("已导入：${result.title}（$added 首）")
+                    showMyPlaylists()
+                }
+            }
+            .show()
+    }
+
     /** 歌单 tab 的头部元素同步：列表页只露出「新建歌单」，详情标题栏仅详情态可见 */
     private fun syncPlaylistChrome(key: String) {
         runCatching {
             val inPlaylist = key == "playlist"
             val detail = inPlaylist && currentPlaylistId != null
             page.btnNewPlaylist.visibility = if (inPlaylist && !detail) View.VISIBLE else View.GONE
+            page.btnImportPlaylist.visibility = if (inPlaylist && !detail) View.VISIBLE else View.GONE
             page.btnNewPlaylist.text = I18n.t("playlist_new_btn")
             page.rowPlaylistHeader.visibility = if (detail) View.VISIBLE else View.GONE
             if (!detail) {
@@ -1395,6 +1536,7 @@ class MusicExtras(
 
     private fun bindPlaylistChrome() {
         safeClick("new_playlist", page.btnNewPlaylist) { promptCreatePlaylist() }
+        safeClick("import_playlist", page.btnImportPlaylist) { promptImportPlaylist() }
         // 标题栏返回：详情态回歌单列表，列表态也回列表（幂等兜底）
         safeClick("playlist_back", page.ivPlaylistBack) { backToPlaylists() }
         safeClick("playlist_more", page.ivPlaylistMore) {
@@ -1421,6 +1563,19 @@ class MusicExtras(
     private fun openPlaylistDetail(id: String) {
         val p = runCatching { MusicStore.playlist(id) }.getOrNull()
         if (p == null) {
+            // 迁移未完成时列表还不存在，等迁移结束再重试一次，避免误报「歌单不存在」
+            if (MusicStore.isPlaylistMigrating()) {
+                onStatus("正在整理本地歌单数据…")
+                scope.launch {
+                    var waited = 0
+                    while (MusicStore.isPlaylistMigrating() && waited < 30000) {
+                        delay(200)
+                        waited += 200
+                    }
+                    openPlaylistDetail(id)
+                }
+                return
+            }
             onToast(I18n.t("playlist_not_found"))
             backToPlaylists()
             return
@@ -1462,7 +1617,24 @@ class MusicExtras(
                 showPlaylistSongMenu(p, song)
                 true
             },
-            favorited = MusicStore.isFavorite(song)
+            favorited = MusicStore.isFavorite(song),
+            // v4.3.12：歌单详情单曲也显示爱心，点击收藏
+            onFavClick = {
+                MusicStore.toggleFavorite(song)
+                onToast(
+                    if (MusicStore.isFavorite(song)) {
+                        I18n.t("fav_added")
+                    } else {
+                        I18n.t("fav_removed")
+                    }
+                )
+                lastFavKey = null
+                refreshFavMark()
+                refreshRowFavMarks()
+                if (homeKey == "favorites") {
+                    renderSongs(MusicStore.favorites(), I18n.t("favorites"))
+                }
+            }
         )
     }
 
@@ -1642,7 +1814,24 @@ class MusicExtras(
                 showSongMenu(song)
                 true
             },
-            favorited = MusicStore.isFavorite(song)
+            favorited = MusicStore.isFavorite(song),
+            // v4.3.12：单曲行也显示爱心，点击收藏
+            onFavClick = {
+                MusicStore.toggleFavorite(song)
+                onToast(
+                    if (MusicStore.isFavorite(song)) {
+                        I18n.t("fav_added")
+                    } else {
+                        I18n.t("fav_removed")
+                    }
+                )
+                lastFavKey = null
+                refreshFavMark()
+                refreshRowFavMarks()
+                if (homeKey == "favorites") {
+                    renderSongs(MusicStore.favorites(), I18n.t("favorites"))
+                }
+            }
         )
     }
 
@@ -2131,7 +2320,10 @@ class MusicExtras(
         if (!ensureDownloadStorage()) return
         onStatus(I18n.t("dl_start"))
         scope.launch {
-            val result = runCatching { downloadSong(song) }
+            // v4.3.12：resolve 是网络操作，必须切到 IO，否则主线程阻塞 ANR
+            val result = withContext(Dispatchers.IO) {
+                runCatching { downloadSong(song) }
+            }
             result.onSuccess { id ->
                 // 交给系统 DownloadManager 后台下载，通知栏显示进度，本地只留 downloadId
                 val msg = I18n.t("dl_queued_saved", DOWNLOAD_SUBDIR, id)
@@ -2575,6 +2767,20 @@ class MusicExtras(
         host.removeAllViews()
         host.setBackgroundColor(color(R.color.alg_bg))
 
+        // v4.3.15 沉浸背景第 0 层：歌词界面自定义的「本地图片」作为整屏背景图，
+        // 铺满全屏（CENTER_CROP）。未设置本地图片时该层隐藏，由下面的封面模糊层兜底。
+        val userBg = ImageView(page.root.context)
+        userBg.scaleType = ImageView.ScaleType.CENTER_CROP
+        userBg.alpha = 1f
+        userBg.visibility = View.GONE
+        userBg.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        host.addView(userBg)
+        lyricUserBgView = userBg
+        lyricUserBgUri = ""
+
         // 沉浸背景第一层：当前曲目封面铺满整屏并做模糊处理（与歌词页共用 CoverLoader 缓存，
         // 不新增任何网络请求）；封面缺失时该层留空，退化为纯黑底。
         val bgView = ImageView(page.root.context)
@@ -2624,6 +2830,8 @@ class MusicExtras(
         val top = LinearLayout(page.root.context)
         top.orientation = LinearLayout.HORIZONTAL
         top.gravity = Gravity.CENTER_VERTICAL
+        // v4.3.19：点空白时整条顶栏在原位置消失 / 出现，靠 tag 定位
+        top.tag = "lyric_topbar"
 
         // 左：返回圆钮（白箭头）
         val back = ImageView(page.root.context)
@@ -2735,7 +2943,9 @@ class MusicExtras(
             topMargin = dp(10)
         }
         safeClick("lyric_cover", cover) { exitLyricPage() }
-        root.addView(cover)
+        // v4.3.21：竖屏不再展示大图封面（用户要求移除），封面仅横屏使用；
+        // 横屏由 relayoutLyricForLandscape(true) 挂载，这里只创建实例不加入布局。
+        cover.visibility = View.GONE
         lyricCoverView = cover
 
         // ---------------------------------------------------------- 歌词主体
@@ -2752,14 +2962,19 @@ class MusicExtras(
             color(R.color.alg_text_faint)
         )
         lv.setEmptyHint(I18n.t("lyric_empty"))
+        // v4.3.14：应用「歌词界面自定义」样式（竖屏 / 横屏各一套）
+        lv.setLyricStyle(MusicStore.lyricStyle(effectiveLyricLandscape()))
         lv.onSeekTo = { ms -> runCatching { MusicPlayer.seekTo(ms.toInt()) } }
+        // v4.3.17：点歌词里的空白处也能隐藏 / 恢复系统栏
+        lv.onBlankTap = { runCatching { toggleLyricBars() } }
         root.addView(lv)
         lyricView = lv
 
-        // ---------------------------------------------------------- 底部三键（居中，简洁风格）
+        // ---------------------------------------------------------- 底部播控（纯图标三键 + 爱心，按参考图无圆底）
         val ctrl = LinearLayout(page.root.context)
         ctrl.orientation = LinearLayout.HORIZONTAL
         ctrl.gravity = Gravity.CENTER
+        ctrl.tag = "lyric_ctrl"
         ctrl.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
@@ -2770,35 +2985,35 @@ class MusicExtras(
         prev.setImageResource(R.drawable.ic_skip_prev_v2)
         prev.setColorFilter(color(R.color.alg_text))
         prev.background = ContextCompat.getDrawable(page.root.context, R.drawable.bg_alg_ripple)
-        prev.setPadding(dp(12), dp(12), dp(12), dp(12))
+        prev.setPadding(dp(13), dp(13), dp(13), dp(13))
         prev.contentDescription = I18n.t("prev")
-        prev.layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        prev.layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
         safeClick("lyric_prev", prev) { runCatching { MusicPlayer.prev() } }
         ctrl.addView(prev)
 
-        // 播放按钮容器：光环 + 内圆
+        // 播放/暂停：无圆底、无光环，纯白色图标；未播放=实心三角，播放中=双竖线
         val playWrap = android.widget.FrameLayout(page.root.context)
         playWrap.isClickable = true
-        playWrap.layoutParams = LinearLayout.LayoutParams(dp(72), dp(72)).apply {
-            marginStart = dp(12); marginEnd = dp(12)
+        playWrap.layoutParams = LinearLayout.LayoutParams(dp(56), dp(56)).apply {
+            marginStart = dp(6); marginEnd = dp(6)
         }
 
-        val ring = ImageView(page.root.context)
-        ring.setImageResource(R.drawable.bg_alg_play_ring)
-        ring.setColorFilter(color(R.color.alg_green_bright))
-        ring.layoutParams = android.widget.FrameLayout.LayoutParams(dp(68), dp(68)).apply { gravity = Gravity.CENTER }
-        ring.visibility = View.GONE
-        playWrap.addView(ring)
-
         val playBox = android.widget.FrameLayout(page.root.context)
-        playBox.background = ContextCompat.getDrawable(page.root.context, R.drawable.bg_alg_play)
-        playBox.layoutParams = android.widget.FrameLayout.LayoutParams(dp(58), dp(58)).apply { gravity = Gravity.CENTER }
+        playBox.layoutParams = android.widget.FrameLayout.LayoutParams(dp(56), dp(56)).apply {
+            gravity = Gravity.CENTER
+        }
         playWrap.addView(playBox)
 
+        val ring = ImageView(page.root.context)
+        ring.visibility = View.GONE
+
         val play = ImageView(page.root.context)
-        play.setImageResource(R.drawable.ic_play_v2)
+        play.setImageResource(
+            if (MusicPlayer.state.playing) R.drawable.ic_pause_v2 else R.drawable.ic_play_v2
+        )
+        play.setColorFilter(color(R.color.alg_text))
         play.contentDescription = I18n.t("play")
-        play.layoutParams = android.widget.FrameLayout.LayoutParams(dp(26), dp(26)).apply { gravity = Gravity.CENTER }
+        play.layoutParams = android.widget.FrameLayout.LayoutParams(dp(30), dp(30)).apply { gravity = Gravity.CENTER }
         playBox.addView(play)
         safeClick("lyric_play", playWrap) { runCatching { MusicPlayer.toggle() } }
         ctrl.addView(playWrap)
@@ -2811,18 +3026,45 @@ class MusicExtras(
         next.setImageResource(R.drawable.ic_skip_next_v2)
         next.setColorFilter(color(R.color.alg_text))
         next.background = ContextCompat.getDrawable(page.root.context, R.drawable.bg_alg_ripple)
-        next.setPadding(dp(12), dp(12), dp(12), dp(12))
+        next.setPadding(dp(13), dp(13), dp(13), dp(13))
         next.contentDescription = I18n.t("next")
-        next.layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        next.layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
         safeClick("lyric_next", next) { runCatching { MusicPlayer.next() } }
         ctrl.addView(next)
+
+        // 爱心收藏：仅横屏显示，与三键同一排、同尺寸同基线，不会错位
+        val favBtn = ImageView(page.root.context)
+        favBtn.setImageResource(R.drawable.ic_heart_outline)
+        favBtn.setColorFilter(color(R.color.alg_text))
+        favBtn.background = ContextCompat.getDrawable(page.root.context, R.drawable.bg_alg_ripple)
+        favBtn.setPadding(dp(13), dp(13), dp(13), dp(13))
+        favBtn.contentDescription = I18n.t("favorites")
+        favBtn.layoutParams = LinearLayout.LayoutParams(dp(56), dp(56)).apply {
+            marginStart = dp(6)
+            marginEnd = dp(6)
+        }
+        favBtn.visibility = View.GONE
+        safeClick("lyric_fav", favBtn) { runCatching { toggleFavOfCurrent() } }
+        ctrl.addView(favBtn)
+        lyricFavBtn = favBtn
+        lyricCtrlBar = ctrl
+        // 首次渲染先对齐当前歌曲的收藏态
+        runCatching { refreshLyricFavBtn() }
 
         // 初始化播放状态动画
         if (MusicPlayer.state.playing) startLyricPlayAnim() else stopLyricPlayAnim()
 
         root.addView(ctrl)
 
+        // v4.3.17：点击歌词页其它空白区域（顶栏外、封面两侧、控制栏上下）切换系统栏显隐
+        root.isClickable = true
+        root.setOnClickListener { runCatching { toggleLyricBars() } }
+        root.tag = "lyric_root"
+
         host.addView(root)
+        // 页面重建后按当前系统栏状态重新让出安全区，竖屏横屏都走这里
+        runCatching { installLyricInsetsListener(root) }
+        root.post { runCatching { syncLyricBarsPadding() } }
         // 页面每次重建都是新的 bgView / lyricCoverView 实例，必须清掉旧 key 才能重新灌入
         // 封面与模糊背景，否则同一首歌二次进入会命中 key 短路导致背景空白。
         lyricCoverKey = null
@@ -2841,14 +3083,22 @@ class MusicExtras(
         // v4.3.5 不调 toggleMini()——toggleMini 里的 if(lyricVisible) exitLyricPage() 会把刚设置的 lyricVisible=true 立刻清掉！
         page.rvSongs.visibility = View.GONE
         page.svTabsRow.visibility = View.GONE
-page.tvMusicStatus.visibility = View.GONE
+        page.tvMusicStatus.visibility = View.GONE
+        // v4.3.12：进入歌词页时隐藏清空历史/新建歌单按钮（否则会残留在左上角）
+        page.btnClearHistory.visibility = View.GONE
+        page.btnNewPlaylist.visibility = View.GONE
+        page.btnImportPlaylist.visibility = View.GONE
         // 沉浸：顶栏（v4.3.3 统一 include 的 view_topbar）整体收起
         page.rowSearch.root.visibility = View.GONE
+        // v4.3.13：歌单详情标题栏（返回/歌单名/共N首/更多）也要收起，否则会残留在歌词页顶部
+        page.rowPlaylistHeader.visibility = View.GONE
         // 沉浸：歌词页全屏显示时收起底部播放卡、功能行与底部导航，避免与歌词区争屏
         page.rowPlayer.visibility = View.GONE
         page.svPlayerActions.visibility = View.GONE
         hostBottomNav()?.visibility = View.GONE
         page.flLyricHost.visibility = View.VISIBLE
+        // v4.3.16：进入歌词页隐藏状态栏，让本地图片背景整屏铺满（横竖屏一致）
+        applyLyricImmersive(true)
         val song = MusicPlayer.state.song
         lyricTitleView?.text = song?.title ?: I18n.t("now_playing")
         lyricSubView?.text = if (song == null) {
@@ -2864,12 +3114,135 @@ page.tvMusicStatus.visibility = View.GONE
         refreshFavMark()
         updateLyricCover()
         if (song != null && lyricRaw == null) loadLyric(song)
+        lyricView?.setPlaying(MusicPlayer.state.playing)
         lyricView?.updatePosition(MusicPlayer.state.positionMs.toLong())
+        // v4.3.14：每次进入歌词页都按当前方向重新应用自定义样式
+        refreshLyricStyle()
     }
+
+    /**
+     * v4.3.14：当前歌词页应使用的方向（竖屏样式 / 横屏样式）。
+     * 优先看歌词页横屏按钮标记，其次看系统当前方向，保证自动旋转时也能取到对应配色。
+     */
+    private fun effectiveLyricLandscape(): Boolean {
+        if (landscapeMode) return true
+        val ori = runCatching { activity.resources.configuration.orientation }.getOrNull()
+        return ori == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    }
+
+    /**
+     * v4.3.14：「歌词界面自定义」设置变更后立即刷新歌词样式
+     * （歌词颜色 / 颜色渐变 / 本地图片背景，按竖屏与横屏分别生效）。
+     */
+    fun refreshLyricStyle() {
+        val lv = lyricView
+        if (lv != null) {
+            runCatching { lv.setLyricStyle(MusicStore.lyricStyle(effectiveLyricLandscape())) }
+        }
+        // v4.3.15：本地图片按当前屏幕方向整屏铺满（竖屏 / 横屏各一套）
+        applyLyricBackground()
+    }
+
+    /**
+     * v4.3.15：把「歌词界面自定义 - 本地图片」作为整屏背景图铺满全屏。
+     * 竖屏取竖屏那套、横屏取横屏那套；未设置时隐藏该层，回落到封面模糊背景。
+     */
+    private fun applyLyricBackground() {
+        val iv = lyricUserBgView ?: return
+        val style = runCatching { MusicStore.lyricStyle(effectiveLyricLandscape()) }
+            .getOrDefault(MusicStore.LyricStyle())
+        val uri = style.imageUri
+        // v4.3.15：整屏背景层有三种状态——本地图片 > 背景渐变 > 封面模糊背景。
+        // 用统一的 key 做幂等判断，图片与渐变都按「方向各自一套配置」渲染。
+        val key = when {
+            uri.isNotBlank() -> "img:" + uri
+            style.bgGradOn -> "grad:" + style.bgGradStart + "-" + style.bgGradEnd
+            else -> ""
+        }
+        if (key == lyricUserBgUri) {
+            val settled = if (key.isBlank()) {
+                iv.visibility != View.VISIBLE
+            } else {
+                iv.visibility == View.VISIBLE && (iv.drawable != null || iv.background != null)
+            }
+            if (settled) return
+        }
+        lyricUserBgUri = key
+        if (key.isBlank()) {
+            iv.setImageDrawable(null)
+            iv.background = null
+            iv.visibility = View.GONE
+            lyricBgView?.visibility = View.VISIBLE
+            // 交回封面模糊背景：清 key 触发重新灌图
+            lyricCoverKey = null
+            updateLyricCover()
+            return
+        }
+        if (uri.isBlank()) {
+            // 背景渐变色：与本地图片一样整屏铺满，GradientDrawable 直接作为整页背景
+            val start = if (style.bgGradStart != 0) style.bgGradStart else 0xFF243B55.toInt()
+            val end = if (style.bgGradEnd != 0) style.bgGradEnd else 0xFF0B0F1A.toInt()
+            iv.setImageDrawable(null)
+            iv.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(start, end)
+            )
+            iv.visibility = View.VISIBLE
+            lyricBgView?.visibility = View.GONE
+            // 遮罩按渐变亮度自适应：浅色渐变用极淡遮罩，深色渐变保留压暗以突出歌词
+            val light = bgLuminance(start) + bgLuminance(end) > 1.1f
+            lyricScrimView?.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                if (light) intArrayOf(0x00000000, 0x33000000)
+                else intArrayOf(0x40000000, 0xB0000000.toInt())
+            )
+            return
+        }
+        val bmp = decodeUserBg(uri)
+        if (bmp == null) {
+            iv.setImageDrawable(null)
+            iv.background = null
+            iv.visibility = View.GONE
+            lyricBgView?.visibility = View.VISIBLE
+            return
+        }
+        iv.background = null
+        iv.setImageBitmap(bmp)
+        iv.visibility = View.VISIBLE
+        // 有本地背景图时隐藏封面模糊层；遮罩调淡，既让图片可见又不影响歌词可读
+        lyricBgView?.visibility = View.GONE
+        lyricScrimView?.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x59000000, 0xC0000000.toInt())
+        )
+    }
+
+    /** 相对亮度（0~1），用于按背景渐变深浅自适应遮罩浓度 */
+    private fun bgLuminance(c: Int): Float =
+        (0.299f * ((c shr 16) and 0xFF) + 0.587f * ((c shr 8) and 0xFF) + 0.114f * (c and 0xFF)) / 255f
+
+    /** 解码整屏背景图：按最大边采样，避免大图 OOM */
+    private fun decodeUserBg(uriText: String): Bitmap? = runCatching {
+        val uri = Uri.parse(uriText)
+        val cr = activity.contentResolver
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        cr.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        val longest = maxOf(bounds.outWidth, bounds.outHeight)
+        var sample = 1
+        val target = 2048
+        while (longest > 0 && longest / sample > target) sample *= 2
+        val opts = BitmapFactory.Options().apply {
+            inSampleSize = sample
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        cr.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+    }.getOrNull()
 
     private fun exitLyricPage() {
         if (!lyricVisible) return
         lyricVisible = false
+        // v4.3.16：退出歌词页恢复系统状态栏
+        applyLyricImmersive(false)
         stopLyricPlayAnim()
         // v4.3.8 退出歌词页时恢复竖屏
         if (landscapeMode) {
@@ -2886,6 +3259,9 @@ page.tvMusicStatus.visibility = View.GONE
         page.svTabsRow.visibility = View.VISIBLE
         page.tvMusicStatus.visibility = View.VISIBLE
         page.rowSearch.root.visibility = View.VISIBLE
+        // v4.3.12：恢复清空历史/新建歌单按钮的显示状态（按当前 tab）
+        syncClearHistoryButton(homeKey)
+        syncPlaylistChrome(homeKey)
         page.rowPlayer.visibility = if (miniMode) View.GONE else View.VISIBLE
         page.svPlayerActions.visibility = if (miniMode) View.GONE else View.VISIBLE
         hostBottomNav()?.visibility = View.VISIBLE
@@ -2900,25 +3276,156 @@ page.tvMusicStatus.visibility = View.GONE
         }
     }
 
-    // 播放按钮动效：呼吸脉冲 + 外圈光环
+    // v4.3.20：播放按钮改为纯静态图标，去掉呼吸脉冲与外圈光环，保证显隐切换时图标永远在原位置、原尺寸
     private fun startLyricPlayAnim() {
-        val box = lyricPlayBox ?: return
-        val ring = lyricPlayRing ?: return
-        if (lyricPulseAnim == null) {
-            lyricPulseAnim = android.view.animation.AnimationUtils.loadAnimation(activity, R.anim.play_pulse).apply {
-                fillAfter = true
-            }
-            lyricRingAlphaAnim = android.view.animation.AnimationUtils.loadAnimation(activity, R.anim.ring_alpha)
-        }
-        ring.visibility = View.VISIBLE
-        box.startAnimation(lyricPulseAnim)
-        ring.startAnimation(lyricRingAlphaAnim)
+        lyricPlayBox?.clearAnimation()
+        lyricPlayRing?.clearAnimation()
+        lyricPlayRing?.visibility = View.GONE
     }
 
     private fun stopLyricPlayAnim() {
         lyricPlayBox?.clearAnimation()
         lyricPlayRing?.clearAnimation()
         lyricPlayRing?.visibility = View.GONE
+    }
+
+    // v4.3.16：歌词页沉浸式——隐藏系统状态栏，本地图片背景可整屏铺满到屏幕顶部
+    // 横屏与竖屏统一走同一套逻辑，退出时恢复进入前的状态栏颜色
+    private var lyricPrevStatusBarColor: Int = Int.MIN_VALUE
+    private var lyricPrevNavBarColor: Int = Int.MIN_VALUE
+
+    // v4.3.17：歌词页内系统栏是否可见，进入时默认可见（透明悬浮），点空白处可隐藏 / 恢复
+    private var lyricBarsVisible: Boolean = true
+    // v4.3.19：进入歌词页即沉浸（系统栏常隐），点空白只切换顶栏显隐，且顶栏位置固定不位移
+    private var lyricTopBarVisible: Boolean = true
+    // v4.3.18：空白点击可能同时由歌词区与根布局触发，用时间戳去抖，避免一次点击切两次
+    private var lyricLastToggleAt: Long = 0L
+
+    private fun applyLyricImmersive(enable: Boolean) {
+        val win = runCatching { activity.window }.getOrNull() ?: return
+        val decor = win.decorView
+        runCatching {
+            if (enable) {
+                if (lyricPrevStatusBarColor == Int.MIN_VALUE) lyricPrevStatusBarColor = win.statusBarColor
+                if (lyricPrevNavBarColor == Int.MIN_VALUE) lyricPrevNavBarColor = win.navigationBarColor
+                // v4.3.19：进入即沉浸，系统栏默认隐藏，顶栏按固定位置显示
+                lyricBarsVisible = false
+                lyricTopBarVisible = true
+                applyLyricBarsState()
+                applyLyricTopBarState()
+            } else {
+                // v4.3.18：退出歌词页时把系统栏让位权交回系统，其它页面保持原有安全区布局
+                win.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                androidx.core.view.WindowCompat.setDecorFitsSystemWindows(win, true)
+                setSystemUiVisibilityCompat(decor, View.SYSTEM_UI_FLAG_LAYOUT_STABLE)
+                if (lyricPrevStatusBarColor != Int.MIN_VALUE) {
+                    win.statusBarColor = lyricPrevStatusBarColor
+                    lyricPrevStatusBarColor = Int.MIN_VALUE
+                }
+                if (lyricPrevNavBarColor != Int.MIN_VALUE) {
+                    win.navigationBarColor = lyricPrevNavBarColor
+                    lyricPrevNavBarColor = Int.MIN_VALUE
+                }
+                lyricBarsVisible = true
+                lyricTopBarVisible = true
+                applyLyricTopBarState()
+                syncLyricBarsPadding()
+            }
+            decor.requestApplyInsets()
+        }.onFailure { LogBus.error("沉浸式状态栏切换失败：${it.message}") }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun setSystemUiVisibilityCompat(decor: View, visibility: Int) {
+        decor.systemUiVisibility = visibility
+    }
+
+    /** v4.3.19：点歌词页空白区域切换顶栏显隐；系统栏保持沉浸，顶栏位置固定（用 INVISIBLE 保留占位） */
+    private fun toggleLyricBars() {
+        if (!lyricVisible) return
+        // v4.3.18：歌词区点击与根布局点击可能同时到达，300ms 内只响应一次
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lyricLastToggleAt < 300L) return
+        lyricLastToggleAt = now
+        lyricTopBarVisible = !lyricTopBarVisible
+        LogBus.info("歌词页顶栏 visible=$lyricTopBarVisible")
+        applyLyricTopBarState()
+    }
+
+    /** 顶栏显隐：INVISIBLE 保留布局高度，元素在原位置消失 / 在原位置出现，不产生位移 */
+    private fun applyLyricTopBarState() {
+        val root = page.flLyricHost?.findViewWithTag<LinearLayout>("lyric_root") ?: return
+        val bar = root.findViewWithTag<View>("lyric_topbar") ?: return
+        bar.visibility = if (lyricTopBarVisible) View.VISIBLE else View.INVISIBLE
+        // v4.3.20：底部播控栏（含横屏爱心键）跟顶栏同一开关一起显隐；INVISIBLE 保留原占位，位置不漂移
+        root.findViewWithTag<View>("lyric_ctrl")?.visibility =
+            if (lyricTopBarVisible) View.VISIBLE else View.INVISIBLE
+        android.util.Log.w("LYRIC_TOPBAR", "visible=" + lyricTopBarVisible)
+    }
+
+    /** 按当前状态设置窗口标记：可见 = 透明悬浮可见，不可见 = 整屏沉浸 */
+    private fun applyLyricBarsState() {
+        val win = runCatching { activity.window }.getOrNull() ?: return
+        val decor = win.decorView
+        runCatching {
+            // v4.3.18：内容自行延伸到系统栏下方，insets 交给 lyric_root 的监听器分配
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(win, false)
+            val controller = androidx.core.view.WindowInsetsControllerCompat(win, decor)
+            val sysBars = androidx.core.view.WindowInsetsCompat.Type.systemBars()
+            if (lyricBarsVisible) {
+                win.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                controller.systemBarsBehavior =
+                    androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+                controller.show(sysBars)
+            } else {
+                win.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                controller.systemBarsBehavior =
+                    androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                controller.hide(sysBars)
+            }
+            // 歌词页底色偏暗，系统栏图标统一用浅色，避免隐藏后半透明看不清
+            controller.isAppearanceLightStatusBars = false
+            controller.isAppearanceLightNavigationBars = false
+            win.statusBarColor = android.graphics.Color.TRANSPARENT
+            win.navigationBarColor = android.graphics.Color.TRANSPARENT
+            decor.requestApplyInsets()
+        }.onFailure { LogBus.error("歌词页系统栏切换失败：${it.message}") }
+    }
+
+    /** 系统栏可见时给歌词页上下让出安全区；隐藏时内容贴边，背景图整屏铺满 */
+    private fun syncLyricBarsPadding() {
+        val root = page.flLyricHost?.findViewWithTag<LinearLayout>("lyric_root") ?: return
+        val insets = runCatching {
+            androidx.core.view.ViewCompat.getRootWindowInsets(root)
+        }.getOrNull()
+        if (!applyLyricBarsPadding(root, insets)) {
+            root.requestApplyInsets()
+        }
+    }
+
+    /** v4.3.19：歌词页恒定沉浸，上下内边距固定不使用 insets.top/bottom，保证顶栏不随系统栏显隐上下跳动 */
+    private fun applyLyricBarsPadding(
+        root: LinearLayout,
+        insets: androidx.core.view.WindowInsetsCompat?
+    ): Boolean {
+        val sys = insets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            ?: return false
+        root.setPadding(
+            dp(10) + sys.left,
+            dp(8),
+            dp(10) + sys.right,
+            dp(18)
+        )
+        return true
+    }
+
+    /** v4.3.18：系统栏显隐、旋转都会回调这里，顶栏自动让位，不再依赖手动 post */
+    private fun installLyricInsetsListener(root: LinearLayout) {
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            applyLyricBarsPadding(root, insets)
+            insets
+        }
+        root.requestApplyInsets()
     }
 
     // v4.3.8 歌词页横屏切换：Activity 级旋转（requestedOrientation 触发 configChanges）
@@ -2934,6 +3441,8 @@ page.tvMusicStatus.visibility = View.GONE
         } catch (t: Throwable) {
             LogBus.error("设置 orientation 失败：${t.message}")
         }
+        // v4.3.14：横竖版切换后立即换成对应方向的歌词样式
+        refreshLyricStyle()
     }
 
     // v4.3.8 MainActivity.onConfigurationChanged 透传过来的回调
@@ -2944,6 +3453,11 @@ page.tvMusicStatus.visibility = View.GONE
         LogBus.info("onConfigurationChanged isLand=$isLandNow landscapeMode=$landscapeMode")
         // 如果用户之前点了横屏按钮（landscapeMode=true），或当前确实是横屏，都重排
         relayoutLyricForLandscape(isLandNow)
+        // v4.3.17：横竖屏旋转后系统会重置窗口标记，按当前显示状态重新应用，并恢复安全区
+        applyLyricBarsState()
+        page.flLyricHost?.post { runCatching { syncLyricBarsPadding() } }
+        // v4.3.14：方向真正切换完成后按新方向重新应用歌词样式
+        refreshLyricStyle()
     }
 
     // 横屏重排：封面在左，歌词在右；竖屏恢复封面在上
@@ -2972,6 +3486,7 @@ page.tvMusicStatus.visibility = View.GONE
             }
             root.removeView(cover)
             root.removeView(lv)
+            cover.visibility = View.VISIBLE
             cover.layoutParams = LinearLayout.LayoutParams(dp(170), dp(170)).apply { marginStart = dp(24) }
             lv.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.5f).apply {
                 marginStart = dp(24); marginEnd = dp(12)
@@ -2981,21 +3496,51 @@ page.tvMusicStatus.visibility = View.GONE
             // 插到顶栏之后（index=1），如果已有 mid 先移除
             root.findViewWithTag<LinearLayout>("lyric_mid")?.let { root.removeView(it) }
             root.addView(newMid, 1)
+            // v4.3.20：横屏播控整排靠右下角，右侧爱心收藏键同排出现
+            applyLyricCtrlLayout(true)
             root.requestLayout()
         } else if (!isLand && alreadyLandWrapped) {
             // 竖屏恢复：拆掉中间容器，插回到顶栏之后、ctrl 之前
             root.removeView(mid)
             mid.removeView(cover)
             mid.removeView(lv)
-            cover.layoutParams = LinearLayout.LayoutParams(dp(150), dp(150)).apply {
-                gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(10)
-            }
+            // v4.3.21：竖屏移除大图封面，歌词从顶栏下直接铺满
+            cover.visibility = View.GONE
             lv.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
-            // 顶栏 index=0，ctrl 在最后；把 cover/lv 插到 index=1
-            root.addView(cover, 1)
-            root.addView(lv, 2)
+            // 顶栏 index=0，ctrl 在最后；把 lv 插到 index=1，不再插入封面
+            root.addView(lv, 1)
+            // v4.3.20：竖屏播控恢复居中，爱心收藏键隐藏
+            applyLyricCtrlLayout(false)
             root.requestLayout()
         }
+    }
+
+    /**
+     * v4.3.20：播控栏定位。横屏整排贴右下角并显示爱心键；竖屏恢复居中并隐藏爱心键。
+     * 只调整对齐与边距、复用同一批按钮视图，不重建也不改按钮尺寸，
+     * 因此横竖屏来回切换、以及显隐切换都不会让按钮错位或位移。
+     */
+    private fun applyLyricCtrlLayout(landscape: Boolean) {
+        val bar = lyricCtrlBar ?: return
+        bar.gravity = if (landscape) Gravity.END else Gravity.CENTER
+        (bar.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+            if (landscape) {
+                lp.topMargin = 0
+                lp.bottomMargin = dp(18)
+                lp.rightMargin = dp(24)
+                lp.leftMargin = 0
+            } else {
+                lp.topMargin = dp(16)
+                lp.bottomMargin = 0
+                lp.rightMargin = 0
+                lp.leftMargin = 0
+            }
+            bar.layoutParams = lp
+        }
+        lyricFavBtn?.visibility = if (landscape) View.VISIBLE else View.GONE
+        // 显隐由顶栏开关统一管理，重排后按当前状态重放，避免横竖屏切换把隐藏态冲掉
+        bar.visibility = if (lyricTopBarVisible) View.VISIBLE else View.INVISIBLE
+        bar.requestLayout()
     }
 
     /** 底部导航属于 Activity 级容器，不在音乐页 binding 内，统一定位一次 */
@@ -3015,6 +3560,8 @@ page.tvMusicStatus.visibility = View.GONE
         lyricCoverKey = key
         cover.contentDescription = song?.title ?: ""
         CoverLoader.load(activity, url, cover, R.drawable.ic_music)
+        // v4.3.15：已启用整屏本地背景图时，不再改动背景层与遮罩（只更新大图封面）
+        if (lyricUserBgView?.visibility == View.VISIBLE) return
         val bg = lyricBgView ?: return
         bg.setImageDrawable(null)
         if (url.isNullOrBlank()) {
@@ -3370,6 +3917,16 @@ page.tvMusicStatus.visibility = View.GONE
         }
     }
 
+    /** v4.3.20：歌词页底部爱心键的收藏态渲染（未收藏=白色空心，已收藏=红色实心） */
+    private fun refreshLyricFavBtn() {
+        val v = lyricFavBtn ?: return
+        val song = MusicPlayer.state.song
+        val fav = song != null && MusicStore.isFavorite(song)
+        v.setImageResource(if (fav) R.drawable.ic_heart else R.drawable.ic_heart_outline)
+        v.contentDescription = I18n.t("favorites") + if (fav) " ✓" else ""
+        if (fav) v.clearColorFilter() else v.setColorFilter(color(R.color.alg_text))
+    }
+
     private fun toggleFavOfCurrent() {
         val song = MusicPlayer.state.song
         if (song == null) {
@@ -3393,6 +3950,8 @@ page.tvMusicStatus.visibility = View.GONE
     private fun refreshFavMark() {
         val song = MusicPlayer.state.song
         val fav = song != null && MusicStore.isFavorite(song)
+        // v4.3.20：歌词页底部爱心键每次回调都对齐收藏态（自身只是换图，开销可忽略）
+        runCatching { refreshLyricFavBtn() }
         // 播放器回调频率很高，收藏态未变化时直接跳过，避免列表反复重绑
         val key = (song?.id ?: "") + "|" + fav
         if (key == lastFavKey) return
@@ -3418,14 +3977,27 @@ page.tvMusicStatus.visibility = View.GONE
             I18n.t("resolve_with_source"),
             I18n.t("download_action")
         )
-        AlertDialog.Builder(activity)
-            .setTitle(song.title)
-            .setItems(items) { _, which ->
-                when (which) {
+        // v4.3.12：圆润现代化弹窗，替代旧 AlertDialog
+        val dialog = android.app.Dialog(activity)
+        dialog.setContentView(R.layout.dialog_song_menu)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout(
+            (activity.resources.displayMetrics.widthPixels * 0.85f).toInt(),
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialog.findViewById<TextView>(R.id.tvMenuTitle).text = song.title
+        val container = dialog.findViewById<LinearLayout>(R.id.menuItems)
+        items.forEachIndexed { idx, label ->
+            val tv = android.view.LayoutInflater.from(activity)
+                .inflate(R.layout.item_song_menu, container, false) as TextView
+            tv.text = label
+            tv.setOnClickListener {
+                dialog.dismiss()
+                when (idx) {
                     0 -> {
                         val list = currentList.ifEmpty { listOf(song) }
-                        val idx = list.indexOfFirst { it.id == song.id }.coerceAtLeast(0)
-                        onPlay(list, idx)
+                        val i = list.indexOfFirst { it.id == song.id }.coerceAtLeast(0)
+                        onPlay(list, i)
                     }
                     1 -> {
                         MusicStore.toggleFavorite(song)
@@ -3436,14 +4008,10 @@ page.tvMusicStatus.visibility = View.GONE
                                 I18n.t("fav_removed")
                             }
                         )
-                        // v4.3.3 第②段：菜单里收藏后同步播放页快捷图标、歌词页星标与列表行标记
                         lastFavKey = null
                         refreshFavMark()
                         if (homeKey == "favorites") {
-                            renderSongs(
-                                MusicStore.favorites(),
-                                I18n.t("favorites")
-                            )
+                            renderSongs(MusicStore.favorites(), I18n.t("favorites"))
                         }
                     }
                     2 -> promptAddToPlaylist(song)
@@ -3454,8 +4022,9 @@ page.tvMusicStatus.visibility = View.GONE
                     }
                 }
             }
-            .setNegativeButton(I18n.t("cancel_action"), null)
-            .show()
+            container.addView(tv)
+        }
+        dialog.show()
     }
 
     /**

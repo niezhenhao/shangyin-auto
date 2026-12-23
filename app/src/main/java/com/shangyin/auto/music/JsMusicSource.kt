@@ -217,8 +217,11 @@ class JsMusicSource(
         info.put("albumId", song.extra["album_id"] ?: "")
         info.put("album_id", song.extra["album_id"] ?: "")
         info.put("copyrightId", song.extra["copyrightId"] ?: "")
-        info.put("img", song.extra["img"] ?: "")
-        info.put("pic", song.extra["img"] ?: "")
+        // v4.3.13：曲目封面统一从 extra 的 pic / img 读取，避免播放页与列表封面缺失
+        val coverForScript = song.extra["pic"]?.takeIf { it.isNotBlank() }
+            ?: song.extra["img"]?.takeIf { it.isNotBlank() } ?: ""
+        info.put("img", coverForScript)
+        info.put("pic", coverForScript)
         song.extra.forEach { (k, v) ->
             if (!info.has(k) && v.isNotBlank()) info.put(k, v)
         }

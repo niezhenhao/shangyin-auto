@@ -61,7 +61,6 @@ class PlayerPage(
         vb.ivPlayerBack.safeClick2("back") { safe("back") { onBack() } }
         // 大封面是进入沉浸歌词的入口（底部播放卡封面 -> 播放页 -> 沉浸歌词）
         vb.ivPlayerCover.safeClick2("cover") { safe("lyric") { onEnterLyric() } }
-        vb.ivPlayerDesk.safeClick2("desk") { safe("desk") { onDeskLyric() } }
         vb.ivPlayerMore.safeClick2("more") { safe("more") { onMore() } }
         vb.ivPlayerQueue.safeClick2("queue") { safe("queue") { onQueue() } }
         vb.tvPlayerMode.safeClick2("mode") { safe("mode") { onMode() } }

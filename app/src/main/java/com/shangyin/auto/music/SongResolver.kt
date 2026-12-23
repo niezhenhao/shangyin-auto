@@ -52,6 +52,126 @@ object SongResolver {
     private const val STAGE_BUDGET_MS = 15_000L
     private const val CHAIN_BUDGET_MS = 32_000L
 
+    /** v4.3.6：按元数据匹配取流的总预算 */
+    private const val META_BUDGET_MS = 25_000L
+
+    /** v4.3.6：元数据匹配结果缓存（歌名+歌手 → 国内平台上的对应曲目），避免同一首反复搜索 */
+    private val metaCache = java.util.concurrent.ConcurrentHashMap<String, Song>()
+
+    private fun normKey(raw: String): String = raw.lowercase()
+        .replace(Regex("[\\(（\\[【].*?[\\)）\\]】]"), " ")
+        .replace(Regex("[\\s·.,，、'’\"“”!！?？\\-—_/\\\\]"), "")
+
+    private fun mainArtistOf(artist: String): String =
+        artist.split(',', '/', '&', '、', ';', '，').map { it.trim() }
+            .firstOrNull { it.isNotBlank() }.orEmpty()
+
+    /** 「歌名 + 主歌手」相似度打分：满分 16（歌名 10 + 歌手 6），时长接近再加 2~4 */
+    private fun scoreOf(target: Song, cand: Song): Int {
+        val t1 = normKey(target.title)
+        val t2 = normKey(cand.title)
+        var score = 0
+        if (t1.isNotEmpty() && t2.isNotEmpty()) {
+            score += when {
+                t1 == t2 -> 10
+                t2.contains(t1) || t1.contains(t2) -> 6
+                else -> 0
+            }
+        }
+        val a1 = normKey(mainArtistOf(target.artist))
+        val a2 = normKey(cand.artist)
+        if (a1.isNotEmpty() && a2.isNotEmpty() && (a2.contains(a1) || a1.contains(a2))) score += 6
+        if (target.durationMs > 0 && cand.durationMs > 0) {
+            val diff = kotlin.math.abs(target.durationMs - cand.durationMs)
+            score += when {
+                diff <= 3000 -> 4
+                diff <= 12_000 -> 2
+                else -> 0
+            }
+        }
+        return score
+    }
+
+    /**
+     * v4.3.6：按「歌名 + 主歌手」在国内可播平台（酷我 / 酷狗 / 网易云 / QQ / 咪咕）匹配同一首歌并取流。
+     * 用于汽水音乐、Spotify、Apple Music、YouTube Music 这类拿不到国内直链的渠道。
+     */
+    private fun matchByMeta(
+        song: Song,
+        sources: List<MusicSource>,
+        attempts: MutableList<Attempt>
+    ): Result? {
+        val keyword = (song.title + " " + mainArtistOf(song.artist)).trim()
+        if (keyword.isBlank()) return null
+        val cacheKey = "meta:${normKey(song.title)}|${normKey(mainArtistOf(song.artist))}"
+
+        metaCache[cacheKey]?.let { hit ->
+            val src = sources.firstOrNull { it.id == hit.sourceId }
+            if (src != null) {
+                val url = runCatching { src.resolvePlayUrl(hit) }.getOrNull()
+                if (!url.isNullOrBlank()) {
+                    putCache(song, url)
+                    attempts.add(Attempt(src.id, src.displayName, true, "按歌名匹配（缓存）", 0, src.track))
+                    return Result(url, src.id, src.displayName, attempts)
+                }
+            }
+        }
+
+        // 优先 B 轨脚本（内置聚合音源已声明 kw/kg/wy/mg），再 A 轨聚合接口；单个源拿不到就换下一个
+        val pool = (sources.filter { it.track == MusicSource.TRACK_B } +
+            sources.filter { it.track == MusicSource.TRACK_A })
+            .filter { it.searchable }
+            .distinctBy { it.id }
+            .take(3)
+        if (pool.isEmpty()) return null
+
+        val start = System.currentTimeMillis()
+        var bestSource: MusicSource? = null
+        var bestSong: Song? = null
+        var bestScore = 0
+        for (src in pool) {
+            if (System.currentTimeMillis() - start > META_BUDGET_MS) break
+            val t0 = System.currentTimeMillis()
+            val list = runCatching { src.search(keyword) }.getOrDefault(emptyList())
+            val cost = System.currentTimeMillis() - t0
+            if (list.isEmpty()) {
+                attempts.add(Attempt(src.id, src.displayName, false, "匹配搜索无结果", cost, src.track))
+                continue
+            }
+            val cand = list.maxByOrNull { scoreOf(song, it) } ?: continue
+            val sc = scoreOf(song, cand)
+            attempts.add(Attempt(src.id, src.displayName, false, "匹配候选「${cand.title}」得分 $sc", cost, src.track))
+            if (sc >= 10 && sc > bestScore) {
+                bestScore = sc
+                bestSource = src
+                bestSong = cand
+            }
+            if (sc >= 16) break
+        }
+
+        val src = bestSource ?: return null
+        val cand = bestSong ?: return null
+        val url = runCatching { src.resolvePlayUrl(cand) }.getOrNull()
+        if (url.isNullOrBlank()) {
+            attempts.add(
+                Attempt(
+                    src.id, src.displayName, false,
+                    "匹配到「${cand.title}」但取流失败（${src.lastError ?: "无地址"}）", 0, src.track
+                )
+            )
+            return null
+        }
+        metaCache[cacheKey] = cand
+        putCache(song, url)
+        attempts.add(
+            Attempt(
+                src.id, src.displayName, true,
+                "按歌名匹配到「${cand.title} - ${cand.artist}」", 0, src.track
+            )
+        )
+        return Result(url, src.id, src.displayName, attempts)
+    }
+
     /**
      * v4.3.3 会话级手动选源：用户在「用此音源解析」里指定的音源，本次运行内对该曲优先生效。
      * 由 MusicExtras 写入，[resolve] / [SourceRepository.resolveAcrossTracks] 读取。
@@ -129,6 +249,13 @@ object SongResolver {
         }
         cached(song)?.let {
             return Result(it, song.sourceId, song.sourceName, emptyList(), cached = true)
+        }
+
+        // v4.3.6：汽水音乐 / Spotify / Apple Music / YouTube Music 在国内没有可用直链后端，
+        // 导入时打了 crossMatch 标记：先按「歌名 + 歌手」在国内可播平台匹配取流，匹配不到再走常规链。
+        if (song.extra["crossMatch"] == "1" && song.playUrl.isNullOrBlank()) {
+            val metaAttempts = mutableListOf<Attempt>()
+            matchByMeta(song, sources, metaAttempts)?.let { return it }
         }
 
         val ordered = orderCandidates(song, sources)

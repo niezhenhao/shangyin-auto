@@ -587,4 +587,276 @@ object CatalogApi {
         chartCache.remove(chartId)
         return chartSongs(chartId, limit)
     }
+
+    // ------------------------------------------------------------------ 导入歌单
+
+    /** 导入歌单结果 */
+    data class ImportedPlaylist(
+        val title: String,
+        val cover: String,
+        val songs: List<Song>
+    )
+
+    /**
+     * 从分享链接导入歌单。
+     * 直接调用 PlaylistOut 开源项目的 Public API（https://playlistout-api.lengxiqwq.com），
+     * 支持 QQ音乐 / 网易云 / 酷狗 / 酷我 / 汽水 / 咪咕 / Spotify / Apple Music / YouTube Music。
+     * 无需自己解析平台接口，全部由 API 统一处理。
+     */
+    fun importPlaylistFromUrl(url: String): ImportedPlaylist? {
+        val cleaned = url.trim()
+        if (cleaned.isBlank()) return null
+        // 调用 PlaylistOut resolve 接口（自动识别平台）
+        val apiUrl = "https://playlistout-api.lengxiqwq.com/api/v1/resolve?q=" +
+            java.net.URLEncoder.encode(cleaned, "UTF-8")
+        val resp = runCatching {
+            HttpUtil.get(apiUrl, mapOf("User-Agent" to UA_PC, "Accept" to "application/json"), 20000)
+        }.getOrNull() ?: return null
+        if (resp.statusCode !in 200..299) return null
+        val root = runCatching { JSONObject(resp.body) }.getOrNull() ?: return null
+        if (!root.optBoolean("success", false)) return null
+        val data = root.optJSONObject("data") ?: return null
+        val result = data.optJSONObject("result") ?: return null
+        val title = result.optString("name", "导入的歌单")
+        val cover = result.optString("coverUrl", "")
+        val trackArr = result.optJSONArray("tracks") ?: return null
+        // v4.3.6：平台码归一化（PlaylistOut 返回 qqmusic/netease/kugou/kuwo/qishui/migu/spotify/applemusic/ytmusic，
+        // lx 脚本只认 tx/wy/kg/kw/mg/qs），否则酷我、咪咕等渠道取流时找不到 handler。
+        val platformRaw = data.optString("platform", "qqmusic").trim().lowercase()
+        val platform = normalizePlatform(platformRaw)
+        val songs = ArrayList<Song>(trackArr.length())
+        for (i in 0 until trackArr.length()) {
+            val o = trackArr.optJSONObject(i) ?: continue
+            val name = o.optString("title", "")
+            if (name.isBlank()) continue
+            val mid = o.optString("id", "")
+            val extra = LinkedHashMap<String, String>()
+            val sourceId: String
+            val sourceName: String
+            when (platform) {
+                "tx" -> {
+                    sourceId = SOURCE_ID_TX
+                    sourceName = "上音内置音源"
+                    extra["platform"] = "tx"
+                    extra["songmid"] = mid
+                    extra["resolver"] = "lx"
+                }
+                "wy" -> {
+                    sourceId = SOURCE_ID_WY
+                    sourceName = "网易云"
+                    extra["platform"] = "wy"
+                    extra["id"] = mid
+                    extra["songId"] = mid
+                    extra["songmid"] = mid
+                }
+                "kg" -> {
+                    sourceId = "catalog_kg"
+                    sourceName = "酷狗音乐"
+                    extra["platform"] = "kg"
+                    extra["hash"] = mid
+                    extra["songmid"] = mid
+                }
+                "kw" -> {
+                    sourceId = "catalog_kw"
+                    sourceName = "酷我音乐"
+                    extra["platform"] = "kw"
+                    extra["rid"] = mid
+                    extra["songId"] = mid
+                    extra["songmid"] = mid
+                }
+                "mg" -> {
+                    sourceId = "catalog_mg"
+                    sourceName = "咪咕音乐"
+                    extra["platform"] = "mg"
+                    extra["songId"] = mid
+                    extra["songmid"] = mid
+                }
+                else -> {
+                    // qs / spotify / applemusic / ytmusic：海外或无可用直链，先按元数据
+                    // （歌名 + 歌手）在国内可播平台匹配取流，匹配不到再回退脚本原生平台
+                    sourceId = "catalog_$platform"
+                    sourceName = platformLabelOf(platform)
+                    extra["platform"] = platform
+                    extra["songId"] = mid
+                    extra["songmid"] = mid
+                    extra["crossMatch"] = "1"
+                }
+            }
+            // v4.3.13：把曲目封面写进 extra["pic"]（coverOf 读取该键），
+            // 单曲无封面时回退到歌单封面，修复导入歌单后列表全空白封面框的问题
+            val trackCover = o.optString("coverUrl", "")
+                .ifBlank { o.optString("cover", "") }
+                .ifBlank { o.optString("pic", "") }
+                .ifBlank { o.optString("picUrl", "") }
+                .ifBlank { o.optString("albumPic", "") }
+                .ifBlank { o.optString("albumCover", "") }
+            extra["pic"] = trackCover.ifBlank { cover }
+            songs.add(
+                Song(
+                    id = "${platform}_$mid",
+                    title = name,
+                    artist = o.optString("artist", ""),
+                    sourceId = sourceId,
+                    sourceName = sourceName,
+                    playUrl = "",
+                    localUri = "",
+                    album = o.optString("album", ""),
+                    durationMs = o.optLong("durationMs", 0L),
+                    extra = extra
+                )
+            )
+        }
+        if (songs.isEmpty()) return null
+        return ImportedPlaylist(title, cover, songs)
+    }
+
+    /**
+     * v4.3.6：把 PlaylistOut 的平台标识归一化成 lx 脚本平台码。
+     * kuwo → kw、migu → mg 是最容易踩的两个（旧版直接透传，导致脚本找不到 handler）。
+     */
+    private fun normalizePlatform(raw: String): String = when (raw) {
+        "qqmusic", "qq", "tx" -> "tx"
+        "netease", "wy" -> "wy"
+        "kugou", "kg" -> "kg"
+        "kuwo", "kw" -> "kw"
+        "migu", "mg" -> "mg"
+        "qishui", "qs" -> "qs"
+        "spotify" -> "sp"
+        "applemusic", "apple" -> "am"
+        "ytmusic", "youtube" -> "yt"
+        else -> raw
+    }
+
+    private fun platformLabelOf(platform: String): String = when (platform) {
+        "qs" -> "汽水音乐"
+        "sp" -> "Spotify"
+        "am" -> "Apple Music"
+        "yt" -> "YouTube Music"
+        else -> platform
+    }
+
+    /** 从 URL 中提取指定平台和参数 */
+    private fun extractParam(url: String, platformHost: String, param: String): String? {
+        if (!url.contains(platformHost, ignoreCase = true)) return null
+        val regex = Regex("[?&]${Regex.escape(param)}=([^&#]+)")
+        return regex.find(url)?.groupValues?.getOrNull(1)
+    }
+
+    /** QQ音乐歌单详情——复用项目已有的 musicu.fcg POST 接口 */
+    private fun qqPlaylistDetail(playlistId: Long): ImportedPlaylist? {
+        // 用 QQ 音乐官方 musicu.fcg 接口：music.srfDissInfoServ / get_songlist_detail
+        val payload = JSONObject()
+            .put("comm", JSONObject()
+                .put("format", "json")
+                .put("inCharset", "utf-8")
+                .put("outCharset", "utf-8")
+                .put("notice", 0)
+                .put("platform", "yqq")
+            )
+            .put("req_1", JSONObject()
+                .put("module", "music.srfDissInfoServ")
+                .put("method", "get_songlist_detail")
+                .put("param", JSONObject()
+                    .put("diss_id", playlistId.toString())
+                    .put("song_num", 100)
+                    .put("begin", 0)
+                )
+            )
+            .toString()
+        val resp = runCatching {
+            HttpUtil.postJson("https://u.y.qq.com/cgi-bin/musicu.fcg", QQ_HEADERS, payload, 15000)
+        }.getOrNull() ?: return null
+        val root = json(resp.body) ?: return null
+        val data = root.optJSONObject("req_1")?.optJSONObject("data") ?: return null
+        // 歌单标题
+        val title = data.optJSONObject("dirinfo")?.optString("title", "")
+            ?: data.optString("title", "QQ音乐歌单")
+        // 歌曲列表
+        val arr = data.optJSONArray("songlist") ?: return null
+        val songs = ArrayList<Song>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val name = o.optString("name", "")
+            if (name.isBlank()) continue
+            val singers = StringBuilder()
+            o.optJSONArray("singer")?.let { s ->
+                for (k in 0 until s.length()) {
+                    val n = s.optJSONObject(k)?.optString("name", "") ?: ""
+                    if (n.isNotBlank()) {
+                        if (singers.isNotEmpty()) singers.append('/')
+                        singers.append(n)
+                    }
+                }
+            }
+            val mid = o.optString("mid", "")
+            val albumObj = o.optJSONObject("album")
+            val album = albumObj?.optString("name", "") ?: ""
+            val extra = LinkedHashMap<String, String>()
+            extra["platform"] = "tx"
+            extra["songmid"] = mid
+            extra["resolver"] = "lx"
+            albumObj?.optString("pmid", "")?.takeIf { it.isNotBlank() }?.let { extra["albumMid"] = it }
+            songs.add(
+                Song(
+                    id = "tx_$mid",
+                    title = name,
+                    artist = singers.toString(),
+                    sourceId = SOURCE_ID_TX,
+                    sourceName = "上音内置音源",
+                    playUrl = "",
+                    localUri = "",
+                    album = album,
+                    durationMs = o.optLong("interval", 0L) * 1000L,
+                    extra = extra
+                )
+            )
+        }
+        if (songs.isEmpty()) return null
+        return ImportedPlaylist(title, "", songs)
+    }
+
+    /** 酷狗歌单歌曲 */
+    private fun kugouPlaylistSongs(playlistId: String): List<Song> {
+        val root = httpGetJson(
+            "https://m.kugou.com/share/playlist/$playlistId",
+            mapOf("User-Agent" to "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Mobile")
+        ) ?: return emptyList()
+        val list = root.optJSONArray("songs") ?: root.optJSONArray("list") ?: return emptyList()
+        val songs = ArrayList<Song>(list.length())
+        for (i in 0 until list.length()) {
+            val o = list.optJSONObject(i) ?: continue
+            val name = o.optString("filename", o.optString("name", ""))
+            if (name.isBlank()) continue
+            songs.add(
+                Song(
+                    id = o.optString("hash", ""),
+                    title = name.substringBefore("-").trim(),
+                    artist = name.substringAfter("-", "").trim(),
+                    sourceId = "kg:$name",
+                    sourceName = "酷狗音乐",
+                    album = o.optString("album_name", ""),
+                    durationMs = o.optInt("duration", 0).toLong() * 1000,
+                    extra = mapOf(
+                        "source" to "kg",
+                        "hash" to o.optString("hash", "")
+                    )
+                )
+            )
+        }
+        return songs
+    }
+
+    /** 通用 JSON GET 请求 */
+    private fun httpGetJson(url: String, headers: Map<String, String>): JSONObject? {
+        return runCatching {
+            val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+            conn.requestMethod = "GET"
+            conn.connectTimeout = 15000
+            conn.readTimeout = 15000
+            headers.forEach { (k, v) -> conn.setRequestProperty(k, v) }
+            val text = conn.inputStream.bufferedReader().readText()
+            conn.disconnect()
+            JSONObject(text)
+        }.getOrNull()
+    }
 }

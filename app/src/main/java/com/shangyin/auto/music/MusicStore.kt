@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.util.UUID
 
 /**
@@ -20,11 +21,16 @@ data class Playlist(
     /** 创建时间（毫秒） */
     val createdAt: Long = 0L,
     /** 最近更新时间（毫秒） */
-    val updatedAt: Long = 0L
+    val updatedAt: Long = 0L,
+    /**
+     * v4.3.16：元数据模式下直接携带曲目数（此时 [songs] 未加载），-1 表示以 songs.size 为准。
+     * 列表页只读索引，不加载曲目，避免一两千首的歌单把内存和主线程拖死。
+     */
+    val songCount: Int = -1
 ) {
     /** 歌单内歌曲数 */
     val count: Int
-        get() = songs.size
+        get() = if (songCount >= 0) songCount else songs.size
 }
 
 /**
@@ -52,6 +58,8 @@ object MusicStore {
 
     private const val SP_NAME = "shangyin_music_store"
     private const val KEY_FAV = "favorites"
+    // v4.3.12：收藏的大列表（歌单/专辑/MV/B站），格式 "type|id"
+    private const val KEY_FAV_BIG = "fav_big"
     private const val KEY_HISTORY = "history"
     private const val KEY_THEME = "theme"
     private const val KEY_LANG = "lang"
@@ -79,6 +87,25 @@ object MusicStore {
     private const val KEY_BG_GRADIENT_START = "bg_gradient_start"
     private const val KEY_BG_GRADIENT_END = "bg_gradient_end"
     private const val KEY_BG_IMAGE = "bg_image"
+    // v4.3.14 歌词界面自定义：竖屏 / 横屏各一套（歌词颜色 / 颜色渐变 / 本地图片），键名前缀区分
+    private const val KEY_LYRIC_PORTRAIT_COLOR = "lyric_portrait_color"
+    private const val KEY_LYRIC_PORTRAIT_GRADIENT_ON = "lyric_portrait_gradient_on"
+    private const val KEY_LYRIC_PORTRAIT_GRADIENT_START = "lyric_portrait_gradient_start"
+    private const val KEY_LYRIC_PORTRAIT_GRADIENT_END = "lyric_portrait_gradient_end"
+    private const val KEY_LYRIC_PORTRAIT_IMAGE = "lyric_portrait_image"
+    /** v4.3.15：歌词页整屏背景渐变（竖屏），与背景图互斥 */
+    private const val KEY_LYRIC_PORTRAIT_BG_GRADIENT_ON = "lyric_portrait_bg_gradient_on"
+    private const val KEY_LYRIC_PORTRAIT_BG_GRADIENT_START = "lyric_portrait_bg_gradient_start"
+    private const val KEY_LYRIC_PORTRAIT_BG_GRADIENT_END = "lyric_portrait_bg_gradient_end"
+    private const val KEY_LYRIC_LANDSCAPE_COLOR = "lyric_landscape_color"
+    private const val KEY_LYRIC_LANDSCAPE_GRADIENT_ON = "lyric_landscape_gradient_on"
+    private const val KEY_LYRIC_LANDSCAPE_GRADIENT_START = "lyric_landscape_gradient_start"
+    private const val KEY_LYRIC_LANDSCAPE_GRADIENT_END = "lyric_landscape_gradient_end"
+    private const val KEY_LYRIC_LANDSCAPE_IMAGE = "lyric_landscape_image"
+    /** v4.3.15：歌词页整屏背景渐变（横屏），与背景图互斥 */
+    private const val KEY_LYRIC_LANDSCAPE_BG_GRADIENT_ON = "lyric_landscape_bg_gradient_on"
+    private const val KEY_LYRIC_LANDSCAPE_BG_GRADIENT_START = "lyric_landscape_bg_gradient_start"
+    private const val KEY_LYRIC_LANDSCAPE_BG_GRADIENT_END = "lyric_landscape_bg_gradient_end"
     // v4.3.5 设置页：上次播放现场（队列 / 索引 / 进度），供「自动播放」重启续播
     private const val KEY_LAST_QUEUE = "last_queue"
     private const val KEY_LAST_INDEX = "last_index"
@@ -87,7 +114,7 @@ object MusicStore {
     /** 搜索关键词最多保留条数，超出后丢弃最旧的 */
     private const val MAX_SEARCH_KEYS = 20
     /** 单个歌单最多容纳的歌曲数，防止异常数据无限膨胀 */
-    private const val MAX_PLAYLIST_SONGS = 1000
+    private const val MAX_PLAYLIST_SONGS = 5000
 
     /** 明暗主题 */
     const val THEME_DARK = "dark"
@@ -108,7 +135,24 @@ object MusicStore {
         if (sp == null) {
             sp = context.applicationContext.getSharedPreferences(SP_NAME, Context.MODE_PRIVATE)
         }
+        // v4.3.16：歌单已改为文件存储，这里记录 applicationContext 并在首次启动时后台迁移旧数据
+        if (appContext == null) {
+            appContext = context.applicationContext
+            startPlaylistMigrationIfNeeded()
+        }
     }
+
+    // v4.3.13：列表解析结果常驻内存。此前每次读取都会把整段 JSON 重新解析一遍，
+    // 2000 首的歌单在渲染时会退化成 O(n²)（每行一次全量解析），直接卡死主线程。
+    private val listCache = java.util.concurrent.ConcurrentHashMap<String, List<Song>>()
+
+    @Volatile
+    private var favKeysCache: Set<String>? = null
+
+    /** 与 [sameSong] 保持一致的收藏键：id+音源优先，其次歌名+歌手 */
+    private fun keyOf(song: Song): String =
+        if (song.id.isNotBlank()) "i|${song.sourceId}|${song.id}"
+        else "t|${song.title.trim().lowercase()}|${song.artist.trim().lowercase()}"
 
     private fun prefs(): SharedPreferences? {
         return sp
@@ -152,8 +196,9 @@ object MusicStore {
     }
 
     private fun readList(key: String): MutableList<Song> {
+        listCache[key]?.let { return it.toMutableList() }
         val raw = prefs()?.getString(key, null) ?: return mutableListOf()
-        return runCatching {
+        val parsed = runCatching {
             val arr = JSONArray(raw)
             val out = mutableListOf<Song>()
             for (i in 0 until arr.length()) {
@@ -163,9 +208,13 @@ object MusicStore {
             }
             out
         }.getOrDefault(mutableListOf())
+        listCache[key] = parsed.toList()
+        return parsed
     }
 
     private fun writeList(key: String, list: List<Song>) {
+        listCache[key] = list.toList()
+        if (key == KEY_FAV) favKeysCache = null
         val arr = JSONArray()
         list.forEach { runCatching { arr.put(toJson(it)) } }
         prefs()?.edit()?.putString(key, arr.toString())?.apply()
@@ -174,7 +223,17 @@ object MusicStore {
     // ------------------------------------------------------------------ 收藏
     fun favorites(): List<Song> = readList(KEY_FAV)
 
-    fun isFavorite(song: Song): Boolean = readList(KEY_FAV).any { sameSong(it, song) }
+    /** 收藏键集合（内存缓存），供列表渲染 O(1) 判定，避免逐行全量解析收藏 JSON */
+    fun favoriteKeys(): Set<String> {
+        favKeysCache?.let { return it }
+        val set = HashSet<String>(64)
+        favorites().forEach { set.add(keyOf(it)) }
+        favKeysCache = set
+        return set
+    }
+
+    fun isFavorite(song: Song): Boolean =
+        song.title.isNotBlank() && favoriteKeys().contains(keyOf(song))
 
     fun toggleFavorite(song: Song): Boolean {
         val list = readList(KEY_FAV)
@@ -195,6 +254,29 @@ object MusicStore {
         val list = readList(KEY_FAV)
         list.removeAll { sameSong(it, song) }
         writeList(KEY_FAV, list)
+    }
+
+    // ------------------------------------------------------------------ 收藏大列表（歌单/专辑/MV/B站）
+    /** 已收藏的大列表 key 集合，格式 "type|id" */
+    fun favBigKeys(): Set<String> = prefs()?.getStringSet(KEY_FAV_BIG, emptySet()) ?: emptySet()
+
+    /** 判断某个大列表是否已收藏 */
+    fun isFavBig(type: String, id: String): Boolean = favBigKeys().contains("$type|$id")
+
+    /** 切换大列表收藏状态，返回 true=已收藏，false=已取消 */
+    fun toggleFavBig(type: String, id: String): Boolean {
+        val key = "$type|$id"
+        val set = favBigKeys().toMutableSet()
+        val added: Boolean
+        if (set.contains(key)) {
+            set.remove(key)
+            added = false
+        } else {
+            set.add(key)
+            added = true
+        }
+        prefs()?.edit()?.putStringSet(KEY_FAV_BIG, set)?.apply()
+        return added
     }
 
     // ------------------------------------------------------------------ 播放历史
@@ -275,6 +357,79 @@ object MusicStore {
     }
 
     // ------------------------------------------------------------------ 自建歌单
+    //
+    // v4.3.16 歌单存储重构（修复曲目多时导入 / 收藏卡死与闪退）：
+    // 旧实现把「全部歌单 + 全部曲目」序列化成一个 JSON 存在 SharedPreferences 单个键里，
+    // 2000 首时该键可达 7MB，每次读写都要全量解析、全量回写，主线程直接 ANR，内存峰值还会 OOM 闪退。
+    // 新实现改为 filesDir/music_playlists/ 下「索引 + 每歌单一个文件」：
+    //   index.json           只存歌单元数据（id / 标题 / 封面 / 曲目数 / 时间），几十 KB
+    //   <playlistId>.json    该歌单的完整曲目
+    // 列表页只读索引，详情页按需加载单个歌单，写操作只重写受影响的那一个文件。
+
+    @Volatile
+    private var appContext: Context? = null
+
+    /** 索引内存缓存：songs 为空，曲目数由 [Playlist.songCount] 携带 */
+    @Volatile
+    private var playlistIndex: List<Playlist>? = null
+
+    /** 是否正在把旧 SharedPreferences 里的歌单迁移到文件存储（迁移期间列表暂时为空，UI 轮询等待） */
+    @Volatile
+    private var playlistMigrating: Boolean = false
+
+    private val playlistLock = Any()
+
+    /** 最近使用的 3 个歌单曲目常驻内存，避免每行渲染都重新解析文件 */
+    private val playlistSongsCache = object : LinkedHashMap<String, List<Song>>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Song>>): Boolean =
+            size > 3
+    }
+
+    /** 旧版歌单数据是否仍在后台迁移中 */
+    fun isPlaylistMigrating(): Boolean = playlistMigrating
+
+    private fun playlistsDir(): File? {
+        val ctx = appContext ?: return null
+        val dir = File(ctx.filesDir, "music_playlists")
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    private fun indexPath(): File? = playlistsDir()?.let { File(it, "index.json") }
+
+    private fun playlistPath(id: String): File? = playlistsDir()?.let { File(it, "$id.json") }
+
+    /** 原子落盘：先写 .tmp 再改名，避免写到一半被系统杀掉导致文件损坏 */
+    private fun writeAtomic(target: File, text: String) {
+        runCatching {
+            val tmp = File(target.parentFile, target.name + ".tmp")
+            tmp.writeText(text, Charsets.UTF_8)
+            if (target.exists()) target.delete()
+            if (!tmp.renameTo(target)) {
+                target.writeText(text, Charsets.UTF_8)
+                tmp.delete()
+            }
+        }
+    }
+
+    private fun metaToJson(p: Playlist): JSONObject = JSONObject().apply {
+        put("id", p.id)
+        put("title", p.title)
+        put("cover", p.cover)
+        put("count", p.count)
+        put("createdAt", p.createdAt)
+        put("updatedAt", p.updatedAt)
+    }
+
+    private fun metaFromJson(o: JSONObject): Playlist = Playlist(
+        id = o.optString("id", ""),
+        title = o.optString("title", ""),
+        cover = o.optString("cover", ""),
+        songs = emptyList(),
+        createdAt = o.optLong("createdAt", 0L),
+        updatedAt = o.optLong("updatedAt", 0L),
+        songCount = o.optInt("count", 0)
+    )
 
     /** 歌单 -> JSON：歌曲数组复用 toJson，与收藏 / 历史同一套序列化 */
     private fun playlistToJson(p: Playlist): JSONObject = JSONObject().apply {
@@ -307,71 +462,131 @@ object MusicStore {
         )
     }
 
-    private fun readPlaylists(): MutableList<Playlist> {
-        val raw = prefs()?.getString(KEY_PLAYLIST, null) ?: return mutableListOf()
-        return runCatching {
-            val arr = JSONArray(raw)
-            val out = mutableListOf<Playlist>()
-            for (i in 0 until arr.length()) {
-                val o = arr.optJSONObject(i) ?: continue
-                val p = playlistFromJson(o)
-                if (p.id.isNotBlank()) out.add(p)
+    private fun parseIndex(raw: String): List<Playlist> = runCatching {
+        val arr = JSONArray(raw)
+        val out = ArrayList<Playlist>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val m = metaFromJson(o)
+            if (m.id.isNotBlank()) out.add(m)
+        }
+        out
+    }.getOrDefault(emptyList())
+
+    /** 索引（元数据）读取，带内存缓存；索引只有几十 KB，与曲目数无关 */
+    private fun readIndex(): List<Playlist> {
+        playlistIndex?.let { return it }
+        synchronized(playlistLock) {
+            playlistIndex?.let { return it }
+            // 迁移期间旧数据还没落盘，先返回空，避免读到半成品
+            if (playlistMigrating) return emptyList()
+            val f = indexPath()
+            val parsed = if (f != null && f.exists()) {
+                runCatching { parseIndex(f.readText()) }.getOrDefault(emptyList())
+            } else {
+                emptyList()
             }
-            out
-        }.getOrDefault(mutableListOf())
+            playlistIndex = parsed
+            return parsed
+        }
     }
 
-    private fun writePlaylists(list: List<Playlist>) {
-        val arr = JSONArray()
-        list.forEach { runCatching { arr.put(playlistToJson(it)) } }
-        prefs()?.edit()?.putString(KEY_PLAYLIST, arr.toString())?.apply()
+    private fun saveIndex(list: List<Playlist>) {
+        synchronized(playlistLock) {
+            playlistIndex = list.toList()
+            val arr = JSONArray()
+            list.forEach { runCatching { arr.put(metaToJson(it)) } }
+            indexPath()?.let { writeAtomic(it, arr.toString()) }
+        }
     }
 
-    /** 全部自建歌单（按创建顺序，新建的在前） */
-    fun playlists(): List<Playlist> = readPlaylists()
+    /** 把某个歌单的最新元数据写回索引（曲目数 / 封面 / 更新时间） */
+    private fun replaceMeta(p: Playlist) {
+        val meta = p.copy(songs = emptyList(), songCount = p.songs.size)
+        val list = readIndex().toMutableList()
+        val idx = list.indexOfFirst { it.id == p.id }
+        if (idx < 0) list.add(0, meta) else list[idx] = meta
+        saveIndex(list)
+    }
 
-    /** 取单个歌单，不存在返回 null */
+    private fun cacheSongs(id: String, songs: List<Song>) {
+        synchronized(playlistSongsCache) { playlistSongsCache[id] = songs }
+    }
+
+    private fun dropSongs(id: String) {
+        synchronized(playlistSongsCache) { playlistSongsCache.remove(id) }
+    }
+
+    private fun writePlaylistFile(p: Playlist) {
+        playlistPath(p.id)?.let { writeAtomic(it, playlistToJson(p).toString()) }
+        cacheSongs(p.id, p.songs)
+    }
+
+    /** 全部自建歌单的元数据（新建的在前）。曲目按需加载，数量用 [Playlist.count] 取 */
+    fun playlists(): List<Playlist> = readIndex()
+
+    /**
+     * 取单个歌单（含曲目）。
+     *
+     * 元数据以索引为准（改标题 / 换封面只写索引），曲目从内存缓存或单个文件加载。
+     */
     fun playlist(id: String): Playlist? {
         if (id.isBlank()) return null
-        return readPlaylists().firstOrNull { it.id == id }
+        val meta = readIndex().firstOrNull { it.id == id } ?: return null
+        synchronized(playlistSongsCache) { playlistSongsCache[id] }?.let { cached ->
+            return meta.copy(songs = cached)
+        }
+        val f = playlistPath(id) ?: return meta.copy(songs = emptyList())
+        if (!f.exists()) return meta.copy(songs = emptyList())
+        val parsed = runCatching { playlistFromJson(JSONObject(f.readText())) }.getOrNull()
+            ?: return meta.copy(songs = emptyList())
+        cacheSongs(id, parsed.songs)
+        return parsed.copy(
+            title = meta.title,
+            cover = meta.cover.ifBlank { parsed.cover },
+            createdAt = meta.createdAt,
+            updatedAt = meta.updatedAt
+        )
     }
 
     /** 新建歌单，标题为空时回退为「我的歌单」；返回新建的歌单 */
-    fun createPlaylist(title: String): Playlist {
+    fun createPlaylist(title: String, cover: String = ""): Playlist {
         val now = System.currentTimeMillis()
         val playlist = Playlist(
             id = "pl_" + UUID.randomUUID().toString().replace("-", "").take(16),
             title = title.trim().ifBlank { "我的歌单" },
-            cover = "",
+            cover = cover,
             songs = emptyList(),
             createdAt = now,
             updatedAt = now
         )
-        val list = readPlaylists()
-        list.add(0, playlist)
-        writePlaylists(list)
+        writePlaylistFile(playlist)
+        replaceMeta(playlist)
         return playlist
     }
 
-    /** 重命名歌单；不存在或标题为空返回 false */
+    /** 重命名歌单；不存在或标题为空返回 false（只改索引，不动曲目文件） */
     fun renamePlaylist(id: String, title: String): Boolean {
         val name = title.trim()
         if (id.isBlank() || name.isBlank()) return false
-        val list = readPlaylists()
+        val list = readIndex().toMutableList()
         val idx = list.indexOfFirst { it.id == id }
         if (idx < 0) return false
         list[idx] = list[idx].copy(title = name, updatedAt = System.currentTimeMillis())
-        writePlaylists(list)
+        saveIndex(list)
         return true
     }
 
-    /** 删除整个歌单；不存在返回 false */
+    /** 删除整个歌单（索引 + 曲目文件 + 内存缓存）；不存在返回 false */
     fun deletePlaylist(id: String): Boolean {
         if (id.isBlank()) return false
-        val list = readPlaylists()
+        val list = readIndex().toMutableList()
         val removed = list.removeAll { it.id == id }
         if (!removed) return false
-        writePlaylists(list)
+        saveIndex(list)
+        dropSongs(id)
+        runCatching { playlistPath(id)?.delete() }
+        runCatching { playlistsDir()?.let { File(it, "$id.json.tmp") }?.delete() }
         return true
     }
 
@@ -381,58 +596,113 @@ object MusicStore {
      */
     fun addSongToPlaylist(id: String, song: Song): Boolean {
         if (id.isBlank() || song.title.isBlank()) return false
-        val list = readPlaylists()
-        val idx = list.indexOfFirst { it.id == id }
-        if (idx < 0) return false
-        val p = list[idx]
+        val p = playlist(id) ?: return false
         if (p.songs.any { sameSong(it, song) }) return false
         if (p.songs.size >= MAX_PLAYLIST_SONGS) return false
         val songs = p.songs.toMutableList()
         songs.add(song)
-        list[idx] = p.copy(
+        val next = p.copy(
             songs = songs,
             cover = p.cover.ifBlank { coverOf(song) },
             updatedAt = System.currentTimeMillis()
         )
-        writePlaylists(list)
+        writePlaylistFile(next)
+        replaceMeta(next)
         return true
+    }
+
+    /**
+     * v4.3.13 / v4.3.16：批量往歌单追加歌曲——一次读取 + 一次写入。
+     * 此前调用方逐首调用 [addSongToPlaylist]，每次都全量解析并回写整个歌单 JSON，
+     * 一两千首时是平方级开销，必然 ANR；这里改为单次合并写入，返回真正新增的曲目数。
+     */
+    fun addSongsToPlaylist(id: String, songs: List<Song>): Int {
+        if (id.isBlank() || songs.isEmpty()) return 0
+        val p = playlist(id) ?: return 0
+        val merged = p.songs.toMutableList()
+        val keys = HashSet<String>(merged.size * 2 + 16)
+        merged.forEach { keys.add(keyOf(it)) }
+        var cover = p.cover
+        var added = 0
+        for (song in songs) {
+            if (song.title.isBlank()) continue
+            if (merged.size >= MAX_PLAYLIST_SONGS) break
+            if (!keys.add(keyOf(song))) continue
+            merged.add(song)
+            added++
+            if (cover.isBlank()) cover = coverOf(song)
+        }
+        if (added == 0) return 0
+        val next = p.copy(songs = merged, cover = cover, updatedAt = System.currentTimeMillis())
+        writePlaylistFile(next)
+        replaceMeta(next)
+        return added
     }
 
     /** 从歌单移除指定歌（按 song.id 匹配）；返回是否真的移除了 */
     fun removeSongFromPlaylist(id: String, songId: String): Boolean {
         if (id.isBlank() || songId.isBlank()) return false
-        val list = readPlaylists()
-        val idx = list.indexOfFirst { it.id == id }
-        if (idx < 0) return false
-        val p = list[idx]
+        val p = playlist(id) ?: return false
         val songs = p.songs.filterNot { it.id == songId }
         if (songs.size == p.songs.size) return false
-        list[idx] = p.copy(
+        val next = p.copy(
             songs = songs,
             cover = if (songs.isEmpty()) "" else p.cover,
             updatedAt = System.currentTimeMillis()
         )
-        writePlaylists(list)
+        writePlaylistFile(next)
+        replaceMeta(next)
         return true
     }
 
     /** 歌单内调整歌曲顺序：把 from 位置的歌移到 to 位置；下标越界返回 false */
     fun moveSong(id: String, from: Int, to: Int): Boolean {
         if (id.isBlank()) return false
-        val list = readPlaylists()
-        val idx = list.indexOfFirst { it.id == id }
-        if (idx < 0) return false
-        val songs = list[idx].songs.toMutableList()
+        val p = playlist(id) ?: return false
+        val songs = p.songs.toMutableList()
         if (from !in songs.indices || to !in songs.indices) return false
         if (from == to) return true
         val song = songs.removeAt(from)
         songs.add(to, song)
-        list[idx] = list[idx].copy(songs = songs, updatedAt = System.currentTimeMillis())
-        writePlaylists(list)
+        val next = p.copy(songs = songs, updatedAt = System.currentTimeMillis())
+        writePlaylistFile(next)
+        replaceMeta(next)
         return true
     }
 
-    /** 尽力从 song.extra 里取一张封面，取不到返回空串（UI 侧再回退首曲封面） */
+    /** 旧 SP 单键歌单数据 → 文件存储的一次性迁移（后台线程，避免主线程卡死） */
+    private fun startPlaylistMigrationIfNeeded() {
+        val f = indexPath() ?: return
+        if (f.exists()) return
+        val raw = prefs()?.getString(KEY_PLAYLIST, null)
+        if (raw.isNullOrBlank()) {
+            saveIndex(emptyList())
+            return
+        }
+        playlistMigrating = true
+        Thread({
+            try {
+                val arr = JSONArray(raw)
+                val metas = ArrayList<Playlist>(arr.length())
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val pl = playlistFromJson(o)
+                    if (pl.id.isBlank()) continue
+                    playlistPath(pl.id)?.let { ph ->
+                        writeAtomic(ph, playlistToJson(pl).toString())
+                    }
+                    metas.add(pl.copy(songs = emptyList(), songCount = pl.songs.size))
+                }
+                saveIndex(metas)
+                prefs()?.edit()?.remove(KEY_PLAYLIST)?.apply()
+            } catch (t: Throwable) {
+                // 迁移失败时保留旧数据，下次启动重试
+            } finally {
+                playlistMigrating = false
+            }
+        }, "music-playlist-migrate").start()
+    }
+
     private fun coverOf(song: Song): String {
         val keys = arrayOf("cover", "pic", "coverUrl", "artwork", "img")
         for (k in keys) {
@@ -444,7 +714,8 @@ object MusicStore {
 
     // ------------------------------------------------------------------ 设置
     var theme: String
-        get() = prefs()?.getString(KEY_THEME, THEME_DARK) ?: THEME_DARK
+        // v4.3.15：默认主题由深色（黑底）改为浅色（白底），用户手动切换后仍以存储值为准
+        get() = prefs()?.getString(KEY_THEME, THEME_LIGHT) ?: THEME_LIGHT
         set(value) = prefs()?.edit()?.putString(KEY_THEME, value)?.apply() ?: Unit
 
     var isLightTheme: Boolean
@@ -535,6 +806,89 @@ object MusicStore {
     var bgImageUri: String
         get() = prefs()?.getString(KEY_BG_IMAGE, "") ?: ""
         set(value) = prefs()?.edit()?.putString(KEY_BG_IMAGE, value)?.apply() ?: Unit
+
+    // ------------------------------------------------------- v4.3.14 歌词界面自定义
+
+    /**
+     * 一套歌词样式：竖屏 / 横屏各存一份，互不影响。
+     *
+     * - [color]      单色歌词色（ARGB，0 表示跟随默认配色）
+     * - [gradientOn] 双色渐变歌词色开关（界面上的「字体渐变色」），开启后优先于 [color]，渐变作用于当前高亮行
+     * - [imageUri]   歌词页背景图（独立于文字色，两者可同时生效）
+     * - [bgGradOn]   v4.3.15 新增：歌词页整屏背景渐变（界面上的「背景渐变色」），全屏铺满，
+     *                与 [imageUri] 互斥（设置其中一个时清空另一个）
+     */
+    data class LyricStyle(
+        val color: Int = 0,
+        val gradientOn: Boolean = false,
+        val gradStart: Int = 0,
+        val gradEnd: Int = 0,
+        val imageUri: String = "",
+        val bgGradOn: Boolean = false,
+        val bgGradStart: Int = 0,
+        val bgGradEnd: Int = 0
+    ) {
+        val hasCustom: Boolean
+            get() = color != 0 || gradientOn || imageUri.isNotBlank() || bgGradOn
+    }
+
+    /** 取指定方向的歌词样式；[landscape] 为 true 取横屏配置 */
+    fun lyricStyle(landscape: Boolean): LyricStyle {
+        val p = prefs() ?: return LyricStyle()
+        return if (landscape) {
+            LyricStyle(
+                color = p.getInt(KEY_LYRIC_LANDSCAPE_COLOR, 0),
+                gradientOn = p.getBoolean(KEY_LYRIC_LANDSCAPE_GRADIENT_ON, false),
+                gradStart = p.getInt(KEY_LYRIC_LANDSCAPE_GRADIENT_START, 0),
+                gradEnd = p.getInt(KEY_LYRIC_LANDSCAPE_GRADIENT_END, 0),
+                imageUri = p.getString(KEY_LYRIC_LANDSCAPE_IMAGE, "") ?: "",
+                bgGradOn = p.getBoolean(KEY_LYRIC_LANDSCAPE_BG_GRADIENT_ON, false),
+                bgGradStart = p.getInt(KEY_LYRIC_LANDSCAPE_BG_GRADIENT_START, 0),
+                bgGradEnd = p.getInt(KEY_LYRIC_LANDSCAPE_BG_GRADIENT_END, 0)
+            )
+        } else {
+            LyricStyle(
+                color = p.getInt(KEY_LYRIC_PORTRAIT_COLOR, 0),
+                gradientOn = p.getBoolean(KEY_LYRIC_PORTRAIT_GRADIENT_ON, false),
+                gradStart = p.getInt(KEY_LYRIC_PORTRAIT_GRADIENT_START, 0),
+                gradEnd = p.getInt(KEY_LYRIC_PORTRAIT_GRADIENT_END, 0),
+                imageUri = p.getString(KEY_LYRIC_PORTRAIT_IMAGE, "") ?: "",
+                bgGradOn = p.getBoolean(KEY_LYRIC_PORTRAIT_BG_GRADIENT_ON, false),
+                bgGradStart = p.getInt(KEY_LYRIC_PORTRAIT_BG_GRADIENT_START, 0),
+                bgGradEnd = p.getInt(KEY_LYRIC_PORTRAIT_BG_GRADIENT_END, 0)
+            )
+        }
+    }
+
+    /** 整体保存指定方向的歌词样式 */
+    fun saveLyricStyle(landscape: Boolean, style: LyricStyle) {
+        val e = prefs()?.edit() ?: return
+        if (landscape) {
+            e.putInt(KEY_LYRIC_LANDSCAPE_COLOR, style.color)
+                .putBoolean(KEY_LYRIC_LANDSCAPE_GRADIENT_ON, style.gradientOn)
+                .putInt(KEY_LYRIC_LANDSCAPE_GRADIENT_START, style.gradStart)
+                .putInt(KEY_LYRIC_LANDSCAPE_GRADIENT_END, style.gradEnd)
+                .putString(KEY_LYRIC_LANDSCAPE_IMAGE, style.imageUri)
+                .putBoolean(KEY_LYRIC_LANDSCAPE_BG_GRADIENT_ON, style.bgGradOn)
+                .putInt(KEY_LYRIC_LANDSCAPE_BG_GRADIENT_START, style.bgGradStart)
+                .putInt(KEY_LYRIC_LANDSCAPE_BG_GRADIENT_END, style.bgGradEnd)
+        } else {
+            e.putInt(KEY_LYRIC_PORTRAIT_COLOR, style.color)
+                .putBoolean(KEY_LYRIC_PORTRAIT_GRADIENT_ON, style.gradientOn)
+                .putInt(KEY_LYRIC_PORTRAIT_GRADIENT_START, style.gradStart)
+                .putInt(KEY_LYRIC_PORTRAIT_GRADIENT_END, style.gradEnd)
+                .putString(KEY_LYRIC_PORTRAIT_IMAGE, style.imageUri)
+                .putBoolean(KEY_LYRIC_PORTRAIT_BG_GRADIENT_ON, style.bgGradOn)
+                .putInt(KEY_LYRIC_PORTRAIT_BG_GRADIENT_START, style.bgGradStart)
+                .putInt(KEY_LYRIC_PORTRAIT_BG_GRADIENT_END, style.bgGradEnd)
+        }
+        e.apply()
+    }
+
+    /** 恢复指定方向为默认歌词样式（不动另一方向） */
+    fun resetLyricStyle(landscape: Boolean) {
+        saveLyricStyle(landscape, LyricStyle())
+    }
 
     // ------------------------------------------------------- v4.3.5 上次播放现场
 
