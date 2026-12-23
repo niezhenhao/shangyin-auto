@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- v4.3.3 曲库类型下拉面板：底 #484848，圆角 8dp -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <corners android:radius="@dimen/popup_radius" />
-    <solid android:color="@color/ui_popup_bg" />
-</shape>

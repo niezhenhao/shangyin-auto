@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- v4.3.4 语言切换控件：长椭圆胶囊轨道（参考图青色底） -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="999dp" />
-    <solid android:color="@color/lang_toggle_track" />
-</shape>
