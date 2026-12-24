@@ -9,15 +9,15 @@ Android 端本地自动看广告工具：通过 ADB + 离线 OCR 识别「领取
 | 项目 | 说明 |
 | --- | --- |
 | 包名 | `com.shangyin.auto` |
-| 版本 | 4.3.16（versionCode 65） |
+| 版本 | 4.3.23（versionCode 72） |
 | 最低系统 | Android 8.0（API 26），推荐 Android 11 及以上 |
-| 安装包 | `dist/ShangYin-v4.3.16-release.apk` |
+| 安装包 | `dist/ShangYin-v4.3.23-release.apk` |
 
 ## 下载
 
 - GitHub Release（推荐）：<https://github.com/niezhenhao/shangyin-auto/releases/latest>
-- GitHub 直链：<https://github.com/niezhenhao/shangyin-auto/releases/download/v4.3.16/ShangYin-v4.3.16-release.apk>
-- Gitee（国内）：<https://gitee.com/hejncdjd/shangyin-auto/blob/main/dist/ShangYin-v4.3.16-release.apk>（文件较大，需登录 Gitee 后点击下载）
+- GitHub 直链：<https://github.com/niezhenhao/shangyin-auto/releases/download/v4.3.23/ShangYin-v4.3.23-release.apk>
+- Gitee（国内）：<https://gitee.com/hejncdjd/shangyin-auto/blob/main/dist/ShangYin-v4.3.23-release.apk>（文件较大，需登录 Gitee 后点击下载）
 
 ## 说明
 
