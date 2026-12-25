@@ -105,7 +105,24 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            build 2>&1 | tee build.log
+
+      # ---------------------------------------------------------------- 失败时把编译错误抛成检查注解
+      - name: Report Compile Errors
+        if: failure()
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          if [ -f build.log ]; then
+            echo "===== 编译错误摘要 ====="
+            grep -nE "(: error:|\*\* BUILD FAILED|error: )" build.log | head -20 | tee errors.txt || true
+            while IFS= read -r line; do
+              echo "::error::${line}"
+            done < <(head -10 errors.txt 2>/dev/null)
+            echo "===== 末尾 60 行 ====="
+            tail -60 build.log
+          else
+            echo "::error::未生成 build.log"
+          fi
 
       # ---------------------------------------------------------------- 真机编译（不签名）
       - name: Build for Device (Unsigned)
@@ -122,7 +139,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            build 2>&1 | tee build-device.log
 
       # ---------------------------------------------------------------- 打包未签名 ipa
       - name: Package Unsigned IPA
