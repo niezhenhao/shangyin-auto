@@ -51,7 +51,7 @@ ShangYINIOS/
 ## 在云 Mac 上构建（GitHub Actions / MacStadium）
 
 ```bash
-cd ShangYINIOS/iosApp
+cd iosApp
 
 # 1. 安装 XcodeGen（如果没装）
 brew install xcodegen
@@ -69,7 +69,15 @@ xcodebuild -project ShangYinIOS.xcodeproj \
 open ShangYinIOS.xcodeproj   # 用 Xcode 打开运行
 ```
 
-## GitHub Actions 示例（免费 macOS runner）
+## GitHub Actions 自动构建（已落地）
+
+仓库 `.github/workflows/ios-build.yml` 已在**免费 macos-latest runner** 上跑通：
+推送到 `ios` 分支（或手动 workflow_dispatch）即自动执行
+`xcodegen generate` → 模拟器编译校验 → 真机编译（不签名）→ 打包未签名 ipa → 上传 artifact。
+
+安装方式：下载 artifact 中的 `ShangYinIOS-unsigned.ipa`，用 Sideloadly / AltStore 自签后装到 iPhone。
+
+最低系统版本：iOS 17.0（源码使用了 NavigationStack / LabeledContent / ContentUnavailableView / #Preview）。
 
 在 `.github/workflows/ios-build.yml` 里：
 
@@ -82,10 +90,10 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
-        working-directory: ShangYINIOS/iosApp
+        working-directory: iosApp
         run: xcodegen generate
       - name: Build
-        working-directory: ShangYINIOS/iosApp
+        working-directory: iosApp
         run: xcodebuild -project ShangYinIOS.xcodeproj -scheme ShangYinIOS -sdk iphonesimulator build
 ```
 
