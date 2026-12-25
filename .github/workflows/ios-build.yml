@@ -31,10 +31,13 @@ on:
           - Debug
           - Release
 
+permissions:
+  contents: write
+
 env:
   PROJECT_DIR: iosApp
   SCHEME: ShangYinIOS
-  IOS_DEPLOYMENT_TARGET: "15.0"
+  IOS_DEPLOYMENT_TARGET: "17.0"
 
 # 同一分支重复触发时取消上一次，节省免费额度
 concurrency:
@@ -169,6 +172,22 @@ jobs:
           path: ${{ env.PROJECT_DIR }}/${{ env.SCHEME }}-unsigned.ipa
           retention-days: 14
           if-no-files-found: error
+
+      # ---------------------------------------------------------------- 发布到 Release（公开可下载，供 Sideloadly 自签）
+      - name: Publish IPA to Release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-latest
+          name: ShangYinIOS 未签名 IPA（自动构建）
+          prerelease: true
+          body: |
+            由 GitHub Actions 在 macos-latest 上自动构建，未签名。
+            - 提交：${{ github.sha }}
+            - 配置：${{ steps.config.outputs.configuration }}
+            - 安装：下载后用 Sideloadly / AltStore 自签（免费 Apple ID 有效期 7 天）
+          files: ${{ env.PROJECT_DIR }}/${{ env.SCHEME }}-unsigned.ipa
+          overwrite_files: true
 
       # ---------------------------------------------------------------- 上传真机构建目录（调试用）
       - name: Upload Build Products
