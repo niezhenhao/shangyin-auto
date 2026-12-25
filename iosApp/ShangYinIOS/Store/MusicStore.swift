@@ -54,7 +54,7 @@ final class MusicStore {
         // 歌词样式（竖屏）
         static let lyricPortraitColor        = "lyric_portrait_color"
         static let lyricPortraitGradientOn   = "lyric_portrait_gradient_on"
-        static let lyricPortraitGradientStart= "lyric_portrait_gradient_start"
+        static let lyricPortraitGradientStart = "lyric_portrait_gradient_start"
         static let lyricPortraitGradientEnd  = "lyric_portrait_gradient_end"
         static let lyricPortraitImage        = "lyric_portrait_image"
         static let lyricPortraitBgGradientOn = "lyric_portrait_bg_gradient_on"
@@ -67,7 +67,7 @@ final class MusicStore {
         // 歌词样式（横屏）
         static let lyricLandscapeColor        = "lyric_landscape_color"
         static let lyricLandscapeGradientOn   = "lyric_landscape_gradient_on"
-        static let lyricLandscapeGradientStart= "lyric_landscape_gradient_start"
+        static let lyricLandscapeGradientStart = "lyric_landscape_gradient_start"
         static let lyricLandscapeGradientEnd = "lyric_landscape_gradient_end"
         static let lyricLandscapeImage        = "lyric_landscape_image"
         static let lyricLandscapeBgGradientOn = "lyric_landscape_bg_gradient_on"
