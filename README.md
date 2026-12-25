@@ -9,19 +9,19 @@ Android 端本地自动看广告工具：通过 ADB + 离线 OCR 识别「领取
 | 项目 | 说明 |
 | --- | --- |
 | 包名 | `com.shangyin.auto` |
-| 版本 | 4.3.23（versionCode 72） |
+| 版本 | 4.3.32（versionCode 81） |
 | 最低系统 | Android 8.0（API 26），推荐 Android 11 及以上 |
-| 安装包 | `dist/ShangYin-v4.3.23-release.apk` |
+| 安装包 | `dist/ShangYin-v4.3.32-release.apk` |
 
 ## 下载
 
 - GitHub Release（推荐）：<https://github.com/niezhenhao/shangyin-auto/releases/latest>
-- GitHub 直链：<https://github.com/niezhenhao/shangyin-auto/releases/download/v4.3.23/ShangYin-v4.3.23-release.apk>
-- Gitee（国内）：<https://gitee.com/hejncdjd/shangyin-auto/blob/main/dist/ShangYin-v4.3.23-release.apk>（文件较大，需登录 Gitee 后点击下载）
+- GitHub 直链：<https://github.com/niezhenhao/shangyin-auto/releases/download/v4.3.32/ShangYin-v4.3.32-release.apk>
+- Gitee（国内）：<https://gitee.com/hejncdjd/shangyin-auto/blob/main/dist/ShangYin-v4.3.32-release.apk>（文件较大，需登录 Gitee 后点击下载）
 
 ## 说明
 
-- 首次启动需输入访问口令，校验通过后本机长期免输。
+- 首次启动需输入访问口令，校验通过后本机长期免输。老版本覆盖升级后需按提示重新输入一次口令。
 - 升级覆盖安装即可，无需卸载（1.0.0 的 Abug 签名包除外，需先卸载）。
 - 本仓库仅提供安装包，不再提供源码。
 - PC 端同类工具：<https://github.com/niezhenhao/qishuiNZH-auto>
