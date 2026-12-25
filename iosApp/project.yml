@@ -1,0 +1,45 @@
+# XcodeGen 配置 —— 在云 Mac 上 `brew install xcodegen` 后运行 `xcodegen generate`
+# 文档: https://github.com/yonaskolb/XcodeGen
+
+name: ShangYinIOS
+options:
+  bundleIdPrefix: com.shangyin.auto
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "15.0"
+
+targets:
+  ShangYinIOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: ShangYinIOS
+    info:
+      path: ShangYinIOS/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: 上音
+        CFBundleShortVersionString: "4.3.17"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIBackgroundModes:
+          - audio
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSPhotoLibraryUsageDescription: 需要访问相册以设置歌词页背景图
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shangyin.auto.ios
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ENABLE_PREVIEWS: YES
+
+schemes:
+  ShangYinIOS:
+    build:
+      targets:
+        ShangYinIOS: all
+    run:
+      config: Debug
+    archive:
+      config: Release

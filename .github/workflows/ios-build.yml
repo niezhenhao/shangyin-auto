@@ -1,0 +1,181 @@
+# =============================================================================
+# ShangYinIOS — iOS 构建工作流
+# 在 GitHub 免费的 macos-latest runner 上自动构建 iOS 版本
+#
+# 触发方式：
+#   1. 推送到 ios 分支（自动构建）
+#   2. 在 Actions 页面手动触发（可选 Debug / Release）
+#
+# 产物：未签名 ipa（可用 Sideloadly / AltStore 等工具自签后安装）
+# =============================================================================
+
+name: iOS Build
+
+on:
+  push:
+    branches: [ios]
+    paths:
+      - "iosApp/**"
+      - ".github/workflows/ios-build.yml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "iosApp/**"
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "构建配置"
+        type: choice
+        default: Release
+        options:
+          - Debug
+          - Release
+
+env:
+  PROJECT_DIR: iosApp
+  SCHEME: ShangYinIOS
+  IOS_DEPLOYMENT_TARGET: "15.0"
+
+# 同一分支重复触发时取消上一次，节省免费额度
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    name: Build iOS App
+    runs-on: macos-latest
+    timeout-minutes: 40
+
+    steps:
+      # ---------------------------------------------------------------- 检出代码
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ---------------------------------------------------------------- 打印工具链
+      - name: Show Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      # ---------------------------------------------------------------- 缓存 Homebrew
+      - name: Cache Homebrew
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/Homebrew
+          key: ${{ runner.os }}-brew-xcodegen-${{ hashFiles('iosApp/project.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-brew-xcodegen-
+
+      # ---------------------------------------------------------------- 安装 XcodeGen
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      # ---------------------------------------------------------------- 生成 Xcode 工程
+      - name: Generate Xcode Project
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: xcodegen generate
+
+      # ---------------------------------------------------------------- 确定构建配置
+      - name: Determine Configuration
+        id: config
+        run: |
+          if [ "${{ github.event.inputs.build_type }}" = "Debug" ]; then
+            echo "configuration=Debug" >> "$GITHUB_OUTPUT"
+          else
+            echo "configuration=Release" >> "$GITHUB_OUTPUT"
+          fi
+          echo "已选择配置：$(cat "$GITHUB_OUTPUT")"
+
+      # ---------------------------------------------------------------- 模拟器编译校验
+      - name: Build for Simulator
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "${SCHEME}.xcodeproj" \
+            -scheme "${SCHEME}" \
+            -configuration "${{ steps.config.outputs.configuration }}" \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      # ---------------------------------------------------------------- 真机编译（不签名）
+      - name: Build for Device (Unsigned)
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "${SCHEME}.xcodeproj" \
+            -scheme "${SCHEME}" \
+            -configuration "${{ steps.config.outputs.configuration }}" \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-device \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      # ---------------------------------------------------------------- 打包未签名 ipa
+      - name: Package Unsigned IPA
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find build-device/Build/Products -maxdepth 2 -name "${SCHEME}.app" -type d | head -1)"
+          if [ -z "$APP_PATH" ]; then
+            echo "::error::未找到 ${SCHEME}.app"
+            find build-device/Build/Products -maxdepth 3 || true
+            exit 1
+          fi
+          echo "找到产物：$APP_PATH"
+          rm -rf build-ipa && mkdir -p build-ipa/Payload
+          cp -R "$APP_PATH" build-ipa/Payload/
+          cd build-ipa
+          zip -qry "../${SCHEME}-unsigned.ipa" Payload
+          cd ..
+          ls -lh "${SCHEME}-unsigned.ipa"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "Payload/../Payload/${SCHEME}.app/Info.plist" || true
+
+      # ---------------------------------------------------------------- 上传 ipa
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.SCHEME }}-${{ steps.config.outputs.configuration }}-unsigned-ipa
+          path: ${{ env.PROJECT_DIR }}/${{ env.SCHEME }}-unsigned.ipa
+          retention-days: 14
+          if-no-files-found: error
+
+      # ---------------------------------------------------------------- 上传真机构建目录（调试用）
+      - name: Upload Build Products
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.SCHEME }}-build-products
+          path: ${{ env.PROJECT_DIR }}/build-device/Build/Products/
+          retention-days: 7
+          if-no-files-found: warn
+
+      # ---------------------------------------------------------------- 构建摘要
+      - name: Build Summary
+        if: always()
+        run: |
+          {
+            echo "## iOS Build Summary"
+            echo ""
+            echo "| 项目 | 值 |"
+            echo "| --- | --- |"
+            echo "| Scheme | ${SCHEME} |"
+            echo "| 配置 | ${{ steps.config.outputs.configuration }} |"
+            echo "| 部署目标 | iOS ${IOS_DEPLOYMENT_TARGET} |"
+            echo "| Runner | macos-latest |"
+            echo "| Xcode | $(xcodebuild -version | head -1) |"
+            echo "| 产物 | 未签名 ipa（需自签后安装） |"
+          } >> "$GITHUB_STEP_SUMMARY"
