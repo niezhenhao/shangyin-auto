@@ -6,6 +6,9 @@ Android 端本地自动看广告工具：通过 ADB + 离线 OCR 识别「领取
 
 目前支持：汽水音乐、QQ 音乐、酷狗音乐、网易云音乐。
 
+<img width="1024" height="1536" alt="artplayer org_watermark-removed_1798182471027" src="https://github.com/user-attachments/assets/e18c874e-4e2c-4c9f-a6db-76ce7f8bbd4a" />
+
+
 ## 基本信息
 
 | 项目 | 说明 |
