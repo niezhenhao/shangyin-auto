@@ -180,12 +180,15 @@ jobs:
         with:
           tag_name: ios-latest
           name: ShangYinIOS 未签名 IPA（自动构建）
-          prerelease: true
+          prerelease: false
+          make_latest: false
           body: |
-            由 GitHub Actions 在 macos-latest 上自动构建，未签名。
+            未签名 IPA，需要自签后才能安装到 iPhone。由 GitHub Actions 在 macos-latest 上自动构建。
             - 提交：${{ github.sha }}
             - 配置：${{ steps.config.outputs.configuration }}
-            - 安装：下载后用 Sideloadly / AltStore 自签（免费 Apple ID 有效期 7 天）
+            - 要求：iOS 17.0+，arm64，未签名
+            - 安装：下载后用 Sideloadly / AltStore / SideStore 以 Apple ID 自签（免费 Apple ID 有效期 7 天）
+            - 更新：每次推送 ios 分支，本 Release 的资产文件会被自动覆盖（tag 固定为 ios-latest）
           files: ${{ env.PROJECT_DIR }}/${{ env.SCHEME }}-unsigned.ipa
           overwrite_files: true
 
