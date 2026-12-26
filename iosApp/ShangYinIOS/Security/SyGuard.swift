@@ -52,7 +52,7 @@ enum SyGuard {
 
         var buf = saltBytes
         buf.append(contentsOf: raw)
-        let digest = Array(SHA256.hash((buf)))
+        let digest = Array(SHA256.hash(data: buf))
         return constantTimeEquals(digest, expectBytes)
     }
 
