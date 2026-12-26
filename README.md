@@ -6,6 +6,8 @@ Android 端本地自动看广告工具：通过 ADB + 离线 OCR 识别「领取
 
 目前支持：汽水音乐、QQ 音乐、酷狗音乐、网易云音乐。
 
+iOS 端为配套客户端（预编译未签名 ipa，需自签后安装），运行同样带口令锁屏。
+
 ## 基本信息
 
 | 项目 | 说明 |
@@ -21,11 +23,21 @@ Android 端本地自动看广告工具：通过 ADB + 离线 OCR 识别「领取
 - GitHub 直链：<https://github.com/niezhenhao/shangyin-auto/releases/download/v4.3.32/ShangYin-v4.3.32-release.apk>
 - Gitee（国内）：<https://gitee.com/hejncdjd/shangyin-auto/blob/main/dist/ShangYin-v4.3.32-release.apk>（文件较大，需登录 Gitee 后点击下载）
 
+### iOS 端（未签名 ipa）
+
+- GitHub Release：<https://github.com/niezhenhao/shangyin-auto/releases/tag/ios-latest>
+- 直链：<https://github.com/niezhenhao/shangyin-auto/releases/download/ios-latest/ShangYinIOS-unsigned.ipa>
+- Gitee Release：<https://gitee.com/hejncdjd/shangyin-auto/releases>
+- 仓库内副本：`dist/ShangYinIOS-unsigned.ipa`
+
+ipa 未签名，需用自签工具（如 Sideloadly、爱思助手、AltStore 等）配合自己的证书签名后安装。
+
 ## 说明
 
 - 首次启动需输入访问口令，校验通过后本机长期免输。老版本覆盖升级后需按提示重新输入一次口令。
 - 升级覆盖安装即可，无需卸载（1.0.0 的 Abug 签名包除外，需先卸载）。
 - 本仓库仅提供安装包，不再提供源码。
+- iOS 端自 v4.3.17 起不再维护源码，仓库只保留已编译的未签名 ipa；后续 iOS 版本如需更新，请自行基于既有源码构建。
 - PC 端同类工具：<https://github.com/niezhenhao/qishuiNZH-auto>
 - 交流群：QQ 1138450954
 
